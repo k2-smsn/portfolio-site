@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+/* COLOURS
+   The palette is two colours only. Layers of the graph are told apart by line weight and opacity, not by hue. */
+@theme {
+  --color-slate-blue: #3e4c5e;
+  --color-slate-blue-deep: #2f3a48;
+  --color-smoke: #f2f2ef;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono-code), ui-monospace, monospace;
+}
+
+html,
+body {
+  height: 100%;
+  background: var(--color-slate-blue);
+  color: var(--color-smoke);
+}

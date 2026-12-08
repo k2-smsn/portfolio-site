@@ -37,7 +37,7 @@ src/
       GraphView.tsx             the focus in the middle and its neighbours around it, gliding as the focus moves
       FocusPanel.tsx            the node in focus opened up to show its content
       RootContent.tsx           the inside of the owner's panel: bio, skills, email, GitHub and résumé
-      NeighbourNode.tsx         a parent, child or link node in the ring, with its label
+      NeighbourNode.tsx         a parent, child or link node in the ring with its label, or a snippet card
       SatelliteNode.tsx         a ring node's own child, drawn small beside it
       NodeMarker.tsx            the shape of each kind of node, with a second ring for the parent
       GraphEdges.tsx            the lines from the focus to its neighbours, with pulses travelling along them

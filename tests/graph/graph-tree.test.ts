@@ -48,4 +48,10 @@ describe("buildGraphTree", () => {
     expect(around.satelliteIds["project:a:security"]).toEqual(["project:a:security:a-a", "project:a:security:a-b"]);
     expect(around.satelliteIds["project:a:github"]).toEqual([]);
   });
+
+  it("draws snippet children as cards, and no other node", () => {
+    expect(neighbourhoodOf(tree, "project:a:security").cardIds).toEqual(["project:a:security:a-a", "project:a:security:a-b"]);
+    expect(neighbourhoodOf(tree, "project:a").cardIds).toEqual([]);
+    expect(neighbourhoodOf(tree, ROOT_ID).cardIds).toEqual([]);
+  });
 });

@@ -1,6 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { neighbourhoodOf, nodeOf } from "@/lib/graph/graph-tree";
 import type { FocusLayout, GraphTree, PlacedNeighbour, PlacedSatellite, Point, Size } from "@/lib/graph/graph-types";
+import { graphSettings } from "@/lib/graph/graph-settings";
 import { layoutFocus } from "@/lib/graph/layout-focus";
 import { site } from "@/lib/site";
 import { FocusPanel } from "./FocusPanel";
@@ -26,8 +27,10 @@ type GraphViewProps = {
 export function GraphView({ tree, focusId, onSelect, moved }: GraphViewProps) {
   const [screenRef, viewport] = useElementSize<HTMLDivElement>();
   const [measurePanel, panel] = useElementSize<HTMLDivElement>();
+  const [measureCard, card] = useElementSize<HTMLButtonElement>();
   const calm = useReducedMotion() ?? false;
-  const layout = viewport && layoutFocus(neighbourhoodOf(tree, focusId), viewport, panel ?? FIRST_PANEL);
+  const layout =
+    viewport && layoutFocus(neighbourhoodOf(tree, focusId), viewport, panel ?? FIRST_PANEL, graphSettings, card ?? FIRST_CARD);
 
   return (
     <div className="relative w-full overflow-hidden" style={{ height: layout?.height ?? "100dvh" }}>
@@ -44,7 +47,13 @@ export function GraphView({ tree, focusId, onSelect, moved }: GraphViewProps) {
                 <FocusPanel key="focus" node={nodeOf(tree, item.id)} measure={measurePanel} takeFocus={moved} />
               )}
               {item.role === "ring" && (
-                <NeighbourNode key="ring" node={nodeOf(tree, item.id)} placed={item.placed} onSelect={onSelect} />
+                <NeighbourNode
+                  key="ring"
+                  node={nodeOf(tree, item.id)}
+                  placed={item.placed}
+                  onSelect={onSelect}
+                  measureCard={measureCard}
+                />
               )}
               {item.role === "satellite" && (
                 <SatelliteNode key="satellite" node={nodeOf(tree, item.id)} placed={item.placed} onSelect={onSelect} />
@@ -58,8 +67,10 @@ export function GraphView({ tree, focusId, onSelect, moved }: GraphViewProps) {
   );
 }
 
-// A size to place the ring around before the first panel is measured.
+// Sizes to place the ring around before the first panel and the first card are measured. Every card is drawn at the
+// same size, so measuring one gives the size of all of them.
 const FIRST_PANEL: Size = { width: 360, height: 140 };
+const FIRST_CARD: Size = { width: 330, height: 220 };
 
 type PlacedItem = { id: string; at: Point; enterFrom: Point } & (
   | { role: "focus" }

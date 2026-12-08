@@ -25,7 +25,13 @@ export type GraphTree = { rootId: string; nodes: Record<string, TreeNode> };
 
 // The ids of the nodes drawn around the focus: its parent and children, and for each of them its own children,
 // drawn as satellites. The focus itself is never a satellite, so the parent's satellites are the focus's siblings.
-export type Neighbours = { parentId: string | null; childIds: string[]; satelliteIds: Record<string, string[]> };
+// `cardIds` names the children drawn as cards that show their content, instead of a marker with a label.
+export type Neighbours = {
+  parentId: string | null;
+  childIds: string[];
+  satelliteIds: Record<string, string[]>;
+  cardIds: string[];
+};
 
 // THE LAYOUT
 // Positions are in screen pixels. The node in focus sits at `centre` and shows its content in a panel. Its

@@ -26,11 +26,24 @@ You (the owner)
 | --- | --- | --- |
 | You | Name, headline, bio, skills, email, GitHub and résumé | The projects |
 | A project | Its title and summary | You, GitHub, the three branches, Live site |
-| A branch | Its name and its project | The project and its 2 snippets |
+| A branch | Its name and its project | The project and its 2 snippets, drawn as cards |
 | A snippet | Its explanation, highlighted code and the file on GitHub | Its branch |
 
 Satellites follow the same tree: with a project in focus, each branch shows its 2 snippets as satellites and the
 owner's node shows the other projects.
+
+## Snippet cards
+
+With a branch in focus, its 2 snippets are not markers but cards: small cousins of the centre panel with the same
+border, background and rounding, each showing the snippet's title and one-sentence explanation. Nothing is hidden
+until hover. Hovering or focusing a card lifts it a little with a soft shadow, as a hint that it opens; with reduced
+motion the lift happens at once. Clicking a card opens the snippet's panel with its code. As satellites, in a
+project's view, snippets stay small diamonds.
+
+A card is `SnippetCard` in `NeighbourNode.tsx`, 18 by 11 rem, so every card has the same shape at any text size.
+The explanation is cut off after seven lines, in case a long one would not fit. `neighbourhoodOf` in
+`graph-tree.ts` names the children drawn as cards in `cardIds`, and `GraphView.tsx` measures one card and passes its
+size to the layout.
 
 `buildGraphTree` in `src/lib/graph/graph-tree.ts` builds the nodes from the prepared projects. Ids are built from
 the project, branch and snippet ids, such as `project:org-events:security:webhook-signature`.
@@ -43,7 +56,7 @@ the project, branch and snippet ids, such as `project:org-events:security:webhoo
 | Click, tap or Enter on a satellite | Jumps straight to it |
 | The parent node, with the second ring | Goes back up one level |
 | Escape | Goes back up one level |
-| Hover or focus on a snippet in the ring | Shows its one-sentence explanation under its name |
+| Hover or focus on a snippet card | Lifts it a little, as a hint that it opens |
 | GitHub or Live site | Opens the page in a new tab |
 
 Each node on screen is placed by its id, so a node that is on screen before and after a move glides from its old
@@ -56,14 +69,15 @@ panel's links and code, then the ring, parent first.
 
 ## Layout
 
-`layoutFocus` in `src/lib/graph/layout-focus.ts` works in screen pixels and needs the size of the panel, which is
-measured once it is drawn:
+`layoutFocus` in `src/lib/graph/layout-focus.ts` works in screen pixels and needs the size of the panel and of a
+snippet card, which are measured once they are drawn:
 
 - **Ring.** The slots are spread evenly round a circle. With a parent the first slot is straight up and belongs to
   it. Without one, at the owner's node, the first slot is straight down. Each neighbour keeps `ringGap` from the
   panel's edge in its direction, and at least `minRingRadius` from its middle. Where the screen is wide enough the
   ring is an oval: every neighbour sits `ringStretch` times further out across the screen than down it, so the graph
-  spreads into the sides.
+  spreads into the sides. A card keeps `ringGap` with its own edge rather than its middle, so it sits further out by
+  as much as it reaches back towards the panel.
 - **Satellites.** Each ring node's children fan out on its far side from the middle, `satelliteDistance` from it. Each
   satellite's label sits just beyond it on a spoke, at any angle rather than one of four sides. The spokes are spread
   wider than the satellites, up to three times and across at most a half circle, so a narrow fan of two puts its
@@ -79,12 +93,15 @@ measured once it is drawn:
   when the satellites do not fit even then, across or down, they are left out. The ring stays
   even when it is taller than the screen, because the stack is taller still. With the owner's tall panel on a
   laptop screen such as 1280 by 720, the projects show without their satellites. A project's satellites show on a
-  1920 by 1080 screen; on 1440 by 900 the larger text leaves no room for them down the screen.
+  1920 by 1080 screen; on 1440 by 900 the larger text leaves no room for them down the screen. The same goes for a
+  branch's view: its project's satellites show beside the cards on 1920 by 1080, and on 1440 by 900 the cards take
+  the room and the ring stays round without them.
 - **Stack.** When the ring is wider than the screen, as on a phone, the parent goes above the panel and the children
   in rows below it, as many to a row as fit. A stacked label sits under its node, so each node keeps only half a
-  column of room across, and the panel stays centred on a narrow phone.
+  column of room across, and the panel stays centred on a narrow phone. Cards go in a grid of cells as big as a card
+  with `cardGap` between them, the first row's top edge `ringGap` below the panel, one card to a row on a phone.
 - **Fitting.** The picture is centred on the screen, then moved just enough to keep every node and its label inside
-  the margins. A snippet's panel is nearly as tall as the screen, but never less than 26rem, and its code scrolls
+  the margins. A card keeps half its own size as its room, since it has no label. A snippet's panel is nearly as tall as the screen, but never less than 26rem, and its code scrolls
   inside it.
 - **Scrolling.** A picture taller than the screen, such as the owner's panel and its ring on a phone held sideways,
   starts at the top margin, and the layout's `height` makes the graph area that tall so the page scrolls down to the
@@ -117,6 +134,7 @@ and headline for screen readers from the start.
 | `margin` | The space kept clear along every edge of the screen |
 | `hintRoom` | The extra space kept along the bottom, so no label runs into the hint |
 | `stackColumn`, `stackRow` | The size of each place in the stack on narrow screens |
+| `cardGap` | The space between snippet cards in the stack |
 | `angleJitter`, `distanceJitter` | How far nudges move ring nodes off their even places |
 | `satelliteDistance`, `satelliteStep`, `satelliteMaxSpread`, `satelliteJitter` | How satellites fan out round their node |
 
@@ -138,8 +156,8 @@ The glide is the spring in `GraphView.tsx` and `GraphEdges.tsx`, and pulse speed
 
 - `graph-tree.test.ts`: the owner at the root with one child per project, a project's children in ring order, each
   branch's 2 snippets and their parent, the links' addresses, no parent for the root and no children for a snippet,
-  an error naming a missing node, the focus's siblings as the parent's satellites without the focus itself, and each
-  child's own children as its satellites.
+  an error naming a missing node, the focus's siblings as the parent's satellites without the focus itself, each
+  child's own children as its satellites, and snippet children, and no other node, named as cards.
 - `layout-focus.test.ts`: a single child below the panel, the parent straight above with children spread round the
   rest, the gap kept from a wide panel, the picture moved down so the parent stays on screen, the ring stretched
   across but not down, the ring kept round when the oval would push satellites off the screen, the picture moved up to
@@ -149,5 +167,7 @@ The glide is the spring in `GraphView.tsx` and `GraphEdges.tsx`, and pulse speed
   not fit across or down the screen, satellite label spokes spread up to three times or to a half circle, owner labels
   beside their fans and above the panel facing the middle, satellites inside the screen, nudged nodes in the same spot
   every time and within their limits, the quarter-slot cap on turning, and the nudge itself staying between -1 and 1
-  and the same for the same id.
+  and the same for the same id. For cards: the ring gap kept from a card's edge below and beside the panel, a marker
+  in the same ring keeping its plain distance, every card inside the screen at three sizes, cards stacked one per row
+  on a phone a card gap apart, and two cards side by side without touching where they fit.
 - `graph-math.test.ts`: label sides.

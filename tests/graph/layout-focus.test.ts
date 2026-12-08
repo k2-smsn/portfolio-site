@@ -14,6 +14,7 @@ const settings = {
   hintRoom: 0,
   stackColumn: 100,
   stackRow: 80,
+  cardGap: 20,
   angleJitter: 0,
   distanceJitter: 0,
   satelliteDistance: 80,
@@ -23,8 +24,13 @@ const settings = {
 };
 const nudged = { ...settings, angleJitter: 0.2, distanceJitter: 0.15, satelliteJitter: 0.1 };
 
-function around(parentId: string | null, childIds: string[], satelliteIds: Record<string, string[]> = {}): Neighbours {
-  return { parentId, childIds, satelliteIds };
+function around(
+  parentId: string | null,
+  childIds: string[],
+  satelliteIds: Record<string, string[]> = {},
+  cardIds: string[] = [],
+): Neighbours {
+  return { parentId, childIds, satelliteIds, cardIds };
 }
 const wide = { width: 1600, height: 1000 };
 const smallPanel = { width: 100, height: 100 };
@@ -206,6 +212,64 @@ describe("layoutFocus", () => {
       expect(node.y).toBeGreaterThan(0);
       expect(node.y).toBeLessThan(wide.height);
     }
+  });
+});
+
+describe("layoutFocus cards", () => {
+  const card = { width: 200, height: 120 };
+
+  function cardBox(node: { x: number; y: number }, size = card) {
+    return { left: node.x - size.width / 2, right: node.x + size.width / 2, top: node.y - size.height / 2, bottom: node.y + size.height / 2 };
+  }
+
+  it("keeps a card's edge, not its middle, the ring gap clear of the panel", () => {
+    // Without a parent the single child hangs straight down. The panel reaches 50 below its middle, so the card's
+    // top edge sits 50 below that and its middle 60 further.
+    const layout = layoutFocus(around(null, ["a"], {}, ["a"]), wide, smallPanel, settings, card);
+    const child = layout.neighbours[0]!;
+    expect(child.y - layout.centre.y).toBeCloseTo(160);
+    expect(cardBox(child).top - (layout.centre.y + 50)).toBeCloseTo(50);
+  });
+
+  it("keeps a card at the side the ring gap clear by its own half width", () => {
+    // Four children sit below, left, above and right. The left card's right edge is 50 from the panel's left edge.
+    const layout = layoutFocus(around(null, ["a", "b", "c", "d"], {}, ["b"]), wide, smallPanel, settings, card);
+    const [below, left] = layout.neighbours;
+    expect(layout.centre.x - left!.x).toBeCloseTo(200);
+    // A marker in the same ring keeps the plain ring distance.
+    expect(below!.y - layout.centre.y).toBeCloseTo(150);
+  });
+
+  it("keeps every card inside the screen", () => {
+    const panel = { width: 300, height: 150 };
+    for (const viewport of [wide, { width: 1000, height: 700 }, { width: 380, height: 900 }]) {
+      const layout = layoutFocus(around("p", ["a", "b"], { p: ["x", "y"] }, ["a", "b"]), viewport, panel, settings, card);
+      for (const node of layout.neighbours.filter((neighbour) => !neighbour.isParent)) {
+        const box = cardBox(node);
+        expect(box.left).toBeGreaterThanOrEqual(settings.margin - 1e-9);
+        expect(box.right).toBeLessThanOrEqual(viewport.width - settings.margin + 1e-9);
+        expect(box.top).toBeGreaterThanOrEqual(settings.margin - 1e-9);
+      }
+    }
+  });
+
+  it("stacks cards one per row on a phone, each a card gap below the last", () => {
+    const phone = { width: 360, height: 900 };
+    const layout = layoutFocus(around("p", ["a", "b"], {}, ["a", "b"]), phone, { width: 320, height: 120 }, settings, card);
+    const [, first, second] = layout.neighbours;
+    expect(first!.x).toBeCloseTo(layout.centre.x);
+    expect(second!.x).toBeCloseTo(layout.centre.x);
+    // The first card's top edge is the ring gap below the panel, and the second sits a card and a gap lower.
+    expect(cardBox(first!).top).toBeCloseTo(layout.centre.y + 60 + 50);
+    expect(second!.y - first!.y).toBeCloseTo(140);
+  });
+
+  it("puts stacked cards side by side when two fit across, without touching", () => {
+    // 420 across holds two cards of 200 with a gap of 20 between them.
+    const layout = layoutFocus(around("p", ["a", "b"], {}, ["a", "b"]), { width: 440, height: 900 }, { width: 400, height: 120 }, settings, card);
+    const [, first, second] = layout.neighbours;
+    expect(first!.y).toBeCloseTo(second!.y);
+    expect(cardBox(second!).left - cardBox(first!).right).toBeCloseTo(20);
   });
 });
 

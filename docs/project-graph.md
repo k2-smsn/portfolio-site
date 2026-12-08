@@ -24,7 +24,7 @@ You (the owner)
 
 | In focus | The panel shows | The ring holds |
 | --- | --- | --- |
-| You | Name and headline | The projects |
+| You | Name, headline, bio, skills, email, GitHub and résumé | The projects |
 | A project | Its title and summary | You, GitHub, the three branches, Live site |
 | A branch | Its name and its project | The project and its 2 snippets |
 | A snippet | Its explanation, highlighted code and the file on GitHub | Its branch |
@@ -69,7 +69,9 @@ measured once it is drawn:
   (`src/lib/graph/nudge.ts`). The graph looks placed by hand, yet every node sits in the same spot on every visit.
   A ring node turns by at most `angleJitter`, never more than a quarter of the space between slots, and moves
   outward by at most `distanceJitter` of its distance, so it never comes closer to the panel.
-- **What fits.** When the satellites do not fit across the screen they are left out.
+- **What fits.** When the satellites do not fit on the screen, across or down, they are left out. The ring stays
+  even when it is taller than the screen, because the stack is taller still. With the owner's tall panel on a
+  laptop screen such as 1280 by 720, the projects show without their satellites.
 - **Stack.** When the ring is wider than the screen, as on a phone, the parent goes above the panel and the children
   in rows below it, as many to a row as fit.
 - **Fitting.** The picture is centred on the screen, then moved just enough to keep every node and its label inside
@@ -104,7 +106,9 @@ and headline for screen readers from the start.
 | `satelliteDistance`, `satelliteStep`, `satelliteMaxSpread`, `satelliteJitter` | How satellites fan out round their node |
 | `cursorReach` | How far the cursor line reaches |
 
-Panel widths are `PANEL_SIZE` in `FocusPanel.tsx`. Node shapes and sizes are `SHAPES` in `NodeMarker.tsx`: a
+Panel widths are `PANEL_SIZE` in `FocusPanel.tsx`. The owner's panel is wide so its bio and skills take few
+lines, which keeps the ring below it on screen. Its text comes from `src/lib/site.ts`, and the résumé is
+`public/resume.pdf`. Node shapes and sizes are `SHAPES` in `NodeMarker.tsx`: a
 project is 32 pixels across, the owner 30, a link 26, a branch 22 and a snippet 20, so every graph node stands out
 from the 12 pixel dots of the background web. Satellites are drawn at 0.62 of that size. The parent's second ring is
 `PARENT_RING`, and the click area of a ring node, `HIT_AREA` in `NeighbourNode.tsx`, is wide enough to hold it.
@@ -121,7 +125,7 @@ The glide is the spring in `GraphView.tsx` and `GraphEdges.tsx`, and pulse speed
 - `layout-focus.test.ts`: a single child below the panel, the parent straight above with children spread round the
   rest, the gap kept from a wide panel, the picture moved down so the parent stays on screen, the stack on a narrow
   screen with full and partial rows, every node inside the screen at three sizes, satellites fanned on the far side
-  of their node, satellites left out when they do not fit, satellite and owner label sides, satellites inside the
+  of their node, satellites left out when they do not fit across or down the screen, satellite and owner label sides, satellites inside the
   screen, nudged nodes in the same spot every time and within their limits, the quarter-slot cap on turning, and the
   nudge itself staying between -1 and 1 and the same for the same id.
 - `graph-math.test.ts`: label sides and the nearest point in reach.

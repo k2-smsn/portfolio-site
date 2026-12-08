@@ -106,6 +106,14 @@ describe("layoutFocus", () => {
     expect(layout.neighbours[1]!.y).toBeGreaterThan(layout.centre.y);
   });
 
+  it("leaves the satellites out when they do not fit down the screen, and keeps the ring", () => {
+    const viewport = { width: 1600, height: 300 };
+    const layout = layoutFocus(around(null, ["a"], { a: ["s1", "s2", "s3"] }), viewport, smallPanel, settings);
+    expect(layout.satellites).toEqual([]);
+    expect(layout.neighbours[0]!.x).toBeCloseTo(layout.centre.x);
+    expect(layout.neighbours[0]!.y).toBeGreaterThan(layout.centre.y);
+  });
+
   it("spreads satellite labels out to the sides and moves the owner's label beside its fan", () => {
     const layout = layoutFocus(around(null, ["a", "b"], { a: ["s1", "s2", "s3"] }), wide, smallPanel, settings);
     const [owner, plain] = layout.neighbours;

@@ -1,8 +1,8 @@
 import { motion } from "motion/react";
 import { useCallback, useEffect, useRef } from "react";
-import type { BranchNode, ProjectNode, RootNode, SnippetNode, TreeNode } from "@/lib/graph/graph-types";
-import { site } from "@/lib/site";
+import type { BranchNode, ProjectNode, SnippetNode, TreeNode } from "@/lib/graph/graph-types";
 import { NodeMarker } from "./NodeMarker";
+import { RootContent } from "./RootContent";
 import { SnippetBody } from "./SnippetBody";
 
 type FocusPanelProps = {
@@ -46,7 +46,7 @@ export function FocusPanel({ node, measure, takeFocus }: FocusPanelProps) {
 
 // A snippet's panel is wide and nearly as tall as the screen, so its code has room. The code scrolls inside it.
 const PANEL_SIZE: Record<TreeNode["kind"], string> = {
-  root: "w-[min(26rem,calc(100vw-2rem))] items-center text-center",
+  root: "w-[min(40rem,calc(100vw-2rem))] items-center text-center",
   project: "w-[min(24rem,calc(100vw-2rem))]",
   branch: "w-[min(20rem,calc(100vw-2rem))] items-center text-center",
   link: "w-[min(20rem,calc(100vw-2rem))]",
@@ -69,15 +69,6 @@ function PanelContent({ node }: { node: TreeNode }) {
 }
 
 const EYEBROW = "text-[0.7rem] font-semibold tracking-[0.18em] text-smoke/55 uppercase";
-
-function RootContent({ node }: { node: RootNode }) {
-  return (
-    <div className="flex flex-col gap-1.5 pt-1">
-      <p className="text-3xl font-semibold tracking-tight">{node.label}</p>
-      <p className="text-smoke/70">{site.headline}</p>
-    </div>
-  );
-}
 
 function ProjectContent({ node }: { node: ProjectNode }) {
   return (

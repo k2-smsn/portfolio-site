@@ -6,8 +6,8 @@ type Placed = { neighbours: PlacedNeighbour[]; satellites: PlacedSatellite[] };
 
 // Places the node in focus, its neighbours and their satellites on the screen. The neighbours go in a ring around
 // the centre panel, the parent at the top and the children spread round the rest, and each neighbour's satellites
-// fan out on its far side. When the satellites do not fit across the screen they are left out, and when the ring
-// does not fit either the neighbours go in a stack: the parent above the panel and the children in rows below it.
+// fan out on its far side. When the satellites do not fit on the screen, across or down, they are left out, and when
+// the ring does not fit across it either the neighbours go in a stack: the parent above the panel and the children in rows below it.
 // The whole picture is then moved to sit in the middle of the screen, or as near it as fits.
 export function layoutFocus(
   neighbours: Neighbours,
@@ -21,7 +21,10 @@ export function layoutFocus(
     satellites: placeSatellites(ring, neighbours.satelliteIds, settings),
   };
   const placed = firstThatFits(
-    [withSatellites, { neighbours: ring, satellites: [] }],
+    [
+      { placed: withSatellites, fits: fitsBothWays },
+      { placed: { neighbours: ring, satellites: [] }, fits: fitsAcross },
+    ],
     () => ({ neighbours: placeStack(neighbours, panel, viewport, settings), satellites: [] }),
     panel,
     viewport,
@@ -106,20 +109,33 @@ function labelBesideFans(ring: PlacedNeighbour[], satelliteIds: Record<string, s
 }
 
 // CHOOSING WHAT FITS
+// The ring is kept even when it runs off the top or bottom of a short screen, because the stack that replaces it is
+// taller still. The satellites are left out first, since they reach furthest from the panel.
+
+type FitCheck = (placed: Placed, panel: Size, viewport: Size, settings: GraphSettings) => boolean;
 
 function firstThatFits(
-  options: Placed[],
+  options: { placed: Placed; fits: FitCheck }[],
   fallback: () => Placed,
   panel: Size,
   viewport: Size,
   settings: GraphSettings,
 ): Placed {
-  return options.find((option) => fitsAcross(option, panel, viewport, settings)) ?? fallback();
+  return options.find(({ placed, fits }) => fits(placed, panel, viewport, settings))?.placed ?? fallback();
+}
+
+function fitsBothWays(placed: Placed, panel: Size, viewport: Size, settings: GraphSettings): boolean {
+  return fitsAcross(placed, panel, viewport, settings) && fitsDown(placed, panel, viewport, settings);
 }
 
 function fitsAcross({ neighbours, satellites }: Placed, panel: Size, viewport: Size, settings: GraphSettings): boolean {
   const span = spanOf([...neighbours, ...satellites].map((node) => node.x), panel.width / 2, settings.nodeRoom);
   return span.high - span.low <= viewport.width - 2 * settings.margin;
+}
+
+function fitsDown({ neighbours, satellites }: Placed, panel: Size, viewport: Size, settings: GraphSettings): boolean {
+  const span = spanOf([...neighbours, ...satellites].map((node) => node.y), panel.height / 2, settings.nodeRoom);
+  return span.high - span.low <= viewport.height - 2 * settings.margin;
 }
 
 // STACK

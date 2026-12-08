@@ -1,7 +1,8 @@
 # Portfolio site
 
 The developer portfolio of Kobe Samson, drawn as a graph. A faint web of nodes drifts behind the page and reaches for the cursor.
-In front of it, each project is a node that opens into branches for its code, its live site, and the security,
+In front of it, the centre node introduces the owner with a short bio, skills, an email address, GitHub and a
+résumé, and each project is a node that opens into branches for its code, its live site, and the security,
 performance and system design work inside it, with the real code shown on each branch.
 
 The site is a static export of Next.js, served from a private S3 bucket behind CloudFront.
@@ -35,6 +36,7 @@ src/
       ProjectGraph.tsx          builds the node tree, holds the node in focus, Escape goes to the parent
       GraphView.tsx             the focus in the middle and its neighbours around it, gliding as the focus moves
       FocusPanel.tsx            the node in focus opened up to show its content
+      RootContent.tsx           the inside of the owner's panel: bio, skills, email, GitHub and résumé
       NeighbourNode.tsx         a parent, child or link node in the ring, with its label
       SatelliteNode.tsx         a ring node's own child, drawn small beside it
       NodeMarker.tsx            the shape of each kind of node, with a second ring for the parent
@@ -43,7 +45,7 @@ src/
       CursorLine.tsx            the line from the cursor to the nearest node
       use-element-size.ts       an element's measured size, kept up to date
   lib/
-    site.ts                     name, headline and GitHub link shown on the page
+    site.ts                     the owner's name, headline, bio, skills, email, GitHub link and résumé path
     network/                    the web's maths, free of browser code so it can be unit tested
       network-types.ts          shared types: points, nodes, links, settings
       network-settings.ts       every number that changes how the web looks and feels
@@ -79,12 +81,13 @@ content/
       security.ts               the 2 security snippets with their code
       performance.ts            the 2 performance snippets with their code
       system-design.ts          the 2 system design snippets with their code
+public/
+  resume.pdf                    the résumé, opened and downloaded from the owner's panel
 tests/
   network/                      unit tests for src/lib/network
   graph/                        unit tests for src/lib/graph
   projects/                     unit tests for the project rules, the loader and the permalinks
 vitest.config.ts                the `@/` and `@content/` import aliases for the tests
-e2e/                            Playwright tests
 infra/                          Terraform for S3, CloudFront and the deploy role
 docs/                           how each part works in more detail
 ```

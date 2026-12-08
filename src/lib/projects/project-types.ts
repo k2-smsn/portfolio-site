@@ -1,0 +1,26 @@
+import type { BranchKey, Snippet } from "./project-schema";
+
+// PROJECTS READY TO DRAW
+// The checked project data with the links worked out and every excerpt already highlighted as HTML.
+
+// The branches in the order they are drawn, with the names shown on them.
+export const BRANCHES: readonly { key: BranchKey; label: string }[] = [
+  { key: "security", label: "Security" },
+  { key: "performance", label: "Performance" },
+  { key: "systemDesign", label: "System design" },
+];
+
+export type SnippetView = Pick<Snippet, "id" | "title" | "explanation" | "path" | "lines" | "language"> & {
+  permalink: string;
+  html: string;
+};
+
+export type BranchView = { key: BranchKey; label: string; snippets: SnippetView[] };
+
+export type ProjectView = {
+  id: string;
+  title: string;
+  summary: string;
+  links: { github: string; live: string };
+  branches: BranchView[];
+};

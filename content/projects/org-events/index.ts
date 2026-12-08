@@ -1,0 +1,19 @@
+import type { ProjectInput } from "@/lib/projects/project-schema";
+import { performance } from "./performance";
+import { security } from "./security";
+import { systemDesign } from "./system-design";
+
+// ORG EVENTS
+// A student organisation's events and membership manager on AWS serverless. Every snippet's lines are read at the
+// pinned commit below, so its GitHub permalink shows exactly the excerpt on the card.
+export const orgEvents = {
+  id: "org-events",
+  title: "Org Events",
+  summary: "Events, tickets, payments and memberships for student organisations, built serverless on AWS with Terraform.",
+  repo: {
+    url: "https://github.com/k2-smsn/aws-events-organizer",
+    commit: "88e2d6c66747a4c5db4384e9924438ec7f6c6a84",
+  },
+  liveUrl: "https://d208apv2vuevhk.cloudfront.net",
+  branches: { security, performance, systemDesign },
+} satisfies ProjectInput;

@@ -1,0 +1,111 @@
+# Projects and snippets
+
+The data behind every project node: its links and the six code snippets that show its security, performance and
+system design work. The data is checked and the code highlighted while the site is built, so the browser gets plain
+HTML and a project with bad data never reaches the live site.
+
+## Where the data lives
+
+Each project is a folder in `content/projects/`, and `content/projects/index.ts` lists the projects in the order they
+are placed around the centre node.
+
+```
+content/projects/org-events/
+  index.ts           title, summary, repository, pinned commit and live site
+  security.ts        2 snippets
+  performance.ts     2 snippets
+  system-design.ts   2 snippets
+```
+
+A snippet looks like this:
+
+```ts
+{
+  id: "lambda-bundles",
+  title: "One small bundle per Lambda",
+  explanation: "esbuild turns every handler into its own ES module bundle ... Small bundles keep cold starts fast.",
+  path: "services/api/build.mjs",
+  lines: { start: 1, end: 23 },
+  language: "javascript",
+  code: `import { build } from "esbuild";
+...`,
+}
+```
+
+The code is a template string, so a backtick inside it is written as `` \` `` and a `${` as `\${`. The page shows the
+code exactly as it was in the repository; the indent every line shares is removed for display only.
+
+## The rules
+
+`src/lib/projects/project-schema.ts` holds the rules, written with Zod. The build stops with a message naming the
+project and the field when any of them fails.
+
+| Rule | Why |
+| --- | --- |
+| Ids are lowercase words joined by dashes, unique in a project and across projects | They become keys and, later, parts of addresses. |
+| The repository is an `https://github.com/owner/name` address with a full 40 character commit | Permalinks point at that commit, so they keep showing the same code after the repository changes. |
+| The live site uses https | |
+| Each of `security`, `performance` and `systemDesign` has exactly 2 snippets | The graph draws each branch splitting into 2. |
+| The explanation is 1 or 2 sentences, at most 320 characters | It has to fit on a card. |
+| `path` is relative to the repository root and never contains `..` | It is part of the permalink. |
+| `code` has exactly one line for each line from `lines.start` to `lines.end` | The excerpt and its permalink show the same lines. |
+| An excerpt has at most 32 lines | A longer one no longer fits on a card. |
+| `language` is `typescript` or `javascript` | Only those grammars are loaded. Add a grammar in `highlight-code.ts` and the name in the schema to allow another. |
+
+The content files also use `satisfies ProjectInput` and `satisfies [SnippetInput, SnippetInput]`, so most mistakes
+show up in the editor before the build.
+
+## How a project is prepared
+
+`loadProjects` in `src/lib/projects/load-projects.ts` runs inside the home page while the site is built. It:
+
+1. checks each project against the schema,
+2. checks that no two projects share an id,
+3. prepares each project with `prepareProject`: the GitHub and live links, then the branches in the order
+   Security, Performance, System design (`BRANCHES` in `project-types.ts`),
+4. prepares each snippet with `prepareSnippet`: builds the permalink
+   `https://github.com/<owner>/<repo>/blob/<commit>/<path>#L<start>-L<end>`, removes the shared indent and
+   highlights the code with Shiki.
+
+Shiki uses its JavaScript regular expression engine, so no WebAssembly file is needed at build time, and one
+highlighter is shared by every snippet.
+
+## Adding a snippet or a project
+
+1. Pick the commit to pin and read the file at that commit: clone the repository somewhere outside this project
+   and run `git checkout <commit>`.
+2. Copy the lines into the `code` string and set `lines` to their first and last line numbers.
+3. Run `npm test`. The test `loads every real project in content/projects` fails on any broken rule.
+
+A new project is a new folder like `org-events/` and one more entry in `content/projects/index.ts`.
+
+## Code colours
+
+The site uses two colours only, so `src/lib/projects/code-theme.ts` tells kinds of code apart by strength instead of
+hue. Everything is smoke `#f2f2ef` on the deep grey-blue `#2f3a48`:
+
+| Kind | Look |
+| --- | --- |
+| Keywords | full smoke, bold |
+| Function and type names, numbers and constants | full smoke |
+| Plain code | 86 percent |
+| Strings | 68 percent |
+| Punctuation and operators | 60 percent |
+| Comments | 50 percent, italic |
+
+## The preview
+
+Until the project graph is built, `src/components/snippet-preview/SnippetPreview.tsx` lists every project below the
+hero with its links and its six cards. It uses the same prepared data the graph will use.
+
+## Tests
+
+- `tests/projects/project-schema.test.ts`: a complete project passes; a missing repository or live site, a non-https
+  live site, a non-GitHub repository, a short commit, a branch with 1 or 3 snippets, a missing branch, a repeated
+  snippet id, code that does not fit its lines, an end line before the start, an excerpt over 32 lines, an explanation
+  of 3 sentences, a path with `..` and an unknown language all fail.
+- `tests/projects/load-projects.test.ts`: every real project loads with its three branches of 2 snippets; the code
+  comes out as Shiki HTML in the site's colours; bad data names the project and the field; two projects with one id
+  fail.
+- `tests/projects/prepare-snippet.test.ts`: the permalink has the exact GitHub form, and the shared indent is removed
+  without touching the code's own indentation.

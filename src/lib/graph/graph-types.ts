@@ -1,3 +1,4 @@
+import type { BranchKey } from "@/lib/projects/project-schema";
 import type { SnippetView } from "@/lib/projects/project-types";
 
 // SHARED GRAPH TYPES
@@ -16,7 +17,7 @@ type NodeBase = { id: string; label: string; parentId: string | null; childIds: 
 export type RootNode = NodeBase & { kind: "root" };
 export type ProjectNode = NodeBase & { kind: "project"; summary: string };
 export type LinkNode = NodeBase & { kind: "link"; href: string };
-export type BranchNode = NodeBase & { kind: "branch"; projectTitle: string };
+export type BranchNode = NodeBase & { kind: "branch"; branchKey: BranchKey; projectTitle: string };
 export type SnippetNode = NodeBase & { kind: "snippet"; branchLabel: string; snippet: SnippetView };
 
 export type TreeNode = RootNode | ProjectNode | LinkNode | BranchNode | SnippetNode;

@@ -10,7 +10,7 @@ import { useCurrentSection } from "./use-current-section";
 export function SiteNav() {
   const current = useCurrentSection();
   return (
-    <header className="fixed inset-x-0 top-0 z-50 h-(--nav-height) border-b border-smoke/10 bg-slate-blue/80 backdrop-blur-md">
+    <header className="fixed inset-x-0 top-0 z-50 h-(--nav-height) border-b border-smoke/10 bg-ink/80 backdrop-blur-md">
       <nav aria-label="Main" className="mx-auto flex h-full max-w-6xl items-center justify-center px-4 sm:justify-between">
         <a href="#home" className={`hidden text-sm font-semibold tracking-tight sm:block ${FOCUS}`}>
           {site.name}

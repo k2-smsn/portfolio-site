@@ -33,7 +33,7 @@ function CodeExcerpt({ snippet }: { snippet: SnippetView }) {
       role="region"
       aria-label={`Code from ${snippet.path}`}
       tabIndex={0}
-      className="min-h-0 flex-1 overflow-auto rounded-md bg-slate-blue-deep text-xs leading-relaxed focus-visible:outline-2 focus-visible:outline-smoke/60 [&_pre]:w-max [&_pre]:min-w-full [&_pre]:p-4 [&_pre]:font-mono"
+      className="min-h-0 flex-1 overflow-auto rounded-md bg-ink-deep text-xs leading-relaxed focus-visible:outline-2 focus-visible:outline-smoke/60 [&_pre]:w-max [&_pre]:min-w-full [&_pre]:p-4 [&_pre]:font-mono"
       dangerouslySetInnerHTML={{ __html: snippet.html }}
     />
   );

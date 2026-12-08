@@ -32,6 +32,27 @@ You (the owner)
 Satellites follow the same tree: with a project in focus, each branch shows its 2 snippets as satellites and the
 owner's node shows the other projects.
 
+## Colours
+
+The page is black and the text smoke white. The nodes are the only colour, in retro arcade hues toned down to a dry,
+faded look, set as `--color-node-*` theme colours in `src/app/globals.css`. Each kind of node has its own
+colour, and each branch its own topic colour:
+
+| Kind | Colour | Shape |
+| --- | --- | --- |
+| Owner | yellow `#e3cf7a` | filled circle |
+| Project | blue `#6f7fcf` | filled circle |
+| Security branch | red `#d46a6a` | filled circle |
+| Performance branch | orange `#d9ab70` | filled circle |
+| System design branch | cyan `#72c4d0` | filled circle |
+| Link | pink `#d3abd3` | hollow ring |
+| Snippet | pellet peach `#d6aca5` | diamond |
+
+The parent's second ring and the pulses travelling to a node take its colour too. Panels, cards, lines, text and the
+background web stay smoke. The Tailwind class for each use is in `NODE_COLOUR` in
+`src/components/project-graph/node-colours.ts`, written out in full so Tailwind finds it. `colourOf` there picks a
+node's colour: its kind, or for a branch its `branchKey`.
+
 ## Snippet cards
 
 With a branch in focus, its 2 snippets are not markers but cards: small cousins of the centre panel with the same
@@ -154,6 +175,7 @@ project is 48 pixels across, the owner 45, a link 39, a branch 33 and a snippet 
 from the 8 pixel dots of the background web. Satellites are drawn at 0.62 of that size. The parent's second ring is
 `PARENT_RING`, and the click area of a ring node, `HIT_AREA` in `NeighbourNode.tsx`, is wide enough to hold it.
 The glide is the spring in `GraphView.tsx` and `GraphEdges.tsx`, and pulse speed is at the bottom of `GraphEdges.tsx`.
+To change a node colour, change its `--color-node-*` value in `globals.css`.
 
 ## Tests
 

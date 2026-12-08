@@ -26,7 +26,7 @@ npm run build       # static export into out/
 ```
 src/
   app/                          Next.js App Router: the page, the layout and the global styles
-    globals.css                 the two colours, the fonts, the root size that scales the text, and the navigation bar height
+    globals.css                 the colours (black page, smoke text, one hue per kind of node), the fonts, the root size that scales the text, and the navigation bar height
     layout.tsx                  fonts, page title and description
     page.tsx                    the home page: checks and loads the projects while the site is built, then the bar and the 3 sections
   components/
@@ -52,6 +52,7 @@ src/
       NeighbourNode.tsx         a parent, child or link node in the ring with its label, or a snippet card
       SatelliteNode.tsx         a ring node's own child, drawn small beside it
       NodeMarker.tsx            the shape of each kind of node, with a second ring for the parent
+      node-colours.ts           the colour classes for each kind of node and each branch topic: marker, ring and pulse
       GraphEdges.tsx            the lines from the focus to its neighbours, with pulses travelling along them
       SnippetBody.tsx           the inside of a snippet's panel: title, explanation, code and GitHub link
       use-element-size.ts       an element's measured size, kept up to date
@@ -83,7 +84,7 @@ src/
       prepare-project.ts        a project's links and its branches in drawing order
       prepare-snippet.ts        a snippet's GitHub permalink, its indent removed and its code highlighted
       highlight-code.ts         Shiki, run at build time, so no highlighting code reaches the browser
-      code-theme.ts             the two-colour code theme: smoke at different strengths on the deep grey-blue
+      code-theme.ts             the code theme: smoke at different strengths on the deep grey
 content/
   projects/
     index.ts                    every project on the site, in order

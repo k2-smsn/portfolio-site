@@ -39,7 +39,7 @@ export function GraphView({ tree, focusId, onSelect, moved }: GraphViewProps) {
       <h1 className="sr-only">
         {site.name}, {site.headline}
       </h1>
-      {layout && <GraphEdges focusId={focusId} layout={layout} calm={calm} />}
+      {layout && <GraphEdges tree={tree} focusId={focusId} layout={layout} calm={calm} />}
       {layout && (
         <AnimatePresence>
           {placedNodes(focusId, layout).map((item) => (

@@ -1,12 +1,12 @@
 import type { ThemeRegistration } from "shiki";
 
 // CODE COLOURS
-// The site uses two colours only, so code is not coloured by hue. Every token is smoke on the deep grey-blue, and kinds
-// of token differ by strength: keywords and names are full smoke, plain code is a little softer, strings softer still,
-// and punctuation and comments fade back the most. Comments are also set in italics.
+// Code is not coloured by hue, so the node colours stay the only colour on the site. Every token is smoke on the deep
+// grey, and kinds of token differ by strength: keywords and names are full smoke, plain code is a little softer,
+// strings softer still, and punctuation and comments fade back the most. Comments are also set in italics.
 
 const SMOKE = "#f2f2ef";
-const SLATE_BLUE_DEEP = "#2f3a48";
+const INK_DEEP = "#191b21";
 
 // A two digit hex alpha for an opacity between 0 and 1, added after the six digit colour.
 function smoke(opacity: number): string {
@@ -14,10 +14,10 @@ function smoke(opacity: number): string {
 }
 
 export const codeTheme: ThemeRegistration = {
-  name: "smoke-on-slate",
+  name: "smoke-on-ink",
   type: "dark",
   colors: {
-    "editor.background": SLATE_BLUE_DEEP,
+    "editor.background": INK_DEEP,
     "editor.foreground": smoke(0.86),
   },
   tokenColors: [

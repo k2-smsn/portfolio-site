@@ -34,7 +34,7 @@ export function FocusPanel({ node, measure, takeFocus }: FocusPanelProps) {
       initial={{ opacity: 0, scale: 0.85 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.3, ease: "easeOut" }}
-      className={`absolute top-0 left-0 flex -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-xl border border-smoke/25 bg-slate-blue/90 p-6 shadow-2xl shadow-black/25 backdrop-blur-sm outline-none ${PANEL_SIZE[node.kind]}`}
+      className={`absolute top-0 left-0 flex -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-xl border border-smoke/25 bg-ink-raised/90 p-6 shadow-2xl shadow-black/25 backdrop-blur-sm outline-none ${PANEL_SIZE[node.kind]}`}
     >
       <PanelContent node={node} />
     </motion.div>

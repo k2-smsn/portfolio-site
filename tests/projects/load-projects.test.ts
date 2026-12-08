@@ -15,8 +15,8 @@ describe("loadProjects", () => {
   it("highlights each excerpt as HTML in the site's colours", async () => {
     const [project] = await loadProjects([validProject()]);
     const html = project!.branches[0]!.snippets[0]!.html;
-    expect(html).toMatch(/^<pre class="shiki smoke-on-slate"/);
-    expect(html).toContain("#2f3a48");
+    expect(html).toMatch(/^<pre class="shiki smoke-on-ink"/);
+    expect(html).toContain("#191b21");
   });
 
   it("names the project and the field when the data is bad", async () => {

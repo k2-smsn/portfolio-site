@@ -89,6 +89,7 @@ function branchSubtree(branch: BranchView, parentId: string, projectTitle: strin
   const node: TreeNode = {
     id,
     kind: "branch",
+    branchKey: branch.key,
     label: branch.label,
     projectTitle,
     parentId,

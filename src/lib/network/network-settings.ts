@@ -30,8 +30,8 @@ export const networkSettings: NetworkSettings = {
 };
 
 // HOW THE NETWORK LOOKS
-// One colour, the smoke white of the text, written as RGB so opacity can be added per line. The background web
-// stays faint so the main graph in front of it reads first. Only a node near the cursor stands out: it brightens
+// One colour, the smoke white of the text, written as RGB so opacity can be added per line. The web stays smoke on
+// the black page, so only the graph's nodes carry colour. It stays faint so the main graph in front of it reads first. Only a node near the cursor stands out: it brightens
 // towards `glow.opacity` and gains a soft halo up to `glow.blur` pixels wide.
 export const networkStyle: NetworkStyle = {
   colour: "242, 242, 239",

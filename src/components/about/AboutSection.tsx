@@ -46,7 +46,7 @@ function Skills() {
 
 function Skill({ name, Icon }: { name: string; Icon: IconType }) {
   return (
-    <li className="flex items-center gap-3 rounded-lg bg-slate-blue-deep/70 px-3.5 py-2.5 text-base text-smoke/90">
+    <li className="flex items-center gap-3 rounded-lg bg-ink-deep/70 px-3.5 py-2.5 text-base text-smoke/90">
       <Icon aria-hidden="true" className="size-6 shrink-0 text-smoke/80" />
       {name}
     </li>
@@ -76,7 +76,7 @@ function IconLink({ href, label, Icon, newTab = false }: { href: string; label: 
       title={label}
       aria-label={newTab ? `${label} (opens in a new tab)` : label}
       {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      className="flex size-12 items-center justify-center rounded-full border border-smoke/30 bg-slate-blue/80 text-smoke/80 transition-colors hover:border-smoke/60 hover:text-smoke focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-smoke"
+      className="flex size-12 items-center justify-center rounded-full border border-smoke/30 bg-ink/80 text-smoke/80 transition-colors hover:border-smoke/60 hover:text-smoke focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-smoke"
     >
       <Icon aria-hidden="true" className="size-6" />
     </a>

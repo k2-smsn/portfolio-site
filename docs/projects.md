@@ -83,8 +83,8 @@ A new project is a new folder like `org-events/` and one more entry in `content/
 
 ## Code colours
 
-The site uses two colours only, so `src/lib/projects/code-theme.ts` tells kinds of code apart by strength instead of
-hue. Everything is smoke `#f2f2ef` on the deep grey-blue `#2f3a48`:
+The graph's nodes are the only colour on the site, so `src/lib/projects/code-theme.ts` tells kinds of code apart by
+strength instead of hue. Everything is smoke `#f2f2ef` on the deep grey `#191b21` (`--color-ink-deep`):
 
 | Kind | Look |
 | --- | --- |

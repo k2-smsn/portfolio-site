@@ -13,7 +13,7 @@ type SatelliteProps = {
 export function SatelliteNode({ node, placed, onSelect }: SatelliteProps) {
   const content = (
     <>
-      <NodeMarker kind={node.kind} small grow />
+      <NodeMarker node={node} small grow />
       <span
         className={`halo absolute w-max max-w-28 px-1 text-xs leading-tight text-smoke/60 transition-colors group-hover:text-smoke group-focus-visible:text-smoke ${textAlign(placed.labelAngle)}`}
         style={onSpoke(placed.labelAngle)}

@@ -1,27 +1,32 @@
 import { AnimatePresence, motion } from "motion/react";
-import type { FocusLayout, Point } from "@/lib/graph/graph-types";
+import { nodeOf } from "@/lib/graph/graph-tree";
+import type { FocusLayout, GraphTree, Point } from "@/lib/graph/graph-types";
 import { distanceBetween } from "@/lib/network/network-math";
+import { colourOf, NODE_COLOUR, type ColourKey } from "./node-colours";
 
 type EdgesProps = {
+  tree: GraphTree;
   focusId: string;
   layout: FocusLayout;
   calm: boolean;
 };
 
-type Line = { key: string; from: Point; to: Point; look: keyof typeof LOOKS };
+// `toColour` is the colour of the node at the line's far end, which the pulses that travel to it take.
+type Line = { key: string; from: Point; to: Point; look: keyof typeof LOOKS; toColour: ColourKey };
 
 // The lines of the graph: from the focus to each ring node, and thinner ones from each ring node to its
 // satellites. A line is known by the two nodes it joins, so a line that is still drawn after the focus moves keeps
 // going and its ends glide with the nodes, even when it changes from a satellite line to a ring line. New lines grow
 // out of their parent end and old ones shrink back into it. Small pulses travel along the ring lines like requests
-// through a system, out from the centre to the children and in from the parent. With reduced motion the lines
-// change at once and no pulses run.
-export function GraphEdges({ focusId, layout, calm }: EdgesProps) {
-  const ring = ringLines(focusId, layout);
+// through a system, out from the centre to the children and in from the parent. A pulse takes the colour of the
+// node it travels to. With reduced motion the lines change at once and no pulses run.
+export function GraphEdges({ tree, focusId, layout, calm }: EdgesProps) {
+  const colourAt = (id: string) => colourOf(nodeOf(tree, id));
+  const ring = ringLines(focusId, layout, colourAt);
   return (
     <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible">
       <AnimatePresence>
-        {[...ring, ...satelliteLines(layout)].map((line) => (
+        {[...ring, ...satelliteLines(layout, colourAt)].map((line) => (
           <EdgeLine key={line.key} line={line} calm={calm} />
         ))}
       </AnimatePresence>
@@ -30,26 +35,30 @@ export function GraphEdges({ focusId, layout, calm }: EdgesProps) {
   );
 }
 
+type ColourAt = (id: string) => ColourKey;
+
 function pairKey(a: string, b: string): string {
   return [a, b].sort().join("|");
 }
 
 // A parent's line runs from the parent into the centre, so its pulses travel inward.
-function ringLines(focusId: string, { centre, neighbours }: FocusLayout): Line[] {
+function ringLines(focusId: string, { centre, neighbours }: FocusLayout, colourAt: ColourAt): Line[] {
   return neighbours.map((node) => ({
     key: pairKey(focusId, node.id),
     from: node.isParent ? node : centre,
     to: node.isParent ? centre : node,
     look: node.isParent ? "parent" : "child",
+    toColour: colourAt(node.isParent ? focusId : node.id),
   }));
 }
 
-function satelliteLines({ neighbours, satellites }: FocusLayout): Line[] {
+function satelliteLines({ neighbours, satellites }: FocusLayout, colourAt: ColourAt): Line[] {
   return satellites.map((satellite) => ({
     key: pairKey(satellite.ownerId, satellite.id),
     from: neighbours.find((node) => node.id === satellite.ownerId)!,
     to: satellite,
     look: "satellite",
+    toColour: colourAt(satellite.id),
   }));
 }
 
@@ -95,7 +104,7 @@ function Pulse({ line, order }: { line: Line; order: number }) {
   const moving = (travel / cycle).toFixed(3);
   const begin = `${-((order * 0.61) % cycle).toFixed(2)}s`;
   return (
-    <circle r={3.5} className="fill-smoke" opacity={0}>
+    <circle r={3.5} className={NODE_COLOUR[line.toColour].pulse} opacity={0}>
       <animateMotion
         path={`M ${from.x} ${from.y} L ${to.x} ${to.y}`}
         dur={`${cycle}s`}

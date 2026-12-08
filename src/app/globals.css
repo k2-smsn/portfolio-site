@@ -1,11 +1,24 @@
 @import "tailwindcss";
 
 /* COLOURS
-   The palette is two colours only. Layers of the graph are told apart by line weight and opacity, not by hue. */
+   Smoke white text on black. Panels, cards and the bar sit on a slightly raised black so they stand apart from the
+   page, and code and tags on a deeper grey inside them. Text, lines and panels are told apart by opacity, not by hue.
+   The graph's nodes are the only colour, in retro arcade hues toned down to a dry, faded look so they sit quietly on
+   the black: the owner yellow, a project blue, a link pink and a snippet the peach of a small pellet. Each branch has
+   its own colour: security red, performance orange and system design cyan. The pulses travelling to a node and a
+   parent's second ring take its colour. */
 @theme {
-  --color-slate-blue: #3e4c5e;
-  --color-slate-blue-deep: #2f3a48;
+  --color-ink: #000000;
+  --color-ink-raised: #111216;
+  --color-ink-deep: #191b21;
   --color-smoke: #f2f2ef;
+  --color-node-root: #e3cf7a;
+  --color-node-project: #6f7fcf;
+  --color-node-link: #d3abd3;
+  --color-node-snippet: #d6aca5;
+  --color-node-security: #d46a6a;
+  --color-node-performance: #d9ab70;
+  --color-node-system-design: #72c4d0;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-mono-code), ui-monospace, monospace;
 }
@@ -39,15 +52,15 @@ html {
 html,
 body {
   height: 100%;
-  background: var(--color-slate-blue);
+  background: var(--color-ink);
   color: var(--color-smoke);
 }
 
 /* A soft glow of the background colour around text, so lines of the web passing behind a label do not cut it. */
 .halo {
   text-shadow:
-    0 0 3px var(--color-slate-blue),
-    0 0 8px var(--color-slate-blue);
+    0 0 3px var(--color-ink),
+    0 0 8px var(--color-ink);
 }
 
 /* CODE

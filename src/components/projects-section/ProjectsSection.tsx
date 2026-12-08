@@ -30,7 +30,7 @@ function ProjectPanel({ project }: { project: ProjectView }) {
   return (
     <article
       aria-labelledby={`project-${project.id}`}
-      className="grid gap-6 rounded-xl border border-smoke/25 bg-slate-blue/90 p-5 shadow-2xl shadow-black/25 backdrop-blur-sm md:grid-cols-[1.1fr_1fr] md:p-6"
+      className="grid gap-6 rounded-xl border border-smoke/25 bg-ink-raised/90 p-5 shadow-2xl shadow-black/25 backdrop-blur-sm md:grid-cols-[1.1fr_1fr] md:p-6"
     >
       <Screenshot project={project} />
       <div className="flex flex-col gap-4">
@@ -62,7 +62,7 @@ function StackTags({ stack }: { stack: string[] }) {
   return (
     <ul aria-label="Built with" className="flex flex-wrap gap-1.5">
       {stack.map((tool) => (
-        <li key={tool} className="rounded-md bg-slate-blue-deep/70 px-2 py-0.5 font-mono text-xs text-smoke/75">
+        <li key={tool} className="rounded-md bg-ink-deep/70 px-2 py-0.5 font-mono text-xs text-smoke/75">
           {tool}
         </li>
       ))}

@@ -10,6 +10,10 @@ The site is one scrolling page under a fixed navigation bar. From the top:
 
 `src/app/page.tsx` puts them together. The background web stays fixed behind the whole page.
 
+The page is black (`--color-ink`). The bar, the project panels and the snippet panels sit on a slightly raised black
+(`--color-ink-raised`), and skill and tool tags and code on a deeper grey (`--color-ink-deep`). Only the graph's
+nodes carry colour (see `docs/project-graph.md`).
+
 ## Navigation bar
 
 `src/components/site-nav/SiteNav.tsx`. The owner's name on the left leads back to the top, and the links on the right

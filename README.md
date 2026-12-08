@@ -1,6 +1,6 @@
 # Portfolio site
 
-The developer portfolio of Kobe Samson, drawn as a graph. A faint web of nodes drifts behind the page and reaches for the cursor.
+The developer portfolio of Kobe Samson, drawn as a graph. A faint web of nodes drifts behind the page and lights up near the cursor.
 In front of it, the centre node introduces the owner with a short bio, skills, an email address, GitHub and a
 résumé, and each project is a node that opens into branches for its code, its live site, and the security,
 performance and system design work inside it, with the real code shown on each branch.
@@ -24,7 +24,7 @@ npm run build       # static export into out/
 ```
 src/
   app/                          Next.js App Router: the page, the layout and the global styles
-    globals.css                 the two colours and the fonts, as Tailwind theme values
+    globals.css                 the two colours and the fonts as Tailwind theme values, and the root size that scales the text
     layout.tsx                  fonts, page title and description
     page.tsx                    the home page: checks and loads the projects while the site is built, then draws the graph
   components/
@@ -42,7 +42,6 @@ src/
       NodeMarker.tsx            the shape of each kind of node, with a second ring for the parent
       GraphEdges.tsx            the lines from the focus to its neighbours, with pulses travelling along them
       SnippetBody.tsx           the inside of a snippet's panel: title, explanation, code and GitHub link
-      CursorLine.tsx            the line from the cursor to the nearest node
       use-element-size.ts       an element's measured size, kept up to date
   lib/
     site.ts                     the owner's name, headline, bio, skills, email, GitHub link and résumé path
@@ -55,6 +54,7 @@ src/
       create-nodes.ts           places new nodes with a random position and drift
       step-nodes.ts             moves every node one frame: cursor drag, speed easing, movement, wrapping
       find-links.ts             which lines to draw: node to node, and node to cursor
+      find-glows.ts             which nodes near the cursor glow, and how brightly
       float-nodes.ts            the gentle floating of the calm web shown with reduced motion
     graph/                      the graph's maths, free of browser code so it can be unit tested
       graph-types.ts            shared types: the node tree and the layout around the focus
@@ -63,7 +63,6 @@ src/
       layout-focus.ts           places the focus, the ring around it and each ring node's satellites, or a stack on phones
       nudge.ts                  a fixed nudge for each node, worked out from its id, so the graph looks hand placed
       graph-math.ts             which side of a node its label goes on
-      nearest-point.ts          the node the cursor line reaches for
     projects/                   project data: checked, linked and highlighted while the site is built
       project-schema.ts         the Zod rules every project and snippet must pass
       project-types.ts          the prepared shape the page draws, and the branch names and order

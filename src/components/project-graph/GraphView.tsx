@@ -3,7 +3,6 @@ import { neighbourhoodOf, nodeOf } from "@/lib/graph/graph-tree";
 import type { FocusLayout, GraphTree, PlacedNeighbour, PlacedSatellite, Point, Size } from "@/lib/graph/graph-types";
 import { layoutFocus } from "@/lib/graph/layout-focus";
 import { site } from "@/lib/site";
-import { CursorLine } from "./CursorLine";
 import { FocusPanel } from "./FocusPanel";
 import { GraphEdges } from "./GraphEdges";
 import { NeighbourNode } from "./NeighbourNode";
@@ -22,15 +21,17 @@ type GraphViewProps = {
 // satellites. Every node is placed by its id, so a node that is on screen before and after a change of focus glides
 // from its old place to its new one: the chosen node moves into the centre, the old centre moves out to the ring,
 // and satellites of the chosen node move in to become its ring. The graph is drawn once the screen is measured, which
-// happens only in the browser.
+// happens only in the browser. A fixed element that fills the screen does the measuring, so the graph area itself can
+// grow taller than the screen on a short one, such as a phone held sideways, and the page scrolls down to the rest.
 export function GraphView({ tree, focusId, onSelect, moved }: GraphViewProps) {
-  const [containerRef, viewport, container] = useElementSize<HTMLDivElement>();
+  const [screenRef, viewport] = useElementSize<HTMLDivElement>();
   const [measurePanel, panel] = useElementSize<HTMLDivElement>();
   const calm = useReducedMotion() ?? false;
   const layout = viewport && layoutFocus(neighbourhoodOf(tree, focusId), viewport, panel ?? FIRST_PANEL);
 
   return (
-    <div ref={containerRef} className="fixed inset-0 overflow-hidden">
+    <div className="relative w-full overflow-hidden" style={{ height: layout?.height ?? "100dvh" }}>
+      <div ref={screenRef} aria-hidden="true" className="pointer-events-none fixed inset-0" />
       <h1 className="sr-only">
         {site.name}, {site.headline}
       </h1>
@@ -52,7 +53,6 @@ export function GraphView({ tree, focusId, onSelect, moved }: GraphViewProps) {
           ))}
         </AnimatePresence>
       )}
-      <CursorLine container={container} />
       <Hint atRoot={focusId === tree.rootId} />
     </div>
   );
@@ -99,6 +99,7 @@ function NodeShell({ at, enterFrom, calm, children }: { at: Point; enterFrom: Po
   );
 }
 
+// The hint sits at the bottom of the graph area: the bottom of the screen, or below the last node when the page scrolls.
 function Hint({ atRoot }: { atRoot: boolean }) {
   return (
     <p className="halo pointer-events-none absolute bottom-5 left-1/2 -translate-x-1/2 text-center text-xs tracking-wide whitespace-nowrap text-smoke/55">

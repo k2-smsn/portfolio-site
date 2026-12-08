@@ -2,30 +2,26 @@ import { graphSettings, type GraphSettings } from "./graph-settings";
 import { nudge } from "./nudge";
 import type { FocusLayout, Neighbours, PlacedNeighbour, PlacedSatellite, Size } from "./graph-types";
 
-type Placed = { neighbours: PlacedNeighbour[]; satellites: PlacedSatellite[] };
+// The room across is kept beside each node when fitting the picture. A ring node's label may sit beside it, so it
+// needs the full room for a label, while a stacked node's label sits under it and needs only half a column.
+type Placed = { neighbours: PlacedNeighbour[]; satellites: PlacedSatellite[]; roomAcross: number };
 
 // Places the node in focus, its neighbours and their satellites on the screen. The neighbours go in a ring around
 // the centre panel, the parent at the top and the children spread round the rest, and each neighbour's satellites
-// fan out on its far side. When the satellites do not fit on the screen, across or down, they are left out, and when
-// the ring does not fit across it either the neighbours go in a stack: the parent above the panel and the children in rows below it.
-// The whole picture is then moved to sit in the middle of the screen, or as near it as fits.
+// fan out on its far side. The ring is stretched into an oval across the screen when that fits, and kept round when
+// it does not. When the satellites do not fit on the screen, across or down, they are left out, and when the ring
+// does not fit across either the neighbours go in a stack: the parent above the panel and the children in rows below
+// it. The whole picture is then moved to sit in the middle of the screen, or as near it as fits. A picture taller
+// than the screen starts at the top, and the layout's height says how far the page has to scroll to show all of it.
 export function layoutFocus(
   neighbours: Neighbours,
   viewport: Size,
   panel: Size,
   settings: GraphSettings = graphSettings,
 ): FocusLayout {
-  const ring = placeRing(neighbours, panel, settings);
-  const withSatellites = {
-    neighbours: labelBesideFans(ring, neighbours.satelliteIds),
-    satellites: placeSatellites(ring, neighbours.satelliteIds, settings),
-  };
   const placed = firstThatFits(
-    [
-      { placed: withSatellites, fits: fitsBothWays },
-      { placed: { neighbours: ring, satellites: [] }, fits: fitsAcross },
-    ],
-    () => ({ neighbours: placeStack(neighbours, panel, viewport, settings), satellites: [] }),
+    ringOptions(neighbours, panel, settings),
+    () => ({ neighbours: placeStack(neighbours, panel, viewport, settings), satellites: [], roomAcross: settings.stackColumn / 2 }),
     panel,
     viewport,
     settings,
@@ -36,14 +32,32 @@ export function layoutFocus(
 // RING
 // Positions are relative to the middle of the panel until the picture is fitted to the screen.
 
-function placeRing({ parentId, childIds }: Neighbours, panel: Size, settings: GraphSettings): PlacedNeighbour[] {
+// The ways to draw the ring, best first. Satellites matter more than the stretch, so the round ring with satellites
+// comes before the oval without them.
+function ringOptions(neighbours: Neighbours, panel: Size, settings: GraphSettings): { placed: Placed; fits: FitCheck }[] {
+  const rings = [settings.ringStretch, 1].map((stretch) => placeRing(neighbours, panel, settings, stretch));
+  return [
+    ...rings.map((ring) => ({ placed: withSatellites(ring, neighbours, settings), fits: fitsBothWays })),
+    ...rings.map((ring) => ({ placed: { neighbours: ring, satellites: [], roomAcross: settings.nodeRoomAcross }, fits: fitsAcross })),
+  ];
+}
+
+function withSatellites(ring: PlacedNeighbour[], neighbours: Neighbours, settings: GraphSettings): Placed {
+  return {
+    neighbours: labelBesideFans(ring, neighbours.satelliteIds),
+    satellites: placeSatellites(ring, neighbours.satelliteIds, settings),
+    roomAcross: settings.nodeRoomAcross,
+  };
+}
+
+function placeRing({ parentId, childIds }: Neighbours, panel: Size, settings: GraphSettings, stretch: number): PlacedNeighbour[] {
   const ids = parentId ? [parentId, ...childIds] : childIds;
   const slots = ringAngles(ids.length, parentId !== null);
   const turn = Math.min(settings.angleJitter, (Math.PI / Math.max(1, ids.length)) * 0.5);
   return ids.map((id, index) => {
     const angle = slots[index]! + nudge(id, "angle") * turn;
     const distance = ringDistance(angle, panel, settings) * (1 + Math.abs(nudge(id, "distance")) * settings.distanceJitter);
-    return { id, x: Math.cos(angle) * distance, y: Math.sin(angle) * distance, angle, labelAngle: angle, isParent: id === parentId };
+    return { id, x: Math.cos(angle) * distance * stretch, y: Math.sin(angle) * distance, angle, labelAngle: angle, isParent: id === parentId };
   });
 }
 
@@ -71,7 +85,8 @@ function edgeDistance(angle: number, panel: Size): number {
 
 // SATELLITES
 // Each ring node's children fan out round the direction that points away from the centre, so they sit one level
-// further out than the node itself.
+// further out than the node itself. Each satellite's label sits on a spoke from its satellite, so the labels fan
+// out like the satellites do and neighbours do not run into each other.
 
 function placeSatellites(
   ring: PlacedNeighbour[],
@@ -87,25 +102,39 @@ function placeSatellites(
       const distance = settings.satelliteDistance * (1 + nudge(id, "distance") * settings.distanceJitter);
       const x = owner.x + Math.cos(angle) * distance;
       const y = owner.y + Math.sin(angle) * distance;
-      return { id, ownerId: owner.id, x, y, angle, labelAngle: spreadLabel(angle, owner.angle) };
+      return { id, ownerId: owner.id, x, y, angle, labelAngle: spreadLabel(angle, owner.angle, spread) };
     });
   });
 }
 
-// A satellite's label turns three times as far from the middle of its fan as the satellite itself, up to a right
-// angle. The middle satellite keeps its label on the far side, and the others put theirs out to the sides, so
-// neighbouring labels do not run into each other.
-function spreadLabel(angle: number, middle: number): number {
+// The most a fan's labels are spread beyond its satellites, and the widest they spread, a half circle.
+const MAX_LABEL_SPREAD = 3;
+const LABEL_FAN = Math.PI;
+
+// A satellite's label points along a spoke turned further from the middle of the fan than the satellite itself, so
+// the labels fan out across up to a half circle. A narrow fan of two is spread up to three times, which puts the
+// labels apart, and a wide fan only a little, which keeps the outer labels from turning back towards the panel.
+function spreadLabel(angle: number, middle: number, spread: number): number {
   const turn = Math.atan2(Math.sin(angle - middle), Math.cos(angle - middle));
-  return middle + Math.max(-Math.PI / 2, Math.min(Math.PI / 2, turn * 3));
+  const factor = spread > 0 ? Math.min(MAX_LABEL_SPREAD, LABEL_FAN / spread) : 1;
+  return middle + turn * factor;
 }
 
 // A ring node's far side is taken by its satellites, so a node with satellites puts its label a quarter turn round
 // instead, beside its fan.
 function labelBesideFans(ring: PlacedNeighbour[], satelliteIds: Record<string, string[]>): PlacedNeighbour[] {
   return ring.map((node) =>
-    (satelliteIds[node.id]?.length ?? 0) > 0 ? { ...node, labelAngle: node.angle - Math.PI / 2 } : node,
+    (satelliteIds[node.id]?.length ?? 0) > 0 ? { ...node, labelAngle: labelBesideFan(node.angle) } : node,
   );
+}
+
+// Where the label of a node with satellites goes. A node above the panel puts it on its side that faces the middle of
+// the screen, the one place clear of both its fan, which points outward, and the panel, which is below. Any other
+// node turns its label a quarter round, the way that points away from the panel.
+function labelBesideFan(angle: number): number {
+  if (Math.sin(angle) < 0) return Math.cos(angle) < 0 ? 0 : Math.PI;
+  const turned = angle - Math.PI / 2;
+  return Math.sin(turned) * Math.sin(angle) < 0 ? angle + Math.PI / 2 : turned;
 }
 
 // CHOOSING WHAT FITS
@@ -128,14 +157,14 @@ function fitsBothWays(placed: Placed, panel: Size, viewport: Size, settings: Gra
   return fitsAcross(placed, panel, viewport, settings) && fitsDown(placed, panel, viewport, settings);
 }
 
-function fitsAcross({ neighbours, satellites }: Placed, panel: Size, viewport: Size, settings: GraphSettings): boolean {
-  const span = spanOf([...neighbours, ...satellites].map((node) => node.x), panel.width / 2, settings.nodeRoom);
+function fitsAcross({ neighbours, satellites, roomAcross }: Placed, panel: Size, viewport: Size, settings: GraphSettings): boolean {
+  const span = spanOf([...neighbours, ...satellites].map((node) => node.x), panel.width / 2, roomAcross);
   return span.high - span.low <= viewport.width - 2 * settings.margin;
 }
 
 function fitsDown({ neighbours, satellites }: Placed, panel: Size, viewport: Size, settings: GraphSettings): boolean {
-  const span = spanOf([...neighbours, ...satellites].map((node) => node.y), panel.height / 2, settings.nodeRoom);
-  return span.high - span.low <= viewport.height - 2 * settings.margin;
+  const span = spanOf([...neighbours, ...satellites].map((node) => node.y), panel.height / 2, settings.nodeRoomDown);
+  return span.high - span.low <= viewport.height - 2 * settings.margin - settings.hintRoom;
 }
 
 // STACK
@@ -165,14 +194,21 @@ function placeStack({ parentId, childIds }: Neighbours, panel: Size, viewport: S
 
 type Span = { low: number; high: number };
 
-function fitOnScreen({ neighbours, satellites }: Placed, panel: Size, viewport: Size, settings: GraphSettings): FocusLayout {
+function fitOnScreen({ neighbours, satellites, roomAcross }: Placed, panel: Size, viewport: Size, settings: GraphSettings): FocusLayout {
   const all = [...neighbours, ...satellites];
+  const across = spanOf(all.map((node) => node.x), panel.width / 2, roomAcross);
+  const down = spanOf(all.map((node) => node.y), panel.height / 2, settings.nodeRoomDown);
   const centre = {
-    x: fitAxis(spanOf(all.map((node) => node.x), panel.width / 2, settings.nodeRoom), viewport.width, settings.margin),
-    y: fitAxis(spanOf(all.map((node) => node.y), panel.height / 2, settings.nodeRoom), viewport.height, settings.margin),
+    x: fitAxis(across, viewport.width, settings.margin, settings.margin),
+    y: fitAxis(down, viewport.height, settings.margin, settings.margin + settings.hintRoom),
   };
   const move = <T extends { x: number; y: number }>(node: T): T => ({ ...node, x: node.x + centre.x, y: node.y + centre.y });
-  return { centre, neighbours: neighbours.map(move), satellites: satellites.map(move) };
+  return { centre, neighbours: neighbours.map(move), satellites: satellites.map(move), height: pictureHeight(down, viewport, settings) };
+}
+
+// The screen's height, or the picture's with its margins and the hint room when that is taller.
+function pictureHeight(down: Span, viewport: Size, settings: GraphSettings): number {
+  return Math.max(viewport.height, down.high - down.low + 2 * settings.margin + settings.hintRoom);
 }
 
 // How far the picture reaches on one axis from the middle of the panel, counting the panel and each node's room.
@@ -184,10 +220,11 @@ function spanOf(positions: number[], panelHalf: number, room: number): Span {
 }
 
 // Where the panel's middle goes on one axis: the middle of the screen, moved just enough to keep the picture inside
-// the margins. A picture larger than the screen starts at the top or left margin.
-function fitAxis(span: Span, size: number, margin: number): number {
-  const lowest = margin - span.low;
-  const highest = size - margin - span.high;
+// the margins. The far margin is larger down the screen, to keep the hint clear. A picture larger than the screen
+// starts at the top or left margin.
+function fitAxis(span: Span, size: number, nearMargin: number, farMargin: number): number {
+  const lowest = nearMargin - span.low;
+  const highest = size - farMargin - span.high;
   if (highest < lowest) return lowest;
   return Math.min(highest, Math.max(lowest, size / 2));
 }

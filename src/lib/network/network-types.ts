@@ -55,11 +55,24 @@ export interface NetworkSettings {
   clearBandShare: number;
   minSideWidth: number;
   bandPush: number;
+  glowReach: number;
+}
+
+// A node lit by the cursor. Strength is 1 when the cursor is on the node and falls to 0 at the glow reach.
+export interface Glow {
+  at: Point;
+  strength: number;
 }
 
 export interface LineStyle {
   opacity: number;
   width: number;
+}
+
+// How a fully lit node looks: its opacity and the width of its halo in CSS pixels.
+export interface GlowStyle {
+  opacity: number;
+  blur: number;
 }
 
 export interface NetworkStyle {
@@ -68,6 +81,7 @@ export interface NetworkStyle {
   nodeOpacity: number;
   link: LineStyle;
   cursorLink: LineStyle;
+  glow: GlowStyle;
 }
 
 // A source of numbers from 0 up to 1. Tests pass a fixed sequence so node placement is repeatable.

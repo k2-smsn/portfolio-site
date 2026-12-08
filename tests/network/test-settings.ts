@@ -17,6 +17,7 @@ export const testSettings: NetworkSettings = {
   clearBandShare: 0,
   minSideWidth: 100,
   bandPush: 10,
+  glowReach: 50,
 };
 
 // The same settings with a clear band over the middle half of the screen, for the tests of the band.

@@ -45,10 +45,10 @@ export function NeighbourNode({ node, placed, onSelect }: NeighbourProps) {
   );
 }
 
-// A square of 56 pixels round the node's point, wide enough for the parent's second ring, so the label starts
+// A square of 84 pixels round the node's point, wide enough for the parent's second ring, so the label starts
 // outside it. The label is inside the hit area, so it can be clicked too.
 const HIT_AREA =
-  "group absolute -top-7 -left-7 h-14 w-14 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-smoke";
+  "group absolute -top-10.5 -left-10.5 h-21 w-21 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-smoke";
 
 function actionWord(node: TreeNode, isParent: boolean): string {
   if (node.kind === "link") return "";

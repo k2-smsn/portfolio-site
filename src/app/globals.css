@@ -10,6 +10,15 @@
   --font-mono: var(--font-mono-code), ui-monospace, monospace;
 }
 
+/* SIZE
+   Text, spacing and panel widths are all set in rem, so the root size scales the whole site at once. It is 22
+   pixels on a screen with room for it, such as 1440 by 900 and larger, so the details read easily. On a narrower
+   screen it shrinks with the width, and on a shorter one it shrinks faster with the height, reaching 16 pixels at
+   720 pixels tall, so the owner's panel and the ring around it still fit. */
+html {
+  font-size: clamp(16px, min(1.55vw, calc(3.3vh - 7.7px)), 22px);
+}
+
 html,
 body {
   height: 100%;

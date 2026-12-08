@@ -61,21 +61,36 @@ measured once it is drawn:
 
 - **Ring.** The slots are spread evenly round a circle. With a parent the first slot is straight up and belongs to
   it. Without one, at the owner's node, the first slot is straight down. Each neighbour keeps `ringGap` from the
-  panel's edge in its direction, and at least `minRingRadius` from its middle.
-- **Satellites.** Each ring node's children fan out on its far side from the middle, `satelliteDistance` from it.
-  The middle satellite keeps its label on the far side and the others put theirs out to the sides. A ring node with
-  satellites puts its own label a quarter turn round, beside its fan.
+  panel's edge in its direction, and at least `minRingRadius` from its middle. Where the screen is wide enough the
+  ring is an oval: every neighbour sits `ringStretch` times further out across the screen than down it, so the graph
+  spreads into the sides.
+- **Satellites.** Each ring node's children fan out on its far side from the middle, `satelliteDistance` from it. Each
+  satellite's label sits just beyond it on a spoke, at any angle rather than one of four sides. The spokes are spread
+  wider than the satellites, up to three times and across at most a half circle, so a narrow fan of two puts its
+  labels well apart and a wide fan of five does not turn its outer labels back to the panel. A ring node with
+  satellites moves its own label beside its fan. A node above the panel puts it on its side facing the middle of the
+  screen, clear of both its fan and the panel. Any other node turns it a quarter round, the way that points away from
+  the panel.
 - **Nudges.** Each node is moved off its even place by a fixed amount worked out from a hash of its id
   (`src/lib/graph/nudge.ts`). The graph looks placed by hand, yet every node sits in the same spot on every visit.
   A ring node turns by at most `angleJitter`, never more than a quarter of the space between slots, and moves
   outward by at most `distanceJitter` of its distance, so it never comes closer to the panel.
-- **What fits.** When the satellites do not fit on the screen, across or down, they are left out. The ring stays
+- **What fits.** The oval comes first. When it would push the satellites off the screen, the ring stays round, and
+  when the satellites do not fit even then, across or down, they are left out. The ring stays
   even when it is taller than the screen, because the stack is taller still. With the owner's tall panel on a
-  laptop screen such as 1280 by 720, the projects show without their satellites.
+  laptop screen such as 1280 by 720, the projects show without their satellites. A project's satellites show on a
+  1920 by 1080 screen; on 1440 by 900 the larger text leaves no room for them down the screen.
 - **Stack.** When the ring is wider than the screen, as on a phone, the parent goes above the panel and the children
-  in rows below it, as many to a row as fit.
+  in rows below it, as many to a row as fit. A stacked label sits under its node, so each node keeps only half a
+  column of room across, and the panel stays centred on a narrow phone.
 - **Fitting.** The picture is centred on the screen, then moved just enough to keep every node and its label inside
-  the margins. A snippet's panel is nearly as tall as the screen and its code scrolls inside it.
+  the margins. A snippet's panel is nearly as tall as the screen, but never less than 26rem, and its code scrolls
+  inside it.
+- **Scrolling.** A picture taller than the screen, such as the owner's panel and its ring on a phone held sideways,
+  starts at the top margin, and the layout's `height` makes the graph area that tall so the page scrolls down to the
+  rest. A fixed element that fills the screen measures it, so the taller graph area does not change the measurement.
+  The background web stays fixed behind the page, and the hint sits below the last node. Moving the focus scrolls the
+  page back to the top, where the new panel is.
 
 A label goes on the side of its node that points away from the middle, so it never sits on its own line.
 
@@ -83,8 +98,6 @@ A label goes on the side of its node that points away from the middle, so it nev
 
 - Nodes and lines glide on a spring. Pulses, small dots drawn with SVG animation so they cost no script, run along
   each line: out from the middle to the children, and in from the parent.
-- The cursor line reaches from the mouse to the nearest node. It reads the screen position of every element marked
-  `data-node-point` on each frame while a mouse is over the page.
 - With reduced motion, nodes and lines change place at once and only fade, and no pulses run. Windows asks for
   reduced motion whenever "Show animations in Windows" is off.
 
@@ -99,18 +112,23 @@ and headline for screen readers from the start.
 | --- | --- |
 | `ringGap` | How far ring nodes keep from the panel's edge |
 | `minRingRadius` | The least distance of ring nodes from the panel's middle |
-| `nodeRoom` | Room kept round each node for its label when fitting to the screen |
+| `ringStretch` | How much wider than tall the ring is, where it fits |
+| `nodeRoomAcross`, `nodeRoomDown` | Room kept round each node for its label when fitting to the screen, beside it and above or below it |
 | `margin` | The space kept clear along every edge of the screen |
+| `hintRoom` | The extra space kept along the bottom, so no label runs into the hint |
 | `stackColumn`, `stackRow` | The size of each place in the stack on narrow screens |
 | `angleJitter`, `distanceJitter` | How far nudges move ring nodes off their even places |
 | `satelliteDistance`, `satelliteStep`, `satelliteMaxSpread`, `satelliteJitter` | How satellites fan out round their node |
-| `cursorReach` | How far the cursor line reaches |
+
+Text, spacing and panel widths are in rem, so the root font size in `src/app/globals.css` scales them all. It is
+22 pixels on a screen of 1440 by 900 or larger. It shrinks with the screen's width and, faster, its height: about
+17.6 pixels on 1366 by 768 and 16 on 1280 by 720 or a phone, so the owner's panel and its ring still fit. Node sizes are in pixels and do not scale.
 
 Panel widths are `PANEL_SIZE` in `FocusPanel.tsx`. The owner's panel is wide so its bio and skills take few
 lines, which keeps the ring below it on screen. Its text comes from `src/lib/site.ts`, and the résumé is
 `public/resume.pdf`. Node shapes and sizes are `SHAPES` in `NodeMarker.tsx`: a
-project is 32 pixels across, the owner 30, a link 26, a branch 22 and a snippet 20, so every graph node stands out
-from the 12 pixel dots of the background web. Satellites are drawn at 0.62 of that size. The parent's second ring is
+project is 48 pixels across, the owner 45, a link 39, a branch 33 and a snippet 30, so every graph node stands out
+from the 8 pixel dots of the background web. Satellites are drawn at 0.62 of that size. The parent's second ring is
 `PARENT_RING`, and the click area of a ring node, `HIT_AREA` in `NeighbourNode.tsx`, is wide enough to hold it.
 The glide is the spring in `GraphView.tsx` and `GraphEdges.tsx`, and pulse speed is at the bottom of `GraphEdges.tsx`.
 
@@ -123,9 +141,13 @@ The glide is the spring in `GraphView.tsx` and `GraphEdges.tsx`, and pulse speed
   an error naming a missing node, the focus's siblings as the parent's satellites without the focus itself, and each
   child's own children as its satellites.
 - `layout-focus.test.ts`: a single child below the panel, the parent straight above with children spread round the
-  rest, the gap kept from a wide panel, the picture moved down so the parent stays on screen, the stack on a narrow
-  screen with full and partial rows, every node inside the screen at three sizes, satellites fanned on the far side
-  of their node, satellites left out when they do not fit across or down the screen, satellite and owner label sides, satellites inside the
-  screen, nudged nodes in the same spot every time and within their limits, the quarter-slot cap on turning, and the
-  nudge itself staying between -1 and 1 and the same for the same id.
-- `graph-math.test.ts`: label sides and the nearest point in reach.
+  rest, the gap kept from a wide panel, the picture moved down so the parent stays on screen, the ring stretched
+  across but not down, the ring kept round when the oval would push satellites off the screen, the picture moved up to
+  keep the hint clear, the height of a picture that fits and of one taller than the screen, a stacked panel kept
+  centred however wide the room beside ring nodes, the stack on a narrow screen with full and partial rows, every node
+  inside the screen at three sizes, satellites fanned on the far side of their node, satellites left out when they do
+  not fit across or down the screen, satellite label spokes spread up to three times or to a half circle, owner labels
+  beside their fans and above the panel facing the middle, satellites inside the screen, nudged nodes in the same spot
+  every time and within their limits, the quarter-slot cap on turning, and the nudge itself staying between -1 and 1
+  and the same for the same id.
+- `graph-math.test.ts`: label sides.

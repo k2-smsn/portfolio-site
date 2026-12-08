@@ -6,10 +6,17 @@ export const graphSettings = {
   // so neighbours of a small panel still spread out.
   ringGap: 72,
   minRingRadius: 190,
-  // Room kept around each neighbour for its node and label, so none is cut off at the edge of the screen.
-  nodeRoom: 70,
-  // The space kept clear along every edge of the screen.
+  // The ring is an oval where the screen is wide enough: each neighbour sits this many times further out across the
+  // screen than down it, so the graph spreads into the sides instead of running off the top and bottom. Where the
+  // oval would push the satellites off the screen, the ring stays round.
+  ringStretch: 1.2,
+  // Room kept around each neighbour for its node and label, so none is cut off at the edge of the screen. A label
+  // beside a node is wider than a label under it is tall, so the room across is larger than the room down.
+  nodeRoomAcross: 160,
+  nodeRoomDown: 90,
+  // The space kept clear along every edge of the screen, and the extra space kept along the bottom for the hint.
   margin: 16,
+  hintRoom: 40,
   // On a screen too narrow for the ring, neighbours go above and below the panel instead: the parent above, the
   // children in rows below, each column this wide and each row this tall.
   stackColumn: 120,
@@ -22,12 +29,10 @@ export const graphSettings = {
   // Satellites are the children of a ring node, fanned out on its far side from the centre. They sit
   // `satelliteDistance` from it, give or take `distanceJitter`, `satelliteStep` radians apart, across at most
   // `satelliteMaxSpread`, each turned by up to `satelliteJitter`.
-  satelliteDistance: 110,
+  satelliteDistance: 140,
   satelliteStep: 0.62,
   satelliteMaxSpread: 2.5,
   satelliteJitter: 0.1,
-  // The reach of the line from the cursor to the nearest node.
-  cursorReach: 320,
 };
 
 export type GraphSettings = typeof graphSettings;

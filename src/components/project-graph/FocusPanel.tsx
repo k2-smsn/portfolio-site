@@ -1,7 +1,6 @@
 import { motion } from "motion/react";
 import { useCallback, useEffect, useRef } from "react";
 import type { BranchNode, ProjectNode, SnippetNode, TreeNode } from "@/lib/graph/graph-types";
-import { NodeMarker } from "./NodeMarker";
 import { RootContent } from "./RootContent";
 import { SnippetBody } from "./SnippetBody";
 
@@ -11,9 +10,9 @@ type FocusPanelProps = {
   takeFocus: boolean;
 };
 
-// The node in focus, opened up to show its content in a panel centred on the node's point. Its marker sits on the
-// panel's top edge, so the panel reads as the node grown large. When the focus moves to it from another node, the
-// panel takes keyboard focus, so a keyboard reader carries on inside it.
+// The node in focus, opened up to show its content in a panel centred on the node's point. When the focus moves to
+// it from another node, the page goes back to the top, where a picture taller than the screen starts, and the panel
+// takes keyboard focus, so a keyboard reader carries on inside it.
 export function FocusPanel({ node, measure, takeFocus }: FocusPanelProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const ref = useCallback(
@@ -36,21 +35,20 @@ export function FocusPanel({ node, measure, takeFocus }: FocusPanelProps) {
       transition={{ duration: 0.3, ease: "easeOut" }}
       className={`absolute top-0 left-0 flex -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-xl border border-smoke/25 bg-slate-blue/90 p-6 shadow-2xl shadow-black/25 backdrop-blur-sm outline-none ${PANEL_SIZE[node.kind]}`}
     >
-      <span className="absolute top-0 left-1/2 h-0 w-0">
-        <NodeMarker kind={node.kind} />
-      </span>
       <PanelContent node={node} />
     </motion.div>
   );
 }
 
-// A snippet's panel is wide and nearly as tall as the screen, so its code has room. The code scrolls inside it.
+// A snippet's panel is wide and nearly as tall as the screen, so its code has room. The code scrolls inside it. On a
+// short screen, such as a phone held sideways, the panel keeps at least 26rem, so the code still shows, and the
+// page scrolls instead.
 const PANEL_SIZE: Record<TreeNode["kind"], string> = {
-  root: "w-[min(40rem,calc(100vw-2rem))] items-center text-center",
-  project: "w-[min(24rem,calc(100vw-2rem))]",
-  branch: "w-[min(20rem,calc(100vw-2rem))] items-center text-center",
-  link: "w-[min(20rem,calc(100vw-2rem))]",
-  snippet: "w-[min(46rem,calc(100vw-2rem))] max-h-[calc(100dvh-12rem)]",
+  root: "w-[min(44rem,calc(100vw-2rem))] items-center text-center",
+  project: "w-[min(26rem,calc(100vw-2rem))]",
+  branch: "w-[min(24rem,calc(100vw-2rem))] items-center text-center",
+  link: "w-[min(24rem,calc(100vw-2rem))]",
+  snippet: "w-[min(56rem,calc(100vw-2rem))] max-h-[max(calc(100dvh-12rem),26rem)]",
 };
 
 function PanelContent({ node }: { node: TreeNode }) {
@@ -96,6 +94,8 @@ function SnippetContent({ node }: { node: SnippetNode }) {
 
 function useFocusOnArrival(ref: React.RefObject<HTMLDivElement | null>, takeFocus: boolean): void {
   useEffect(() => {
-    if (takeFocus) ref.current?.focus({ preventScroll: true });
+    if (!takeFocus) return;
+    window.scrollTo({ top: 0 });
+    ref.current?.focus({ preventScroll: true });
   }, [ref, takeFocus]);
 }

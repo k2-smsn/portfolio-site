@@ -7,8 +7,11 @@ import type { Neighbours } from "../../src/lib/graph/graph-types";
 const settings = {
   ringGap: 50,
   minRingRadius: 150,
-  nodeRoom: 50,
+  ringStretch: 1,
+  nodeRoomAcross: 50,
+  nodeRoomDown: 50,
   margin: 10,
+  hintRoom: 0,
   stackColumn: 100,
   stackRow: 80,
   angleJitter: 0,
@@ -17,7 +20,6 @@ const settings = {
   satelliteStep: 0.5,
   satelliteMaxSpread: 2,
   satelliteJitter: 0,
-  cursorReach: 300,
 };
 const nudged = { ...settings, angleJitter: 0.2, distanceJitter: 0.15, satelliteJitter: 0.1 };
 
@@ -33,6 +35,27 @@ describe("layoutFocus", () => {
     expect(layout.centre).toEqual({ x: 800, y: 500 });
     expect(layout.neighbours[0]!.x).toBeCloseTo(800);
     expect(layout.neighbours[0]!.y).toBeCloseTo(650);
+  });
+
+  it("stretches the ring across the screen but not down it", () => {
+    const stretched = { ...settings, ringStretch: 1.5 };
+    // With no parent the ring starts straight down, so four children sit below, left, above and right.
+    const four = layoutFocus(around(null, ["a", "b", "c", "d"]), wide, smallPanel, stretched);
+    const [below, left, above, right] = four.neighbours;
+    expect(below!.y - four.centre.y).toBeCloseTo(150);
+    expect(four.centre.y - above!.y).toBeCloseTo(150);
+    expect(four.centre.x - left!.x).toBeCloseTo(225);
+    expect(right!.x - four.centre.x).toBeCloseTo(225);
+  });
+
+  it("keeps the ring round when the oval would push the satellites off the screen", () => {
+    const stretched = { ...settings, ringStretch: 2 };
+    // The left child carries one satellite. As an oval the picture is 780 pixels across and does not fit in 600, but
+    // round it is 480 and fits, satellite included.
+    const layout = layoutFocus(around(null, ["a", "b", "c", "d"], { b: ["s1"] }), { width: 600, height: 1000 }, smallPanel, stretched);
+    const left = layout.neighbours[1]!;
+    expect(layout.satellites).toHaveLength(1);
+    expect(layout.centre.x - left.x).toBeCloseTo(150);
   });
 
   it("puts the parent straight above and spreads the children round the rest of the ring", () => {
@@ -59,7 +82,34 @@ describe("layoutFocus", () => {
     const panel = { width: 600, height: 800 };
     const layout = layoutFocus(around("p", []), wide, panel, settings);
     const parent = layout.neighbours[0]!;
-    expect(parent.y - settings.nodeRoom).toBeGreaterThanOrEqual(settings.margin - 1e-9);
+    expect(parent.y - settings.nodeRoomDown).toBeGreaterThanOrEqual(settings.margin - 1e-9);
+  });
+
+  it("moves the picture up to keep the hint room at the bottom clear", () => {
+    const withHint = { ...settings, hintRoom: 40 };
+    const viewport = { width: 1600, height: 600 };
+    const layout = layoutFocus(around(null, ["a"]), viewport, { width: 300, height: 100 }, withHint);
+    // The child hangs 150 below the panel's middle and its room reaches 50 further, while the panel reaches 50 above
+    // the middle. Centred on a 600 pixel screen the picture ends at 500, inside the 550 limit, so it stays centred.
+    expect(layout.neighbours[0]!.y + withHint.nodeRoomDown).toBeCloseTo(500);
+    const short = layoutFocus(around(null, ["a"]), { width: 1600, height: 400 }, { width: 300, height: 100 }, withHint);
+    expect(short.neighbours[0]!.y + withHint.nodeRoomDown).toBeCloseTo(400 - withHint.margin - withHint.hintRoom);
+  });
+
+  it("gives the screen's height when the picture fits, and the picture's when it is taller", () => {
+    expect(layoutFocus(around(null, ["a"]), wide, smallPanel, settings).height).toBe(1000);
+    // The panel reaches 300 above its middle, and the child below it at 350 has 50 of room, so the picture is 700
+    // tall. With the margins of 10 the page needs 720.
+    const tall = layoutFocus(around(null, ["a"]), { width: 1600, height: 400 }, { width: 300, height: 600 }, settings);
+    expect(tall.height).toBe(720);
+    expect(tall.centre.y).toBe(310);
+  });
+
+  it("keeps a stacked panel centred on a narrow screen, however wide the room beside a ring node is", () => {
+    const wideLabels = { ...settings, nodeRoomAcross: 300 };
+    const phone = { width: 360, height: 800 };
+    const layout = layoutFocus(around("p", ["a", "b", "c"]), phone, { width: 320, height: 120 }, wideLabels);
+    expect(layout.centre.x).toBe(180);
   });
 
   it("stacks the neighbours on a narrow screen, the parent above and children in rows below", () => {
@@ -114,7 +164,7 @@ describe("layoutFocus", () => {
     expect(layout.neighbours[0]!.y).toBeGreaterThan(layout.centre.y);
   });
 
-  it("spreads satellite labels out to the sides and moves the owner's label beside its fan", () => {
+  it("fans satellite labels out wider than their satellites and moves the owner's label beside its fan", () => {
     const layout = layoutFocus(around(null, ["a", "b"], { a: ["s1", "s2", "s3"] }), wide, smallPanel, settings);
     const [owner, plain] = layout.neighbours;
     // The owner hangs straight down, so its label turns a quarter round to its right side.
@@ -122,9 +172,30 @@ describe("layoutFocus", () => {
     expect(plain!.labelAngle).toBe(plain!.angle);
     const [first, middle, last] = layout.satellites;
     expect(middle!.labelAngle).toBeCloseTo(owner!.angle);
-    // The outer satellites are turned 0.5 from the middle, so their labels turn three times as far.
+    // Three satellites 0.5 apart span 1, so their labels are spread to a half circle, up to three times: 3 here.
     expect(Math.abs(first!.labelAngle - owner!.angle)).toBeCloseTo(1.5);
     expect(Math.abs(last!.labelAngle - owner!.angle)).toBeCloseTo(1.5);
+  });
+
+  it("spreads the labels of a wide fan only enough to fill a half circle", () => {
+    const wideFan = { ...settings, satelliteStep: 0.6, satelliteMaxSpread: 2.4 };
+    const layout = layoutFocus(around(null, ["a"], { a: ["s1", "s2", "s3", "s4", "s5"] }), wide, smallPanel, wideFan);
+    const owner = layout.neighbours[0]!;
+    // Five satellites 0.6 apart span 2.4, so the outer labels turn a quarter circle from the middle.
+    expect(layout.satellites[0]!.labelAngle - owner.angle).toBeCloseTo(-Math.PI / 2);
+    expect(layout.satellites[4]!.labelAngle - owner.angle).toBeCloseTo(Math.PI / 2);
+  });
+
+  it("puts the label of a node above the panel on its side facing the middle of the screen", () => {
+    // Without a parent three children sit straight down, upper left and upper right, each with a fan.
+    const fans = { a: ["s1", "s2"], b: ["s3", "s4"], c: ["s5", "s6"] };
+    const [below, upperLeft, upperRight] = layoutFocus(around(null, ["a", "b", "c"], fans), wide, smallPanel, settings).neighbours;
+    expect(upperLeft!.y).toBeLessThan(500);
+    expect(upperRight!.y).toBeLessThan(500);
+    expect(upperLeft!.labelAngle).toBe(0);
+    expect(upperRight!.labelAngle).toBe(Math.PI);
+    // The node below the panel keeps the quarter turn, never pointing back up at the panel.
+    expect(Math.sin(below!.labelAngle)).toBeGreaterThanOrEqual(-1e-9);
   });
 
   it("keeps satellites inside the screen", () => {

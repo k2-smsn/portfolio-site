@@ -37,4 +37,5 @@ export type PlacedNeighbour = Point & { id: string; angle: number; labelAngle: n
 // A satellite is a child of a ring node, drawn small beside it, one level further from the focus.
 export type PlacedSatellite = Point & { id: string; ownerId: string; angle: number; labelAngle: number };
 
-export type FocusLayout = { centre: Point; neighbours: PlacedNeighbour[]; satellites: PlacedSatellite[] };
+// Where everything goes, and how tall the picture is: the screen's height, or more when the page has to scroll.
+export type FocusLayout = { centre: Point; neighbours: PlacedNeighbour[]; satellites: PlacedSatellite[]; height: number };

@@ -1,6 +1,6 @@
 # Portfolio site
 
-A developer portfolio drawn as a graph. A faint web of nodes drifts behind the page and reaches for the cursor.
+The developer portfolio of Kobe Samson, drawn as a graph. A faint web of nodes drifts behind the page and reaches for the cursor.
 In front of it, each project is a node that opens into branches for its code, its live site, and the security,
 performance and system design work inside it, with the real code shown on each branch.
 
@@ -25,25 +25,43 @@ src/
   app/                          Next.js App Router: the page, the layout and the global styles
     globals.css                 the two colours and the fonts, as Tailwind theme values
     layout.tsx                  fonts, page title and description
-    page.tsx                    the home page: checks and loads the projects while the site is built
+    page.tsx                    the home page: checks and loads the projects while the site is built, then draws the graph
   components/
     background-network/         the moving web behind the site (browser code)
       BackgroundNetwork.tsx     React component: a canvas that starts and stops the animation
       network-animation.ts      the frame loop: sizing, pointer tracking, reduced motion
       draw-network.ts           draws one frame of lines and nodes onto the canvas
-    snippet-preview/
-      SnippetPreview.tsx        a plain list of every project's snippet cards, until the project graph replaces it
+    project-graph/              the projects as a graph to explore, one node at a time (browser code)
+      ProjectGraph.tsx          builds the node tree, holds the node in focus, Escape goes to the parent
+      GraphView.tsx             the focus in the middle and its neighbours around it, gliding as the focus moves
+      FocusPanel.tsx            the node in focus opened up to show its content
+      NeighbourNode.tsx         a parent, child or link node in the ring, with its label
+      SatelliteNode.tsx         a ring node's own child, drawn small beside it
+      NodeMarker.tsx            the shape of each kind of node, with a second ring for the parent
+      GraphEdges.tsx            the lines from the focus to its neighbours, with pulses travelling along them
+      SnippetBody.tsx           the inside of a snippet's panel: title, explanation, code and GitHub link
+      CursorLine.tsx            the line from the cursor to the nearest node
+      use-element-size.ts       an element's measured size, kept up to date
   lib/
     site.ts                     name, headline and GitHub link shown on the page
     network/                    the web's maths, free of browser code so it can be unit tested
       network-types.ts          shared types: points, nodes, links, settings
       network-settings.ts       every number that changes how the web looks and feels
       network-math.ts           distance, closeness and edge wrapping, shared by the files below
+      clear-band.ts             the clear strip down the middle that keeps the web on the sides, shared by the files below
       fit-nodes.ts              how many nodes a screen gets, keeping existing ones on resize
       create-nodes.ts           places new nodes with a random position and drift
       step-nodes.ts             moves every node one frame: cursor drag, speed easing, movement, wrapping
       find-links.ts             which lines to draw: node to node, and node to cursor
       float-nodes.ts            the gentle floating of the calm web shown with reduced motion
+    graph/                      the graph's maths, free of browser code so it can be unit tested
+      graph-types.ts            shared types: the node tree and the layout around the focus
+      graph-settings.ts         every number that changes how the graph is laid out
+      graph-tree.ts             the tree of nodes built from the projects, and the nodes drawn around a focus
+      layout-focus.ts           places the focus, the ring around it and each ring node's satellites, or a stack on phones
+      nudge.ts                  a fixed nudge for each node, worked out from its id, so the graph looks hand placed
+      graph-math.ts             which side of a node its label goes on
+      nearest-point.ts          the node the cursor line reaches for
     projects/                   project data: checked, linked and highlighted while the site is built
       project-schema.ts         the Zod rules every project and snippet must pass
       project-types.ts          the prepared shape the page draws, and the branch names and order
@@ -55,6 +73,7 @@ src/
 content/
   projects/
     index.ts                    every project on the site, in order
+    placeholders.ts             two stand-in projects that fill the graph until real ones are written
     org-events/                 one folder per project
       index.ts                  title, summary, repository, pinned commit and live site
       security.ts               the 2 security snippets with their code
@@ -62,6 +81,7 @@ content/
       system-design.ts          the 2 system design snippets with their code
 tests/
   network/                      unit tests for src/lib/network
+  graph/                        unit tests for src/lib/graph
   projects/                     unit tests for the project rules, the loader and the permalinks
 vitest.config.ts                the `@/` and `@content/` import aliases for the tests
 e2e/                            Playwright tests
@@ -83,3 +103,4 @@ runs in plain unit tests.
 
 - [docs/background-network.md](docs/background-network.md): how the moving web works and how to tune it.
 - [docs/projects.md](docs/projects.md): the project data, how to add a project or a snippet, and the code colours.
+- [docs/project-graph.md](docs/project-graph.md): how the graph moves its focus, how it is laid out, and how to tune it.

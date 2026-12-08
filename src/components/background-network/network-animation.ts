@@ -1,3 +1,4 @@
+import { clearBand } from "@/lib/network/clear-band";
 import { findLinks } from "@/lib/network/find-links";
 import { fitNodes } from "@/lib/network/fit-nodes";
 import { floatNodes } from "@/lib/network/float-nodes";
@@ -63,7 +64,7 @@ export class NetworkAnimation {
 
     this.nodes = stepNodes(this.nodes, this.area, cursor, this.settings, seconds);
     const shown = floatNodes(this.nodes, time / 1000, this.floatDistance, this.settings.floatSpeed);
-    drawNetwork(this.context, this.area, shown, findLinks(shown, cursor, this.settings), this.style);
+    drawNetwork(this.context, this.area, shown, findLinks(shown, cursor, clearBand(this.area, this.settings), this.settings), this.style);
     this.frameId = requestAnimationFrame(this.frame);
   };
 

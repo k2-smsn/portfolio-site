@@ -93,10 +93,10 @@ hue. Everything is smoke `#f2f2ef` on the deep grey-blue `#2f3a48`:
 | Punctuation and operators | 60 percent |
 | Comments | 50 percent, italic |
 
-## The preview
+## Where it is drawn
 
-Until the project graph is built, `src/components/snippet-preview/SnippetPreview.tsx` lists every project below the
-hero with its links and its six cards. It uses the same prepared data the graph will use.
+The home page passes the prepared projects to the project graph, which draws each snippet as a diamond and its card.
+See [project-graph.md](project-graph.md).
 
 ## Tests
 

@@ -1,0 +1,40 @@
+import type { SnippetView } from "@/lib/projects/project-types";
+
+// The inside of a snippet card, shared by the graph and the tree: the title, the explanation, the highlighted code
+// and the file it comes from, linked to those exact lines on GitHub. The code scrolls inside the card when it is
+// taller or wider than the room the card has.
+export function SnippetBody({ snippet, branchLabel }: { snippet: SnippetView; branchLabel: string }) {
+  return (
+    <>
+      <header className="flex flex-col gap-1.5">
+        <p className="text-[0.7rem] font-semibold tracking-[0.18em] text-smoke/55 uppercase">{branchLabel}</p>
+        <h3 className="text-base font-semibold tracking-tight">{snippet.title}</h3>
+        <p className="text-sm leading-relaxed text-smoke/75">{snippet.explanation}</p>
+      </header>
+      <CodeExcerpt snippet={snippet} />
+      <a
+        href={snippet.permalink}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="font-mono text-xs break-all text-smoke/60 underline-offset-4 hover:text-smoke hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-smoke"
+      >
+        {snippet.path}#L{snippet.lines.start}-L{snippet.lines.end}
+        <span className="sr-only"> (opens the file on GitHub in a new tab)</span>
+      </a>
+    </>
+  );
+}
+
+// The highlighted HTML is made from the project data while the site is built, never from a visitor's input. The
+// region can be focused, so the code can be scrolled with the keyboard.
+function CodeExcerpt({ snippet }: { snippet: SnippetView }) {
+  return (
+    <div
+      role="region"
+      aria-label={`Code from ${snippet.path}`}
+      tabIndex={0}
+      className="min-h-0 flex-1 overflow-auto rounded-md bg-slate-blue-deep text-xs leading-relaxed focus-visible:outline-2 focus-visible:outline-smoke/60 [&_pre]:w-max [&_pre]:min-w-full [&_pre]:p-4 [&_pre]:font-mono"
+      dangerouslySetInnerHTML={{ __html: snippet.html }}
+    />
+  );
+}

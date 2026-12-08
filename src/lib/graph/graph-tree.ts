@@ -1,0 +1,95 @@
+import type { BranchView, ProjectView } from "@/lib/projects/project-types";
+import type { GraphTree, Neighbours, TreeNode } from "./graph-types";
+
+export const ROOT_ID = "root";
+
+// Builds the tree of graph nodes from the prepared projects. Ids are built from the project, branch and snippet
+// ids, so they are unique across projects and stay the same between builds.
+export function buildGraphTree(projects: ProjectView[], ownerName: string): GraphTree {
+  const projectNodes = projects.flatMap(projectSubtree);
+  const root: TreeNode = {
+    id: ROOT_ID,
+    kind: "root",
+    label: ownerName,
+    parentId: null,
+    childIds: projects.map((project) => projectId(project)),
+  };
+  return { rootId: ROOT_ID, nodes: indexById([root, ...projectNodes]) };
+}
+
+// The node's parent and children, which are the nodes drawn around it when it is in focus.
+export function neighboursOf(tree: GraphTree, id: string): { parent: TreeNode | null; children: TreeNode[] } {
+  const node = nodeOf(tree, id);
+  return {
+    parent: node.parentId ? nodeOf(tree, node.parentId) : null,
+    children: node.childIds.map((childId) => nodeOf(tree, childId)),
+  };
+}
+
+// The ids of every node drawn around the focus, with each neighbour's own children as its satellites.
+export function neighbourhoodOf(tree: GraphTree, focusId: string): Neighbours {
+  const { parent, children } = neighboursOf(tree, focusId);
+  const around = parent ? [parent, ...children] : children;
+  return {
+    parentId: parent?.id ?? null,
+    childIds: children.map((child) => child.id),
+    satelliteIds: Object.fromEntries(around.map((node) => [node.id, node.childIds.filter((id) => id !== focusId)])),
+  };
+}
+
+export function nodeOf(tree: GraphTree, id: string): TreeNode {
+  const node = tree.nodes[id];
+  if (!node) throw new Error(`The graph has no node "${id}"`);
+  return node;
+}
+
+function projectId(project: ProjectView): string {
+  return `project:${project.id}`;
+}
+
+// A project's children go round it in this order: GitHub, the three branches, then the live site.
+function projectSubtree(project: ProjectView): TreeNode[] {
+  const id = projectId(project);
+  const github = linkNode(`${id}:github`, "GitHub", project.links.github, id);
+  const live = linkNode(`${id}:live`, "Live site", project.links.live, id);
+  const branches = project.branches.map((branch) => branchSubtree(branch, id, project.title));
+  const node: TreeNode = {
+    id,
+    kind: "project",
+    label: project.title,
+    summary: project.summary,
+    parentId: ROOT_ID,
+    childIds: [github.id, ...branches.map(([branchNode]) => branchNode!.id), live.id],
+  };
+  return [node, github, ...branches.flat(), live];
+}
+
+function linkNode(id: string, label: string, href: string, parentId: string): TreeNode {
+  return { id, kind: "link", label, href, parentId, childIds: [] };
+}
+
+function branchSubtree(branch: BranchView, parentId: string, projectTitle: string): TreeNode[] {
+  const id = `${parentId}:${branch.key}`;
+  const snippets: TreeNode[] = branch.snippets.map((snippet) => ({
+    id: `${id}:${snippet.id}`,
+    kind: "snippet",
+    label: snippet.title,
+    branchLabel: branch.label,
+    snippet,
+    parentId: id,
+    childIds: [],
+  }));
+  const node: TreeNode = {
+    id,
+    kind: "branch",
+    label: branch.label,
+    projectTitle,
+    parentId,
+    childIds: snippets.map((snippet) => snippet.id),
+  };
+  return [node, ...snippets];
+}
+
+function indexById(nodes: TreeNode[]): Record<string, TreeNode> {
+  return Object.fromEntries(nodes.map((node) => [node.id, node]));
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fitNodes } from "../../src/lib/network/fit-nodes";
-import { half, testSettings } from "./test-settings";
+import { bandSettings, half, testSettings } from "./test-settings";
 
 describe("fitNodes", () => {
   it("places nodes in proportion to the area", () => {
@@ -28,7 +28,23 @@ describe("fitNodes", () => {
 
   it("starts new nodes inside the area at a cruising speed", () => {
     const [node] = fitNodes([], { width: 800, height: 600 }, testSettings, half);
-    expect(node).toMatchObject({ x: 400, y: 300 });
+    expect(node).toMatchObject({ x: 410, y: 300 });
     expect(Math.hypot(node!.vx, node!.vy)).toBeCloseTo(15);
+  });
+
+  it("counts only the area of the sides when the band is clear", () => {
+    const nodes = fitNodes([], { width: 1000, height: 1000 }, bandSettings, half);
+    expect(nodes).toHaveLength(25);
+  });
+
+  it("starts new nodes on a side, the margin away from the band", () => {
+    const [node] = fitNodes([], { width: 800, height: 600 }, bandSettings, half);
+    expect(node!.x).toBe(610);
+  });
+
+  it("moves a kept node out of the band after a resize", () => {
+    const kept = { x: 450, y: 100, vx: 5, vy: 0 };
+    const [node] = fitNodes([kept], { width: 1000, height: 1000 }, bandSettings, half);
+    expect(node).toEqual({ ...kept, x: 240 });
   });
 });

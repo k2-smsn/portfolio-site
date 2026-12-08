@@ -14,7 +14,13 @@ export const testSettings: NetworkSettings = {
   cursorFollow: 1,
   floatDistance: 10,
   floatSpeed: 1,
+  clearBandShare: 0,
+  minSideWidth: 100,
+  bandPush: 10,
 };
+
+// The same settings with a clear band over the middle half of the screen, for the tests of the band.
+export const bandSettings: NetworkSettings = { ...testSettings, clearBandShare: 0.5 };
 
 // Always answers one half, so every random node lands in the middle of the area.
 export const half = () => 0.5;

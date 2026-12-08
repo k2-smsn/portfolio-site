@@ -6,6 +6,9 @@ import type { NetworkSettings, NetworkStyle } from "./network-types";
 // at `settleRate`. `cursorFollow` is how much of the cursor's own movement a node right under it picks up each second.
 // With reduced motion the nodes float in place instead: up to `floatDistance` pixels from their spot, at
 // `floatSpeed` radians a second, which is one loop about every 14 seconds.
+// The nodes keep to the left and right sides. A clear band of `clearBandShare` of the screen width runs down the
+// middle for the project graph, always leaving each side at least `minSideWidth`. A node that drifts into the band
+// is pushed back out by `bandPush` pixels a second, every second. The node count follows the area of the sides only.
 export const networkSettings: NetworkSettings = {
   nodesPerMegapixel: 50,
   minNodes: 20,
@@ -19,6 +22,9 @@ export const networkSettings: NetworkSettings = {
   cursorFollow: 0.9,
   floatDistance: 60,
   floatSpeed: 0.45,
+  clearBandShare: 0.5,
+  minSideWidth: 90,
+  bandPush: 80,
 };
 
 // HOW THE NETWORK LOOKS

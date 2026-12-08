@@ -1,12 +1,16 @@
+import { clearBand, pushOutOfBand } from "./clear-band";
 import { closeness, distanceBetween, wrapCoordinate } from "./network-math";
 import type { Area, Cursor, NetworkNode, NetworkSettings } from "./network-types";
 
 // Moves every node one frame forward. A moving cursor drags the nodes near it along, like a hand through water.
-// A cursor that holds still pushes nothing, so nodes never pile up under it.
+// A cursor that holds still pushes nothing, so nodes never pile up under it. A node that drifts or is dragged
+// into the clear band down the middle is pushed back out to its side.
 export function stepNodes(nodes: NetworkNode[], area: Area, cursor: Cursor | null, settings: NetworkSettings, seconds: number): NetworkNode[] {
+  const band = clearBand(area, settings);
   return nodes.map((node) => {
     const followed = followCursor(node, cursor, settings, seconds);
-    const settled = settleSpeed(followed, settings, seconds);
+    const pushed = pushOutOfBand(followed, band, settings, seconds);
+    const settled = settleSpeed(pushed, settings, seconds);
     const moved = moveNode(settled, seconds);
 
     return { ...moved, x: wrapCoordinate(moved.x, area.width), y: wrapCoordinate(moved.y, area.height) };

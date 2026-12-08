@@ -16,3 +16,16 @@ body {
   background: var(--color-slate-blue);
   color: var(--color-smoke);
 }
+
+/* A soft glow of the background colour around text, so lines of the web passing behind a label do not cut it. */
+.halo {
+  text-shadow:
+    0 0 3px var(--color-slate-blue),
+    0 0 8px var(--color-slate-blue);
+}
+
+/* CODE
+   Ligatures are off in code, so every operator shows as the characters typed in the file. */
+.shiki {
+  font-variant-ligatures: none;
+}

@@ -21,6 +21,12 @@ export interface Area {
   height: number;
 }
 
+// The clear band down the middle of the screen, from its left edge to its right edge, in CSS pixels.
+export interface Band {
+  left: number;
+  right: number;
+}
+
 // A line between two points. Strength is 1 when the points touch and falls to 0 at the reach, and it sets the opacity.
 export interface Link {
   from: Point;
@@ -46,6 +52,9 @@ export interface NetworkSettings {
   cursorFollow: number;
   floatDistance: number;
   floatSpeed: number;
+  clearBandShare: number;
+  minSideWidth: number;
+  bandPush: number;
 }
 
 export interface LineStyle {

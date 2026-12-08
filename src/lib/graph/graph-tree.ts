@@ -46,7 +46,12 @@ export function nodeOf(tree: GraphTree, id: string): TreeNode {
 }
 
 function projectId(project: ProjectView): string {
-  return `project:${project.id}`;
+  return projectNodeId(project.id);
+}
+
+// The id of a project's node in the graph, from the project's own id.
+export function projectNodeId(projectSlug: string): string {
+  return `project:${projectSlug}`;
 }
 
 // A project's children go round it in this order: GitHub, the three branches, then the live site.

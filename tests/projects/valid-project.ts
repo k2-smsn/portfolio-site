@@ -4,6 +4,8 @@ export function validProject() {
     id: "demo",
     title: "Demo",
     summary: "A project used by the tests.",
+    screenshot: "/projects/placeholder.svg",
+    stack: ["TypeScript"],
     repo: { url: "https://github.com/owner/demo", commit: "0123456789abcdef0123456789abcdef01234567" },
     liveUrl: "https://demo.example.com",
     branches: {

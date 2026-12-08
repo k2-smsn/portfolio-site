@@ -24,7 +24,7 @@ You (the owner)
 
 | In focus | The panel shows | The ring holds |
 | --- | --- | --- |
-| You | Name, headline, bio, skills, email, GitHub and résumé | The projects |
+| You | Name, headline, a one-line intro and the résumé | The projects |
 | A project | Its title and summary | You, GitHub, the three branches, Live site |
 | A branch | Its name and its project | The project and its 2 snippets, drawn as cards |
 | A snippet | Its explanation, highlighted code and the file on GitHub | Its branch |
@@ -91,7 +91,7 @@ snippet card, which are measured once they are drawn:
   outward by at most `distanceJitter` of its distance, so it never comes closer to the panel.
 - **What fits.** The oval comes first. When it would push the satellites off the screen, the ring stays round, and
   when the satellites do not fit even then, across or down, they are left out. The ring stays
-  even when it is taller than the screen, because the stack is taller still. With the owner's tall panel on a
+  even when it is taller than the screen, because the stack is taller still. With the owner's panel on a
   laptop screen such as 1280 by 720, the projects show without their satellites. A project's satellites show on a
   1920 by 1080 screen; on 1440 by 900 the larger text leaves no room for them down the screen. The same goes for a
   branch's view: its project's satellites show beside the cards on 1920 by 1080, and on 1440 by 900 the cards take
@@ -105,9 +105,14 @@ snippet card, which are measured once they are drawn:
   inside it.
 - **Scrolling.** A picture taller than the screen, such as the owner's panel and its ring on a phone held sideways,
   starts at the top margin, and the layout's `height` makes the graph area that tall so the page scrolls down to the
-  rest. A fixed element that fills the screen measures it, so the taller graph area does not change the measurement.
+  rest. A fixed element that fills the screen below the navigation bar measures it, so the taller graph area does not
+  change the measurement.
   The background web stays fixed behind the page, and the hint sits below the last node. Moving the focus scrolls the
-  page back to the top, where the new panel is.
+  page back to the top, where the graph and the new panel are, at once rather than gliding.
+- **Other sections.** The graph is the first section of a longer page (see `docs/site-sections.md`). Escape
+  only goes back up while the graph reaches across the middle of the screen, so it does nothing while a reader is in
+  another section. Another part of the page can open a node by calling `requestGraphFocus` in
+  `graph-focus-request.ts`; the projects section does this for its "Explore in graph" buttons.
 
 A label goes on the side of its node that points away from the middle, so it never sits on its own line.
 
@@ -142,8 +147,8 @@ Text, spacing and panel widths are in rem, so the root font size in `src/app/glo
 22 pixels on a screen of 1440 by 900 or larger. It shrinks with the screen's width and, faster, its height: about
 17.6 pixels on 1366 by 768 and 16 on 1280 by 720 or a phone, so the owner's panel and its ring still fit. Node sizes are in pixels and do not scale.
 
-Panel widths are `PANEL_SIZE` in `FocusPanel.tsx`. The owner's panel is wide so its bio and skills take few
-lines, which keeps the ring below it on screen. Its text comes from `src/lib/site.ts`, and the résumé is
+Panel widths are `PANEL_SIZE` in `FocusPanel.tsx`. The owner's panel holds only the name, headline, a
+one-line intro and the résumé, since the about paragraph, skills and contact details are in the about section. Its text comes from `src/lib/site.ts`, and the résumé is
 `public/resume.pdf`. Node shapes and sizes are `SHAPES` in `NodeMarker.tsx`: a
 project is 48 pixels across, the owner 45, a link 39, a branch 33 and a snippet 30, so every graph node stands out
 from the 8 pixel dots of the background web. Satellites are drawn at 0.62 of that size. The parent's second ring is

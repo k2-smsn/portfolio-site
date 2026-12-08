@@ -1,15 +1,27 @@
+import { AboutSection } from "@/components/about/AboutSection";
 import { BackgroundNetwork } from "@/components/background-network/BackgroundNetwork";
 import { ProjectGraph } from "@/components/project-graph/ProjectGraph";
+import { ProjectsSection } from "@/components/projects-section/ProjectsSection";
+import { SiteNav } from "@/components/site-nav/SiteNav";
 import { loadProjects } from "@/lib/projects/load-projects";
 
-// The projects are checked and their code highlighted while the site is built, so bad project data fails the build.
+// One page in three sections under a fixed navigation bar: the project graph at the top, then the about section, then
+// the projects with their screenshots. The projects are checked and their code highlighted while the site is built,
+// so bad project data fails the build.
 export default async function HomePage() {
   const projects = await loadProjects();
 
   return (
     <>
       <BackgroundNetwork />
-      <ProjectGraph projects={projects} />
+      <SiteNav />
+      <main>
+        <section id="home" aria-label="Project graph" className="pt-(--nav-height)">
+          <ProjectGraph projects={projects} />
+        </section>
+        <AboutSection />
+        <ProjectsSection projects={projects} />
+      </main>
     </>
   );
 }

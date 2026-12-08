@@ -22,8 +22,9 @@ type GraphViewProps = {
 // satellites. Every node is placed by its id, so a node that is on screen before and after a change of focus glides
 // from its old place to its new one: the chosen node moves into the centre, the old centre moves out to the ring,
 // and satellites of the chosen node move in to become its ring. The graph is drawn once the screen is measured, which
-// happens only in the browser. A fixed element that fills the screen does the measuring, so the graph area itself can
-// grow taller than the screen on a short one, such as a phone held sideways, and the page scrolls down to the rest.
+// happens only in the browser. A fixed element that fills the screen below the navigation bar does the measuring, so
+// the graph area itself can grow taller than the screen on a short one, such as a phone held sideways, and the page
+// scrolls down to the rest.
 export function GraphView({ tree, focusId, onSelect, moved }: GraphViewProps) {
   const [screenRef, viewport] = useElementSize<HTMLDivElement>();
   const [measurePanel, panel] = useElementSize<HTMLDivElement>();
@@ -33,8 +34,8 @@ export function GraphView({ tree, focusId, onSelect, moved }: GraphViewProps) {
     viewport && layoutFocus(neighbourhoodOf(tree, focusId), viewport, panel ?? FIRST_PANEL, graphSettings, card ?? FIRST_CARD);
 
   return (
-    <div className="relative w-full overflow-hidden" style={{ height: layout?.height ?? "100dvh" }}>
-      <div ref={screenRef} aria-hidden="true" className="pointer-events-none fixed inset-0" />
+    <div className="relative w-full overflow-hidden" style={{ height: layout?.height ?? "calc(100dvh - var(--nav-height))" }}>
+      <div ref={screenRef} aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-(--nav-height) bottom-0" />
       <h1 className="sr-only">
         {site.name}, {site.headline}
       </h1>

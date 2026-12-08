@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { z } from "zod";
 import { projects } from "@content/projects";
 import { projectSchema, type Project } from "./project-schema";
@@ -5,10 +7,11 @@ import type { ProjectView } from "./project-types";
 import { prepareProject } from "./prepare-project";
 
 // Checks every project file and prepares it for the page. It runs only while the site is built, so a project with bad
-// data fails the build with a message that names the project and the field.
+// data, or a screenshot that is not in `public/`, fails the build with a message that names the project and the field.
 export async function loadProjects(rawProjects: readonly unknown[] = projects): Promise<ProjectView[]> {
   const checked = rawProjects.map(parseProject);
   assertUniqueProjectIds(checked);
+  checked.forEach(assertScreenshotExists);
   return Promise.all(checked.map(prepareProject));
 }
 
@@ -24,4 +27,10 @@ function assertUniqueProjectIds(checked: Project[]): void {
   const ids = checked.map((project) => project.id);
   const repeated = ids.find((id, index) => ids.indexOf(id) !== index);
   if (repeated) throw new Error(`Two projects share the id "${repeated}"`);
+}
+
+// The build runs from the project's root, where `public/` is.
+function assertScreenshotExists(project: Project): void {
+  const file = path.join(process.cwd(), "public", project.screenshot);
+  if (!existsSync(file)) throw new Error(`Project "${project.id}" has no screenshot at public${project.screenshot}`);
 }

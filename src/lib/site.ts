@@ -1,12 +1,16 @@
-// Text about the site's owner, shown on the centre node of the graph and in the page title. The résumé is a file
-// in `public/`, so it is served from the site's root.
+// Text about the site's owner. The name, headline and intro show on the centre node of the graph, and the name and
+// headline in the page title. The about paragraph, the skills and the contact details show in the about section. The
+// résumé is a file in `public/`, so it is served from the site's root.
 export const site = {
   name: "Kobe Samson",
   headline: "Junior Cloud & Full-Stack Developer",
-  bio:
-    "I build web apps and the cloud setup they run on, from the React front end to the AWS infrastructure behind " +
-    "it, defined in Terraform and deployed through GitHub Actions. I care about code that is secure, fast and easy " +
-    "to follow, and each project here shows a few snippets of exactly that.",
+  intro: "I build web apps and the cloud they run on. Each project here opens into snippets of its code.",
+  about:
+    "I'm a self-taught developer who first picked up coding six years ago, on and off, and has been building " +
+    "steadily for the last two. I learn best by making real things, and I enjoy working across the whole stack, " +
+    "from the interface people use to the cloud it runs on. I care about software that is secure and well " +
+    "organised, in how it is designed as much as in how it is written. I'm looking for opportunities to contribute, " +
+    "take on real problems and keep growing.",
   skills: [
     "React",
     "Next.js",

@@ -13,6 +13,8 @@ function placeholderProject(id: string, title: string) {
     id,
     title,
     summary: `A placeholder for a future project. It shows how ${title} sits in the graph beside the others.`,
+    screenshot: "/projects/placeholder.svg",
+    stack: ["Placeholder"],
     repo: {
       url: `https://github.com/k2-smsn/${id}`,
       commit: "0000000000000000000000000000000000000000",

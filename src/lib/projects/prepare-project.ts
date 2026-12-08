@@ -5,7 +5,15 @@ import { prepareSnippet } from "./prepare-snippet";
 // Turns one checked project into what the page draws: its links and its branches in drawing order.
 export async function prepareProject(project: Project): Promise<ProjectView> {
   const branches = await Promise.all(BRANCHES.map((branch) => prepareBranch(project, branch)));
-  return { id: project.id, title: project.title, summary: project.summary, links: projectLinks(project), branches };
+  return {
+    id: project.id,
+    title: project.title,
+    summary: project.summary,
+    screenshot: project.screenshot,
+    stack: project.stack,
+    links: projectLinks(project),
+    branches,
+  };
 }
 
 async function prepareBranch(project: Project, branch: (typeof BRANCHES)[number]): Promise<BranchView> {

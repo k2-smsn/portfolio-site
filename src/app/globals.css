@@ -19,6 +19,23 @@ html {
   font-size: clamp(16px, min(1.55vw, calc(3.3vh - 7.7px)), 22px);
 }
 
+/* NAVIGATION BAR
+   The bar stays fixed at the top of the screen. The graph is measured below it, and a link to a section scrolls the
+   section's top to just under it. Scrolling to a section glides, except where the reader asks for reduced motion. */
+:root {
+  --nav-height: 3rem;
+}
+
+html {
+  scroll-padding-top: var(--nav-height);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 html,
 body {
   height: 100%;

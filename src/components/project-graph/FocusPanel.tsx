@@ -11,8 +11,9 @@ type FocusPanelProps = {
 };
 
 // The node in focus, opened up to show its content in a panel centred on the node's point. When the focus moves to
-// it from another node, the page goes back to the top, where a picture taller than the screen starts, and the panel
-// takes keyboard focus, so a keyboard reader carries on inside it.
+// it from another node, the page goes back to the top, where the graph and a picture taller than the screen start,
+// and the panel takes keyboard focus, so a keyboard reader carries on inside it. The jump back is instant, even where
+// the page scrolls smoothly to a section, so the new panel is in place at once.
 export function FocusPanel({ node, measure, takeFocus }: FocusPanelProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const ref = useCallback(
@@ -44,11 +45,11 @@ export function FocusPanel({ node, measure, takeFocus }: FocusPanelProps) {
 // short screen, such as a phone held sideways, the panel keeps at least 26rem, so the code still shows, and the
 // page scrolls instead.
 const PANEL_SIZE: Record<TreeNode["kind"], string> = {
-  root: "w-[min(44rem,calc(100vw-2rem))] items-center text-center",
+  root: "w-[min(30rem,calc(100vw-2rem))] items-center text-center",
   project: "w-[min(26rem,calc(100vw-2rem))]",
   branch: "w-[min(24rem,calc(100vw-2rem))] items-center text-center",
   link: "w-[min(24rem,calc(100vw-2rem))]",
-  snippet: "w-[min(56rem,calc(100vw-2rem))] max-h-[max(calc(100dvh-12rem),26rem)]",
+  snippet: "w-[min(56rem,calc(100vw-2rem))] max-h-[max(calc(100dvh_-_var(--nav-height)_-_12rem),26rem)]",
 };
 
 function PanelContent({ node }: { node: TreeNode }) {
@@ -95,7 +96,7 @@ function SnippetContent({ node }: { node: SnippetNode }) {
 function useFocusOnArrival(ref: React.RefObject<HTMLDivElement | null>, takeFocus: boolean): void {
   useEffect(() => {
     if (!takeFocus) return;
-    window.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0, behavior: "instant" });
     ref.current?.focus({ preventScroll: true });
   }, [ref, takeFocus]);
 }

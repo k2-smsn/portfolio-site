@@ -1,9 +1,11 @@
 # Portfolio site
 
-The developer portfolio of Kobe Samson, drawn as a graph. A faint web of nodes drifts behind the page and lights up near the cursor.
-In front of it, the centre node introduces the owner with a short bio, skills, an email address, GitHub and a
-résumé, and each project is a node that opens into branches for its code, its live site, and the security,
-performance and system design work inside it, with the real code shown on each branch.
+The developer portfolio of Kobe Samson: one scrolling page under a fixed navigation bar. A faint web of nodes drifts
+behind the page and lights up near the cursor. The top section is a graph: the centre node introduces the owner, and
+each project is a node that opens into branches for its code, its live site, and the security, performance and
+system design work inside it, with the real code shown on each branch. Below it, the about section has a paragraph about the owner,
+the skills with their logos and the contact links, and the projects section shows each project with a screenshot,
+its tools and its links.
 
 The site is a static export of Next.js, served from a private S3 bucket behind CloudFront.
 
@@ -24,19 +26,29 @@ npm run build       # static export into out/
 ```
 src/
   app/                          Next.js App Router: the page, the layout and the global styles
-    globals.css                 the two colours and the fonts as Tailwind theme values, and the root size that scales the text
+    globals.css                 the two colours, the fonts, the root size that scales the text, and the navigation bar height
     layout.tsx                  fonts, page title and description
-    page.tsx                    the home page: checks and loads the projects while the site is built, then draws the graph
+    page.tsx                    the home page: checks and loads the projects while the site is built, then the bar and the 3 sections
   components/
+    site-nav/                   the fixed bar along the top (browser code)
+      SiteNav.tsx               the owner's name, a link to each section and the résumé, with the current section marked
+      use-current-section.ts    the section being read, kept up to date as the page scrolls
+    about/                      the about section
+      AboutSection.tsx          the about paragraph, the skills with logos and the contact icon links
+      skill-icons.ts            the logo for each skill, from react-icons
+    projects-section/           the projects section
+      ProjectsSection.tsx       a panel per project: screenshot, summary, tools, GitHub, live site
+      ExploreButton.tsx         opens the project's node in the graph at the top of the page (browser code)
     background-network/         the moving web behind the site (browser code)
       BackgroundNetwork.tsx     React component: a canvas that starts and stops the animation
       network-animation.ts      the frame loop: sizing, pointer tracking, reduced motion
       draw-network.ts           draws one frame of lines and nodes onto the canvas
     project-graph/              the projects as a graph to explore, one node at a time (browser code)
-      ProjectGraph.tsx          builds the node tree, holds the node in focus, Escape goes to the parent
+      ProjectGraph.tsx          builds the node tree, holds the node in focus, Escape goes to the parent while on screen
+      graph-focus-request.ts    lets another part of the page ask the graph to open a node
       GraphView.tsx             the focus in the middle and its neighbours around it, gliding as the focus moves
       FocusPanel.tsx            the node in focus opened up to show its content
-      RootContent.tsx           the inside of the owner's panel: bio, skills, email, GitHub and résumé
+      RootContent.tsx           the inside of the owner's panel: name, headline, intro and résumé
       NeighbourNode.tsx         a parent, child or link node in the ring with its label, or a snippet card
       SatelliteNode.tsx         a ring node's own child, drawn small beside it
       NodeMarker.tsx            the shape of each kind of node, with a second ring for the parent
@@ -44,7 +56,8 @@ src/
       SnippetBody.tsx           the inside of a snippet's panel: title, explanation, code and GitHub link
       use-element-size.ts       an element's measured size, kept up to date
   lib/
-    site.ts                     the owner's name, headline, bio, skills, email, GitHub link and résumé path
+    site.ts                     the owner's name, headline, intro, about paragraph, skills, email, GitHub and résumé
+    sections.ts                 the page's sections in order, and which one is being read
     network/                    the web's maths, free of browser code so it can be unit tested
       network-types.ts          shared types: points, nodes, links, settings
       network-settings.ts       every number that changes how the web looks and feels
@@ -76,16 +89,18 @@ content/
     index.ts                    every project on the site, in order
     placeholders.ts             two stand-in projects that fill the graph until real ones are written
     org-events/                 one folder per project
-      index.ts                  title, summary, repository, pinned commit and live site
+      index.ts                  title, summary, screenshot, tools, repository, pinned commit and live site
       security.ts               the 2 security snippets with their code
       performance.ts            the 2 performance snippets with their code
       system-design.ts          the 2 system design snippets with their code
 public/
-  resume.pdf                    the résumé, opened and downloaded from the owner's panel
+  resume.pdf                    the résumé, opened from the owner's panel, the bar and the about section
+  projects/                     each project's screenshot, and a placeholder image for the stand-in projects
 tests/
   network/                      unit tests for src/lib/network
   graph/                        unit tests for src/lib/graph
   projects/                     unit tests for the project rules, the loader and the permalinks
+  site/                         unit tests for working out the section being read
 vitest.config.ts                the `@/` and `@content/` import aliases for the tests
 infra/                          Terraform for S3, CloudFront and the deploy role
 docs/                           how each part works in more detail
@@ -106,3 +121,4 @@ runs in plain unit tests.
 - [docs/background-network.md](docs/background-network.md): how the moving web works and how to tune it.
 - [docs/projects.md](docs/projects.md): the project data, how to add a project or a snippet, and the code colours.
 - [docs/project-graph.md](docs/project-graph.md): how the graph moves its focus, how it is laid out, and how to tune it.
+- [docs/site-sections.md](docs/site-sections.md): the navigation bar, the about section and the projects section.

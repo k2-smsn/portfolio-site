@@ -45,6 +45,8 @@ project and the field when any of them fails.
 | Ids are lowercase words joined by dashes, unique in a project and across projects | They become keys and, later, parts of addresses. |
 | The repository is an `https://github.com/owner/name` address with a full 40 character commit | Permalinks point at that commit, so they keep showing the same code after the repository changes. |
 | The live site uses https | |
+| `screenshot` is a png, jpg, webp or svg path under `/projects/`, and the file is in `public/projects/` | The projects section shows it; a missing file stops the build. |
+| `stack` lists 1 to 12 tools | They show as tags beside the screenshot. |
 | Each of `security`, `performance` and `systemDesign` has exactly 2 snippets | The graph draws each branch splitting into 2. |
 | The explanation is 1 or 2 sentences, at most 320 characters | It has to fit on a card. |
 | `path` is relative to the repository root and never contains `..` | It is part of the permalink. |

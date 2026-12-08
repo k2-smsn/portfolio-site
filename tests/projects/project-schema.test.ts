@@ -96,4 +96,18 @@ describe("projectSchema", () => {
     project.branches.security[0]!.language = "cobol";
     expect(fails(project)).toBe(true);
   });
+
+  it("refuses a screenshot outside public/projects", () => {
+    expect(fails({ ...validProject(), screenshot: "/elsewhere/demo.png" })).toBe(true);
+    expect(fails({ ...validProject(), screenshot: "https://example.com/demo.png" })).toBe(true);
+  });
+
+  it("refuses a screenshot that is not an image", () => {
+    expect(fails({ ...validProject(), screenshot: "/projects/demo.pdf" })).toBe(true);
+  });
+
+  it("refuses a project with no stack, or one too long to show", () => {
+    expect(fails({ ...validProject(), stack: [] })).toBe(true);
+    expect(fails({ ...validProject(), stack: Array.from({ length: 13 }, (_, index) => `Tool ${index}`) })).toBe(true);
+  });
 });

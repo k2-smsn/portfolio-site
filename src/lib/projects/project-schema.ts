@@ -36,12 +36,17 @@ const snippetPairSchema = z.tuple([snippetSchema, snippetSchema]);
 
 // PROJECT
 // The repository is pinned to one commit, so the permalinks keep pointing at the code shown even after the repository
-// moves on.
+// moves on. The screenshot is an image in `public/projects/`, given by the path it is served at, and the stack is the
+// list of tools shown as tags beside it in the projects section.
 export const projectSchema = z
   .object({
     id: slugSchema,
     title: z.string().min(1).max(40),
     summary: z.string().min(1).max(160),
+    screenshot: z
+      .string()
+      .regex(/^\/projects\/[\w-]+\.(png|jpg|webp|svg)$/, "Use a png, jpg, webp or svg path such as /projects/name.png"),
+    stack: z.array(z.string().min(1).max(24)).min(1).max(12),
     repo: z.object({
       url: z.string().regex(/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+$/, "Use the repository's https://github.com address"),
       commit: z.string().regex(/^[0-9a-f]{40}$/, "Use the full 40 character commit hash"),

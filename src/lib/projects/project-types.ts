@@ -21,6 +21,8 @@ export type ProjectView = {
   id: string;
   title: string;
   summary: string;
+  screenshot: string;
+  stack: string[];
   links: { github: string; live: string };
   branches: BranchView[];
 };

@@ -28,6 +28,11 @@ describe("buildGraphTree", () => {
     expect(nodeOf(tree, "project:b:performance")).toMatchObject({ projectTitle: "Project b" });
   });
 
+  it("tags each branch with its topic", () => {
+    expect(nodeOf(tree, "project:a:security")).toMatchObject({ kind: "branch", branchKey: "security" });
+    expect(nodeOf(tree, "project:a:systemDesign")).toMatchObject({ kind: "branch", branchKey: "systemDesign" });
+  });
+
   it("gives the root no parent and a snippet no children", () => {
     expect(neighboursOf(tree, ROOT_ID).parent).toBeNull();
     expect(neighboursOf(tree, "project:a:security:a-a").children).toEqual([]);

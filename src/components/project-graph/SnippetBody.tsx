@@ -1,14 +1,14 @@
 import type { SnippetView } from "@/lib/projects/project-types";
 
-// The inside of a snippet card, shared by the graph and the tree: the title, the explanation, the highlighted code
-// and the file it comes from, linked to those exact lines on GitHub. The code scrolls inside the card when it is
-// taller or wider than the room the card has.
+// The inside of a snippet's panel in the graph: the title, the explanation, the highlighted code and the file it
+// comes from, linked to those exact lines on GitHub. The code scrolls inside the panel when it is taller or wider
+// than the room the panel has.
 export function SnippetBody({ snippet, branchLabel }: { snippet: SnippetView; branchLabel: string }) {
   return (
     <>
       <header className="flex flex-col gap-1.5">
         <p className="text-[0.7rem] font-semibold tracking-[0.18em] text-smoke/55 uppercase">{branchLabel}</p>
-        <h3 className="text-base font-semibold tracking-tight">{snippet.title}</h3>
+        <h2 className="text-base font-semibold tracking-tight">{snippet.title}</h2>
         <p className="text-sm leading-relaxed text-smoke/75">{snippet.explanation}</p>
       </header>
       <CodeExcerpt snippet={snippet} />

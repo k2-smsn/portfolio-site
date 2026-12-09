@@ -21,14 +21,22 @@ npm run typecheck   # TypeScript check
 npm run build       # static export into out/
 ```
 
+Set `SITE_URL` to the site's public address when building for deployment, for example
+`SITE_URL=https://d1234.cloudfront.net npm run build`. Link previews need it to give their image a full address.
+See `docs/site-metadata.md`.
+
 ## Project layout
 
 ```
 src/
-  app/                          Next.js App Router: the page, the layout and the global styles
+  app/                          Next.js App Router: the page, the layout, the 404 page, the icons and the global styles
     globals.css                 the colours (black page, smoke text, one hue per kind of node), the fonts, the root size that scales the text, and the navigation bar height
-    layout.tsx                  fonts, page title and description
+    layout.tsx                  fonts, page title, description and link preview tags
     page.tsx                    the home page: checks and loads the projects while the site is built, then the bar and the 3 sections
+    not-found.tsx               the 404 page, with the background web and a link home
+    icon.svg                    the browser tab icon: the owner's node joined to the three branch colours
+    apple-icon.tsx              the same mark as a PNG for phone home screens, made while the site is built
+    opengraph-image.tsx         the link preview picture: the mark, name and headline, made while the site is built
   components/
     site-nav/                   the fixed bar along the top (browser code)
       SiteNav.tsx               the owner's name, a link to each section and the résumé, with the current section marked
@@ -58,6 +66,7 @@ src/
       use-element-size.ts       an element's measured size, kept up to date
   lib/
     site.ts                     the owner's name, headline, intro, about paragraph, skills, email, GitHub and résumé
+    brand-mark.ts               reads the tab icon for the home screen icon and the link preview picture
     sections.ts                 the page's sections in order, and which one is being read
     network/                    the web's maths, free of browser code so it can be unit tested
       network-types.ts          shared types: points, nodes, links, settings
@@ -99,11 +108,10 @@ public/
   projects/                     each project's screenshot, and a placeholder image for the stand-in projects
 tests/
   network/                      unit tests for src/lib/network
-  graph/                        unit tests for src/lib/graph
+  graph/                        unit tests for src/lib/graph and the node colours
   projects/                     unit tests for the project rules, the loader and the permalinks
   site/                         unit tests for working out the section being read
 vitest.config.ts                the `@/` and `@content/` import aliases for the tests
-infra/                          Terraform for S3, CloudFront and the deploy role
 docs/                           how each part works in more detail
 ```
 

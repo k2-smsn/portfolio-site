@@ -4,16 +4,16 @@ import { findLinks } from "@/lib/network/find-links";
 import { fitNodes } from "@/lib/network/fit-nodes";
 import { floatNodes } from "@/lib/network/float-nodes";
 import { networkSettings, networkStyle } from "@/lib/network/network-settings";
-import type { Area, Cursor, NetworkNode, NetworkSettings, NetworkStyle, Point } from "@/lib/network/network-types";
+import type { Area, NetworkNode, NetworkSettings, NetworkStyle, Point } from "@/lib/network/network-types";
 import { stepNodes } from "@/lib/network/step-nodes";
 import { drawNetwork } from "./draw-network";
 
 // Runs the background network on one canvas. A class fits here because the loop has to remember the nodes, the
 // pointer and the last frame time between frames, and `stop` has to undo everything `start` set up.
-// The web has two modes. Normally the nodes drift across the screen and a moving cursor drags them along. When
-// the visitor asks for reduced motion the web is calm: nodes do not travel and the cursor drags nothing, but
-// each node floats gently around its own spot and the lines to the cursor are still drawn. Windows asks every
-// site for reduced motion when "Show animations in Windows" is off.
+// The web has two modes. Normally the nodes drift slowly across the screen and float a little around their path.
+// When the visitor asks for reduced motion the web is calm: nodes do not travel, but each floats gently around
+// its own spot. In both modes the cursor moves no node, but draws lines to the nodes near it and makes them glow.
+// Windows asks every site for reduced motion when "Show animations in Windows" is off.
 // The browser already pauses animation frames in a hidden tab, so the loop needs no check of its own for that.
 export class NetworkAnimation {
   private readonly context: CanvasRenderingContext2D;
@@ -24,7 +24,6 @@ export class NetworkAnimation {
   private area: Area = { width: 0, height: 0 };
   private nodes: NetworkNode[] = [];
   private pointer: Point | null = null;
-  private lastPointer: Point | null = null;
   private lastTime: number | null = null;
   private frameId = 0;
 
@@ -59,11 +58,10 @@ export class NetworkAnimation {
 
   private readonly frame = (time: number): void => {
     const seconds = frameSeconds(this.lastTime, time, this.calm);
-    const cursor = measureCursor(this.pointer, this.lastPointer, seconds);
+    const cursor = this.pointer;
     this.lastTime = time;
-    this.lastPointer = this.pointer;
 
-    this.nodes = stepNodes(this.nodes, this.area, cursor, this.settings, seconds);
+    this.nodes = stepNodes(this.nodes, this.area, this.settings, seconds);
     const shown = floatNodes(this.nodes, time / 1000, this.floatDistance, this.settings.floatSpeed);
     const links = findLinks(shown, cursor, clearBand(this.area, this.settings), this.settings);
     drawNetwork(this.context, this.area, shown, links, findGlows(shown, cursor, this.settings.glowReach), this.style);
@@ -99,9 +97,10 @@ function prefersReducedMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-// Only the calm web floats. A drifting web already moves, and a float on top of it would only make it wobble.
+// The calm web floats widely because floating is its only motion. The drifting web floats a little, so its slow
+// drift never looks frozen.
 function floatDistanceFor(calm: boolean, settings: NetworkSettings): number {
-  return calm ? settings.floatDistance : 0;
+  return calm ? settings.floatDistance : settings.driftFloatDistance;
 }
 
 function measureArea(canvas: HTMLCanvasElement): Area {
@@ -117,18 +116,10 @@ function sizeCanvas(canvas: HTMLCanvasElement, context: CanvasRenderingContext2D
   context.setTransform(ratio, 0, 0, ratio, 0, 0);
 }
 
-// A calm web always gets a frame of zero seconds, so nodes do not travel and the cursor has no speed to drag with.
+// A calm web always gets a frame of zero seconds, so nodes do not travel.
 function frameSeconds(lastTime: number | null, time: number, calm: boolean): number {
   if (calm || lastTime === null) return 0;
   return Math.min(MAX_FRAME_SECONDS, (time - lastTime) / 1000);
-}
-
-// The cursor's speed comes from how far the pointer moved since the last frame, so it drops to zero as soon as the
-// pointer stops, even though no event says so.
-function measureCursor(pointer: Point | null, lastPointer: Point | null, seconds: number): Cursor | null {
-  if (!pointer) return null;
-  if (!lastPointer || seconds === 0) return { ...pointer, vx: 0, vy: 0 };
-  return { ...pointer, vx: (pointer.x - lastPointer.x) / seconds, vy: (pointer.y - lastPointer.y) / seconds };
 }
 
 function pointerOnCanvas(event: PointerEvent, canvas: HTMLCanvasElement): Point {

@@ -10,12 +10,6 @@ export interface NetworkNode extends Point {
   vy: number;
 }
 
-// The cursor as one frame sees it: where it is and how fast it moved since the last frame.
-export interface Cursor extends Point {
-  vx: number;
-  vy: number;
-}
-
 export interface Area {
   width: number;
   height: number;
@@ -45,12 +39,11 @@ export interface NetworkSettings {
   maxNodes: number;
   minSpeed: number;
   maxSpeed: number;
-  maxDragSpeed: number;
   settleRate: number;
   linkDistance: number;
   cursorDistance: number;
-  cursorFollow: number;
   floatDistance: number;
+  driftFloatDistance: number;
   floatSpeed: number;
   clearBandShare: number;
   minSideWidth: number;
@@ -69,10 +62,11 @@ export interface LineStyle {
   width: number;
 }
 
-// How a fully lit node looks: its opacity and the width of its halo in CSS pixels.
+// How a fully lit node looks: its opacity, the width of its halo and its radius, both in CSS pixels.
 export interface GlowStyle {
   opacity: number;
   blur: number;
+  radius: number;
 }
 
 export interface NetworkStyle {

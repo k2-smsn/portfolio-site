@@ -45,7 +45,7 @@ function drawGlows(context: CanvasRenderingContext2D, glows: Glow[], style: Netw
     context.fillStyle = `rgba(${style.colour}, ${glowOpacity(glow.strength, style.nodeOpacity, style.glow)})`;
     context.shadowBlur = glow.strength * style.glow.blur;
     context.beginPath();
-    context.arc(glow.at.x, glow.at.y, style.nodeRadius, 0, 2 * Math.PI);
+    context.arc(glow.at.x, glow.at.y, glowRadius(glow.strength, style.nodeRadius, style.glow), 0, 2 * Math.PI);
     context.fill();
   }
   context.shadowBlur = 0;
@@ -54,4 +54,9 @@ function drawGlows(context: CanvasRenderingContext2D, glows: Glow[], style: Netw
 // Rises from the faint opacity of a resting node to the full glow as the cursor comes closer.
 function glowOpacity(strength: number, restingOpacity: number, glow: GlowStyle): number {
   return restingOpacity + strength * (glow.opacity - restingOpacity);
+}
+
+// Grows from the size of a resting node to the full glow radius as the cursor comes closer.
+function glowRadius(strength: number, restingRadius: number, glow: GlowStyle): number {
+  return restingRadius + strength * (glow.radius - restingRadius);
 }

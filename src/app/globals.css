@@ -3,8 +3,8 @@
 /* COLOURS
    Smoke white text on black. Panels, cards and the bar sit on a slightly raised black so they stand apart from the
    page, and code and tags on a deeper grey inside them. Text, lines and panels are told apart by opacity, not by hue.
-   The graph's nodes are the only colour, in retro arcade hues toned down to a dry, faded look so they sit quietly on
-   the black: the owner yellow, a project blue, a link pink and a snippet the peach of a small pellet. Each branch has
+   The graph's nodes and the code in snippets are the only colour, in retro arcade hues toned down to a dry, faded
+   look so they sit quietly on the black: the owner yellow, a project blue, a link pink and a snippet the peach of a small pellet. Each branch has
    its own colour: security red, performance orange and system design cyan. The pulses travelling to a node and a
    parent's second ring take its colour. */
 @theme {

@@ -93,7 +93,7 @@ src/
       prepare-project.ts        a project's links and its branches in drawing order
       prepare-snippet.ts        a snippet's GitHub permalink, its indent removed and its code highlighted
       highlight-code.ts         Shiki, run at build time, so no highlighting code reaches the browser
-      code-theme.ts             the code theme: smoke at different strengths on the deep grey
+      code-theme.ts             the code colours: the node hues on the deep grey
 content/
   projects/
     index.ts                    every project on the site, in order

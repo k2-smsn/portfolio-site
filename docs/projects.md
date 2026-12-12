@@ -83,17 +83,23 @@ A new project is a new folder like `org-events/` and one more entry in `content/
 
 ## Code colours
 
-The graph's nodes are the only colour on the site, so `src/lib/projects/code-theme.ts` tells kinds of code apart by
-strength instead of hue. Everything is smoke `#f2f2ef` on the deep grey `#191b21` (`--color-ink-deep`):
+`src/lib/projects/code-theme.ts` colours code with the same dry retro hues as the graph's nodes
+(`--color-node-*` in `src/app/globals.css`), on the deep grey `#191b21` (`--color-ink-deep`). Every hue has a
+contrast of at least 8 to 1 against that grey.
 
 | Kind | Look |
 | --- | --- |
-| Keywords | full smoke, bold |
-| Function and type names, numbers and constants | full smoke |
-| Plain code | 86 percent |
-| Strings | 68 percent |
-| Punctuation and operators | 60 percent |
-| Comments | 50 percent, italic |
+| Keywords | yellow `#e3cf7a`, bold |
+| Function names, Terraform attribute names | cyan `#72c4d0` |
+| Type names, Terraform block types such as `data` | pink `#d3abd3` |
+| Strings, Terraform block labels | peach `#d6aca5` |
+| Numbers and constants | orange `#d9ab70` |
+| Plain code | smoke at 86 percent |
+| Punctuation and operators | smoke at 60 percent |
+| Comments | smoke at 50 percent, italic |
+
+To find the scope Shiki gives a token, call `codeToTokens` with `includeExplanation: true` and read each token's
+scopes. A more specific scope in the theme wins over a shorter one.
 
 ## Where it is drawn
 

@@ -34,7 +34,7 @@ owner's node shows the other projects.
 
 ## Colours
 
-The page is black and the text smoke white. The nodes are the only colour, in retro arcade hues toned down to a dry,
+The page is black and the text smoke white. The nodes and the code in snippets are the only colour, in retro arcade hues toned down to a dry,
 faded look, set as `--color-node-*` theme colours in `src/app/globals.css`. Each kind of node has its own
 colour, and each branch its own topic colour:
 

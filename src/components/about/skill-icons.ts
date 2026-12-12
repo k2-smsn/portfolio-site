@@ -1,10 +1,10 @@
 import type { IconType } from "react-icons";
-import { FaAws } from "react-icons/fa";
+import { FaAws, FaJava } from "react-icons/fa";
 import { HiOutlineCodeBracket } from "react-icons/hi2";
 import {
-  SiFirebase,
   SiGit,
   SiGithubactions,
+  SiGodotengine,
   SiLinux,
   SiMysql,
   SiNextdotjs,
@@ -17,13 +17,14 @@ import {
 
 // SKILL ICONS
 // The logo shown beside each skill in the about section, by the skill's name in `src/lib/site.ts`. Most come from the
-// Simple Icons set. That set has no AWS logo, so AWS comes from Font Awesome, and a skill with no logo in either set,
-// such as Playwright, gets a plain code icon.
+// Simple Icons set. That set has no AWS or Java logo, so those two come from Font Awesome, and a skill with no logo
+// in either set, such as Playwright, gets a plain code icon.
 
 const LOGOS: Record<string, IconType> = {
   React: SiReact,
   "Next.js": SiNextdotjs,
   TypeScript: SiTypescript,
+  Java: FaJava,
   Git: SiGit,
   Linux: SiLinux,
   Terraform: SiTerraform,
@@ -31,8 +32,8 @@ const LOGOS: Record<string, IconType> = {
   MySQL: SiMysql,
   PostgreSQL: SiPostgresql,
   Supabase: SiSupabase,
-  Firebase: SiFirebase,
   "GitHub Actions": SiGithubactions,
+  Godot: SiGodotengine,
 };
 
 export function skillIcon(skill: string): IconType {

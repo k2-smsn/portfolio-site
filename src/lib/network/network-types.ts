@@ -47,6 +47,7 @@ export interface NetworkSettings {
   floatSpeed: number;
   clearBandShare: number;
   minSideWidth: number;
+  edgeInset: number;
   bandPush: number;
   glowReach: number;
 }

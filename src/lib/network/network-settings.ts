@@ -9,7 +9,8 @@ import type { NetworkSettings, NetworkStyle } from "./network-types";
 // The nodes keep to the left and right sides. A clear band of `clearBandShare` of the screen width runs down the
 // middle for the project graph, always leaving each side at least `minSideWidth`. A node that drifts into the band
 // is pushed back out by `bandPush` pixels a second, every second, then eases back under `maxSpeed` at `settleRate`.
-// The node count follows the area of the sides only.
+// The node count follows the area of the sides only. Nodes stay `edgeInset` pixels inside every edge of the screen,
+// which is the calm float plus the glow's radius, so no node leaves the view. A drifting node turns back there.
 // A node within `glowReach` of the cursor glows, brighter the closer the cursor is.
 export const networkSettings: NetworkSettings = {
   nodesPerMegapixel: 60,
@@ -25,6 +26,7 @@ export const networkSettings: NetworkSettings = {
   floatSpeed: 0.3,
   clearBandShare: 0.72,
   minSideWidth: 90,
+  edgeInset: 48,
   bandPush: 80,
   glowReach: 150,
 };

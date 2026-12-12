@@ -71,11 +71,12 @@ src/
     network/                    the web's maths, free of browser code so it can be unit tested
       network-types.ts          shared types: points, nodes, links, settings
       network-settings.ts       every number that changes how the web looks and feels
-      network-math.ts           distance, closeness and edge wrapping, shared by the files below
+      network-math.ts           distance and closeness, shared by the files below
       clear-band.ts             the clear strip down the middle that keeps the web on the sides, shared by the files below
+      screen-edges.ts           the inset that keeps every node inside the screen, shared by the files below
       fit-nodes.ts              how many nodes a screen gets, keeping existing ones on resize
       create-nodes.ts           places new nodes with a random position and drift
-      step-nodes.ts             moves every node one frame: band push, speed easing, movement, wrapping
+      step-nodes.ts             moves every node one frame: band push, speed easing, movement, turning back at the edges
       find-links.ts             which lines to draw: node to node, and node to cursor
       find-glows.ts             which nodes near the cursor glow, and how brightly
       float-nodes.ts            the gentle floating of the calm web shown with reduced motion
@@ -119,7 +120,7 @@ docs/                           how each part works in more detail
 
 Each operation is its own small function. A composing function at the top of each file only calls those parts
 in order, so it reads like a table of contents. For example, `stepNodes` in `src/lib/network/step-nodes.ts` reads
-as: push out of the band, settle the speed, move, wrap at the edges. A function gets its own file when it has parts
+as: push out of the band, settle the speed, move, turn back at the edges. A function gets its own file when it has parts
 of its own that its caller does not use.
 
 Code that needs the browser, such as the canvas and pointer events, is kept apart from the maths, so the maths

@@ -15,12 +15,16 @@ export const testSettings: NetworkSettings = {
   floatSpeed: 1,
   clearBandShare: 0,
   minSideWidth: 100,
+  edgeInset: 0,
   bandPush: 10,
   glowReach: 50,
 };
 
 // The same settings with a clear band over the middle half of the screen, for the tests of the band.
 export const bandSettings: NetworkSettings = { ...testSettings, clearBandShare: 0.5 };
+
+// The same settings with a 20 pixel inset from the screen edges, for the tests of the edges.
+export const edgeSettings: NetworkSettings = { ...testSettings, edgeInset: 20 };
 
 // Always answers one half, so every random node lands in the middle of the area.
 export const half = () => 0.5;

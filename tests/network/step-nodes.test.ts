@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { NetworkNode } from "../../src/lib/network/network-types";
 import { stepNodes } from "../../src/lib/network/step-nodes";
-import { bandSettings, testSettings } from "./test-settings";
+import { bandSettings, edgeSettings, testSettings } from "./test-settings";
 
 const area = { width: 1000, height: 1000 };
 const node = (fields: Partial<NetworkNode>): NetworkNode => ({ x: 500, y: 500, vx: 0, vy: 0, ...fields });
@@ -12,9 +12,11 @@ describe("stepNodes", () => {
     expect(moved).toMatchObject({ x: 510, y: 495 });
   });
 
-  it("wraps a node that leaves one edge to the other side", () => {
-    const [moved] = stepNodes([node({ x: 1015, vx: 10 })], area, testSettings, 1);
-    expect(moved!.x).toBe(-15);
+  it("turns a node back at the inset from an edge, so it stays in view", () => {
+    const [right] = stepNodes([node({ x: 975, vx: 10 })], area, edgeSettings, 1);
+    const [top] = stepNodes([node({ y: 25, vy: -10 })], area, edgeSettings, 1);
+    expect(right).toMatchObject({ x: 980, vx: -10 });
+    expect(top).toMatchObject({ y: 20, vy: 10 });
   });
 
   it("eases a pushed node back towards cruising speed", () => {

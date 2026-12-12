@@ -24,12 +24,18 @@ export function bandMargin(band: Band, settings: NetworkSettings): number {
   return Math.min(settings.floatDistance, band.left / 2);
 }
 
-// A spot on one of the sides for a share from 0 up to 1. The first half of the shares spreads over the left side
-// and the second half over the right side, each kept the margin away from the band.
-export function placeBeside(share: number, area: Area, band: Band, margin: number): number {
-  const room = Math.max(0, band.left - margin);
-  const along = share * 2 * room;
-  return along < room ? along : band.right + margin + (along - room);
+export type Side = "left" | "right";
+
+// A spot across the given side for a share from 0 up to 1, kept the margin away from the band and the inset away
+// from the outer edge of the screen.
+export function placeOnSide(side: Side, share: number, band: Band, margin: number, inset: number): number {
+  const room = Math.max(0, band.left - margin - inset);
+  return side === "left" ? inset + share * room : band.right + margin + share * room;
+}
+
+// The side of the band a point is on, counting from the band's middle.
+export function sideOf(x: number, band: Band): Side {
+  return towardsLeft(x, band) ? "left" : "right";
 }
 
 // A node inside the band, or within the margin of it, moves out to the nearer side, just past the margin.

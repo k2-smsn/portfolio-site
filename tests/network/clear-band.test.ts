@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bandMargin, clearBand, crossesBand, keepClearOfBand, placeBeside, sidesWidth } from "../../src/lib/network/clear-band";
+import { bandMargin, clearBand, crossesBand, keepClearOfBand, placeOnSide, sideOf, sidesWidth } from "../../src/lib/network/clear-band";
 import { bandSettings } from "./test-settings";
 
 const wide = { width: 1000, height: 600 };
@@ -28,12 +28,24 @@ describe("bandMargin", () => {
   });
 });
 
-describe("placeBeside", () => {
-  it("spreads the first half of the shares over the left side and the rest over the right", () => {
-    expect(placeBeside(0, wide, band, 10)).toBe(0);
-    expect(placeBeside(0.25, wide, band, 10)).toBe(120);
-    expect(placeBeside(0.5, wide, band, 10)).toBe(760);
-    expect(placeBeside(0.999, wide, band, 10)).toBeCloseTo(999.52);
+describe("placeOnSide", () => {
+  it("spreads the shares across the side it is given", () => {
+    expect(placeOnSide("left", 0, band, 10, 0)).toBe(0);
+    expect(placeOnSide("left", 0.5, band, 10, 0)).toBe(120);
+    expect(placeOnSide("right", 0, band, 10, 0)).toBe(760);
+    expect(placeOnSide("right", 1, band, 10, 0)).toBe(1000);
+  });
+
+  it("keeps the inset away from the outer edges", () => {
+    expect(placeOnSide("left", 0, band, 10, 20)).toBe(20);
+    expect(placeOnSide("right", 1, band, 10, 20)).toBe(980);
+  });
+});
+
+describe("sideOf", () => {
+  it("names the side of the band's middle a point is on", () => {
+    expect(sideOf(100, band)).toBe("left");
+    expect(sideOf(900, band)).toBe("right");
   });
 });
 

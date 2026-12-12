@@ -5,6 +5,7 @@ import { fitNodes } from "@/lib/network/fit-nodes";
 import { floatNodes } from "@/lib/network/float-nodes";
 import { networkSettings, networkStyle } from "@/lib/network/network-settings";
 import type { Area, NetworkNode, NetworkSettings, NetworkStyle, Point } from "@/lib/network/network-types";
+import { fitFloat } from "@/lib/network/screen-edges";
 import { stepNodes } from "@/lib/network/step-nodes";
 import { drawNetwork } from "./draw-network";
 
@@ -20,7 +21,7 @@ export class NetworkAnimation {
   private readonly observer: ResizeObserver;
   private readonly listeners = new AbortController();
   private readonly calm = prefersReducedMotion();
-  private readonly floatDistance: number;
+  private floatDistance = 0;
   private area: Area = { width: 0, height: 0 };
   private nodes: NetworkNode[] = [];
   private pointer: Point | null = null;
@@ -34,7 +35,6 @@ export class NetworkAnimation {
   ) {
     this.context = contextOf(canvas);
     this.observer = new ResizeObserver(() => this.resize());
-    this.floatDistance = floatDistanceFor(this.calm, settings);
   }
 
   // Observing the canvas reports its size once straight away, which sizes it and places the first nodes.
@@ -54,6 +54,7 @@ export class NetworkAnimation {
     this.area = measureArea(this.canvas);
     sizeCanvas(this.canvas, this.context, this.area);
     this.nodes = fitNodes(this.nodes, this.area, this.settings);
+    this.floatDistance = fitFloat(floatDistanceFor(this.calm, this.settings), this.area, this.settings, this.style.glow.radius);
   }
 
   private readonly frame = (time: number): void => {

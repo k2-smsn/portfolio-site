@@ -1,17 +1,18 @@
 import { clearBand, pushOutOfBand } from "./clear-band";
-import { wrapCoordinate } from "./network-math";
 import type { Area, NetworkNode, NetworkSettings } from "./network-types";
+import { bounceOffEdges, edgeInset } from "./screen-edges";
 
 // Moves every node one frame forward. The cursor never moves a node. A node that drifts into the clear band down
-// the middle is pushed back out to its side, then eases back to its cruising speed.
+// the middle is pushed back out to its side, then eases back to its cruising speed. A node that reaches the inset
+// from an edge of the screen turns back, so it never leaves the view.
 export function stepNodes(nodes: NetworkNode[], area: Area, settings: NetworkSettings, seconds: number): NetworkNode[] {
   const band = clearBand(area, settings);
+  const inset = edgeInset(area, band, settings);
   return nodes.map((node) => {
     const pushed = pushOutOfBand(node, band, settings, seconds);
     const settled = settleSpeed(pushed, settings, seconds);
     const moved = moveNode(settled, seconds);
-
-    return { ...moved, x: wrapCoordinate(moved.x, area.width), y: wrapCoordinate(moved.y, area.height) };
+    return bounceOffEdges(moved, area, inset);
   });
 }
 

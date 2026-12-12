@@ -15,7 +15,7 @@ let highlighterPromise: Promise<Highlighter> | null = null;
 function getHighlighter(): Promise<Highlighter> {
   return (highlighterPromise ??= createHighlighter({
     themes: [codeTheme],
-    langs: ["typescript", "javascript"],
+    langs: ["typescript", "javascript", "terraform"],
     engine: createJavaScriptRegexEngine(),
   }));
 }

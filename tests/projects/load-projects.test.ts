@@ -19,6 +19,13 @@ describe("loadProjects", () => {
     expect(html).toContain("#191b21");
   });
 
+  it("highlights a Terraform excerpt", async () => {
+    const project = validProject();
+    project.branches.security[0] = { ...project.branches.security[0]!, language: "terraform", code: 'resource "aws_s3_bucket" "site" {\n  bucket = "demo"\n}' };
+    const [prepared] = await loadProjects([project]);
+    expect(prepared!.branches[0]!.snippets[0]!.html).toMatch(/^<pre class="shiki smoke-on-ink"[\s\S]*aws_s3_bucket/);
+  });
+
   it("names the project and the field when the data is bad", async () => {
     const broken = { ...validProject(), liveUrl: "not a link" };
     await expect(loadProjects([broken])).rejects.toThrow(/Project 1 has bad data[\s\S]*liveUrl/);

@@ -7,7 +7,7 @@ import { z } from "zod";
 // An excerpt longer than this no longer fits on a snippet card.
 export const MAX_EXCERPT_LINES = 32;
 
-const LANGUAGES = ["typescript", "javascript"] as const;
+const LANGUAGES = ["typescript", "javascript", "terraform"] as const;
 
 const slugSchema = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "Use lowercase words joined by dashes");
 

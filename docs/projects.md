@@ -52,7 +52,7 @@ project and the field when any of them fails.
 | `path` is relative to the repository root and never contains `..` | It is part of the permalink. |
 | `code` has exactly one line for each line from `lines.start` to `lines.end` | The excerpt and its permalink show the same lines. |
 | An excerpt has at most 32 lines | A longer one no longer fits on a card. |
-| `language` is `typescript` or `javascript` | Only those grammars are loaded. Add a grammar in `highlight-code.ts` and the name in the schema to allow another. |
+| `language` is `typescript`, `javascript` or `terraform` | Only those grammars are loaded. Add a grammar in `highlight-code.ts` and the name in the schema to allow another. |
 
 The content files also use `satisfies ProjectInput` and `satisfies [SnippetInput, SnippetInput]`, so most mistakes
 show up in the editor before the build.
@@ -107,7 +107,7 @@ See [project-graph.md](project-graph.md).
   snippet id, code that does not fit its lines, an end line before the start, an excerpt over 32 lines, an explanation
   of 3 sentences, a path with `..` and an unknown language all fail.
 - `tests/projects/load-projects.test.ts`: every real project loads with its three branches of 2 snippets; the code
-  comes out as Shiki HTML in the site's colours; bad data names the project and the field; two projects with one id
+  comes out as Shiki HTML in the site's colours, Terraform included; bad data names the project and the field; two projects with one id
   fail.
 - `tests/projects/prepare-snippet.test.ts`: the permalink has the exact GitHub form, and the shared indent is removed
   without touching the code's own indentation.

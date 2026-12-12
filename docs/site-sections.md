@@ -52,8 +52,7 @@ text (`text-lg`), and every piece of text carries the `halo` glow so lines of th
 wide screen and above it on a narrow one. The screenshot is cut to a 16 by 10 frame, keeping its top.
 
 - **Data.** Each project has a `screenshot`, a path under `/projects/` to a file in `public/projects/`, and a `stack`
-  of 1 to 12 tools (see `docs/projects.md`). The build stops when a screenshot file is missing. The stand-in projects
-  use `public/projects/placeholder.svg`.
+  of 1 to 12 tools (see `docs/projects.md`). The build stops when a screenshot file is missing.
 - **Explore in graph.** `ExploreButton.tsx` scrolls the page to the top and asks the graph to open the project's
   node through `requestGraphFocus` in `src/components/project-graph/graph-focus-request.ts`. The graph then moves
   keyboard focus into the project's panel.

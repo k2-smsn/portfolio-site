@@ -6,7 +6,7 @@ export function viewProject(id: string): ProjectView {
     id,
     title: `Project ${id}`,
     summary: "A project used by the tests.",
-    screenshot: "/projects/placeholder.svg",
+    screenshot: "/projects/org-events.png",
     stack: ["TypeScript"],
     links: { github: `https://github.com/owner/${id}`, live: `https://${id}.example.com` },
     branches: [

@@ -97,15 +97,15 @@ src/
 content/
   projects/
     index.ts                    every project on the site, in order
-    placeholders.ts             two stand-in projects that fill the graph until real ones are written
     org-events/                 one folder per project
       index.ts                  title, summary, screenshot, tools, repository, pinned commit and live site
       security.ts               the 2 security snippets with their code
       performance.ts            the 2 performance snippets with their code
       system-design.ts          the 2 system design snippets with their code
+    resultify/                  the chess pipeline project, laid out the same way
 public/
   resume.pdf                    the résumé, opened from the owner's panel, the bar and the about section
-  projects/                     each project's screenshot, and a placeholder image for the stand-in projects
+  projects/                     each project's screenshot
 tests/
   network/                      unit tests for src/lib/network
   graph/                        unit tests for src/lib/graph and the node colours

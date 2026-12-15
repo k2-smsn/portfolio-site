@@ -1,11 +1,12 @@
+import { labelBesideFans } from "./fan-labels";
 import { graphSettings, type GraphSettings } from "./graph-settings";
+import { neighbourExtent, satelliteExtent, type Extent } from "./node-extent";
 import { nudge } from "./nudge";
 import type { FocusLayout, Neighbours, PlacedNeighbour, PlacedSatellite, Point, Size } from "./graph-types";
 
-// The room across is kept beside each node when fitting the picture. A ring node's label may sit beside it, so it
-// needs the full room for a label, while a stacked node's label sits under it and needs only half a column. A card
-// has no label and keeps half its own size as its room, wherever it is.
-type Placed = { neighbours: PlacedNeighbour[]; satellites: PlacedSatellite[]; roomAcross: number };
+// A stacked picture keeps only half a column across for each node, since the stack's columns are set to hold its
+// labels side by side.
+type Placed = { neighbours: PlacedNeighbour[]; satellites: PlacedSatellite[]; stacked: boolean };
 
 // The neighbours drawn as cards, and the size every card is drawn at.
 type Cards = { ids: Set<string>; size: Size };
@@ -25,39 +26,38 @@ export function layoutFocus(
   settings: GraphSettings = graphSettings,
   card: Size = NO_CARD,
 ): FocusLayout {
-  const cards = { ids: new Set(neighbours.cardIds), size: card };
+  const frame = { panel, viewport, cards: { ids: new Set(neighbours.cardIds), size: card }, settings, labels: neighbours.labels };
   const placed = firstThatFits(
-    ringOptions(neighbours, panel, cards, settings),
-    () => ({ neighbours: placeStack(neighbours, panel, viewport, cards, settings), satellites: [], roomAcross: settings.stackColumn / 2 }),
-    { panel, viewport, cards, settings },
+    ringOptions(neighbours, frame),
+    () => ({ neighbours: placeStack(neighbours, panel, viewport, frame.cards, settings), satellites: [], stacked: true }),
+    frame,
   );
-  return fitOnScreen(placed, { panel, viewport, cards, settings });
+  return fitOnScreen(placed, frame);
 }
 
 const NO_CARD: Size = { width: 0, height: 0 };
 
 // Everything the fit checks and the fitting to the screen need besides the placed nodes.
-type Frame = { panel: Size; viewport: Size; cards: Cards; settings: GraphSettings };
+type Frame = { panel: Size; viewport: Size; cards: Cards; settings: GraphSettings; labels: Record<string, string> };
 
 // RING
 // Positions are relative to the middle of the panel until the picture is fitted to the screen.
 
 // The ways to draw the ring, best first. Satellites matter more than the stretch, so the round ring with satellites
 // comes before the oval without them.
-function ringOptions(neighbours: Neighbours, panel: Size, cards: Cards, settings: GraphSettings): { placed: Placed; fits: FitCheck }[] {
+function ringOptions(neighbours: Neighbours, frame: Frame): { placed: Placed; fits: FitCheck }[] {
+  const { panel, cards, settings } = frame;
   const rings = [settings.ringStretch, 1].map((stretch) => placeRing(neighbours, panel, cards, settings, stretch));
   return [
-    ...rings.map((ring) => ({ placed: withSatellites(ring, neighbours, settings), fits: fitsBothWays })),
-    ...rings.map((ring) => ({ placed: { neighbours: ring, satellites: [], roomAcross: settings.nodeRoomAcross }, fits: fitsAcross })),
+    ...rings.map((ring) => ({ placed: withSatellites(ring, neighbours, frame), fits: fitsBothWays })),
+    ...rings.map((ring) => ({ placed: { neighbours: ring, satellites: [], stacked: false }, fits: fitsAcross })),
   ];
 }
 
-function withSatellites(ring: PlacedNeighbour[], neighbours: Neighbours, settings: GraphSettings): Placed {
-  return {
-    neighbours: labelBesideFans(ring, neighbours.satelliteIds),
-    satellites: placeSatellites(ring, neighbours.satelliteIds, settings),
-    roomAcross: settings.nodeRoomAcross,
-  };
+// Each neighbour with satellites moves its label beside its fan, clear of the satellites and the panel.
+function withSatellites(ring: PlacedNeighbour[], neighbours: Neighbours, frame: Frame): Placed {
+  const satellites = placeSatellites(ring, neighbours.satelliteIds, frame.settings);
+  return { neighbours: labelBesideFans(ring, satellites, frame), satellites, stacked: false };
 }
 
 function placeRing(
@@ -143,23 +143,6 @@ function spreadLabel(angle: number, middle: number, spread: number): number {
   return middle + turn * factor;
 }
 
-// A ring node's far side is taken by its satellites, so a node with satellites puts its label a quarter turn round
-// instead, beside its fan.
-function labelBesideFans(ring: PlacedNeighbour[], satelliteIds: Record<string, string[]>): PlacedNeighbour[] {
-  return ring.map((node) =>
-    (satelliteIds[node.id]?.length ?? 0) > 0 ? { ...node, labelAngle: labelBesideFan(node.angle) } : node,
-  );
-}
-
-// Where the label of a node with satellites goes. A node above the panel puts it on its side that faces the middle of
-// the screen, the one place clear of both its fan, which points outward, and the panel, which is below. Any other
-// node turns its label a quarter round, the way that points away from the panel.
-function labelBesideFan(angle: number): number {
-  if (Math.sin(angle) < 0) return Math.cos(angle) < 0 ? 0 : Math.PI;
-  const turned = angle - Math.PI / 2;
-  return Math.sin(turned) * Math.sin(angle) < 0 ? angle + Math.PI / 2 : turned;
-}
-
 // CHOOSING WHAT FITS
 // The ring is kept even when it runs off the top or bottom of a short screen, because the stack that replaces it is
 // taller still. The satellites are left out first, since they reach furthest from the panel.
@@ -174,14 +157,14 @@ function fitsBothWays(placed: Placed, frame: Frame): boolean {
   return fitsAcross(placed, frame) && fitsDown(placed, frame);
 }
 
-function fitsAcross(placed: Placed, { panel, viewport, cards, settings }: Frame): boolean {
-  const span = spanAcross(placed, panel, cards);
-  return span.high - span.low <= viewport.width - 2 * settings.margin;
+function fitsAcross(placed: Placed, frame: Frame): boolean {
+  const span = spanAcross(placed, frame);
+  return span.high - span.low <= frame.viewport.width - 2 * frame.settings.margin;
 }
 
-function fitsDown(placed: Placed, { panel, viewport, cards, settings }: Frame): boolean {
-  const span = spanDown(placed, panel, cards, settings);
-  return span.high - span.low <= viewport.height - 2 * settings.margin - settings.hintRoom;
+function fitsDown(placed: Placed, frame: Frame): boolean {
+  const span = spanDown(placed, frame);
+  return span.high - span.low <= frame.viewport.height - 2 * frame.settings.margin - frame.settings.hintRoom;
 }
 
 // STACK
@@ -230,9 +213,10 @@ function stackCell(childIds: string[], panel: Size, cards: Cards, settings: Grap
 
 type Span = { low: number; high: number };
 
-function fitOnScreen(placed: Placed, { panel, viewport, cards, settings }: Frame): FocusLayout {
-  const across = spanAcross(placed, panel, cards);
-  const down = spanDown(placed, panel, cards, settings);
+function fitOnScreen(placed: Placed, frame: Frame): FocusLayout {
+  const { viewport, settings } = frame;
+  const across = spanAcross(placed, frame);
+  const down = spanDown(placed, frame);
   const centre = {
     x: fitAxis(across, viewport.width, settings.margin, settings.margin),
     y: fitAxis(down, viewport.height, settings.margin, settings.margin + settings.hintRoom),
@@ -251,25 +235,49 @@ function pictureHeight(down: Span, viewport: Size, settings: GraphSettings): num
   return Math.max(viewport.height, down.high - down.low + 2 * settings.margin + settings.hintRoom);
 }
 
-// How far the picture reaches across from the middle of the panel, counting the panel and each node's room.
-function spanAcross({ neighbours, satellites, roomAcross }: Placed, panel: Size, cards: Cards): Span {
-  const nodes = [...neighbours, ...satellites];
-  const rooms = nodes.map((node) => (cards.ids.has(node.id) ? cards.size.width / 2 : roomAcross));
-  return spanOf(nodes.map((node) => node.x), rooms, panel.width / 2);
+// How far the picture reaches across and down from the middle of the panel, counting the panel and how far each
+// node reaches on each side.
+function spanAcross(placed: Placed, frame: Frame): Span {
+  const reaches = nodeReaches(placed, frame);
+  return spanOf(
+    reaches.map(({ at, extent }) => at.x - extent.left),
+    reaches.map(({ at, extent }) => at.x + extent.right),
+    frame.panel.width / 2,
+  );
 }
 
-// How far the picture reaches down from the middle of the panel, counting the panel and each node's room.
-function spanDown({ neighbours, satellites }: Placed, panel: Size, cards: Cards, settings: GraphSettings): Span {
-  const nodes = [...neighbours, ...satellites];
-  const rooms = nodes.map((node) => (cards.ids.has(node.id) ? cards.size.height / 2 : settings.nodeRoomDown));
-  return spanOf(nodes.map((node) => node.y), rooms, panel.height / 2);
+function spanDown(placed: Placed, frame: Frame): Span {
+  const reaches = nodeReaches(placed, frame);
+  return spanOf(
+    reaches.map(({ at, extent }) => at.y - extent.up),
+    reaches.map(({ at, extent }) => at.y + extent.down),
+    frame.panel.height / 2,
+  );
 }
 
-function spanOf(positions: number[], rooms: number[], panelHalf: number): Span {
-  return {
-    low: Math.min(-panelHalf, ...positions.map((position, index) => position - rooms[index]!)),
-    high: Math.max(panelHalf, ...positions.map((position, index) => position + rooms[index]!)),
-  };
+function spanOf(lows: number[], highs: number[], panelHalf: number): Span {
+  return { low: Math.min(-panelHalf, ...lows), high: Math.max(panelHalf, ...highs) };
+}
+
+type Reach = { at: Point; extent: Extent };
+
+// Every node with how far it reaches. A card reaches half its own size, a stacked node half a column across, and
+// any other node as far as its label takes it.
+function nodeReaches({ neighbours, satellites, stacked }: Placed, { cards, settings, labels }: Frame): Reach[] {
+  return [
+    ...neighbours.map((node) => ({ at: node, extent: neighbourReach(node, stacked, cards, settings, labels[node.id] ?? "") })),
+    ...satellites.map((node) => ({ at: node, extent: satelliteExtent(node, labels[node.id] ?? "", settings) })),
+  ];
+}
+
+function neighbourReach(node: PlacedNeighbour, stacked: boolean, cards: Cards, settings: GraphSettings, label: string): Extent {
+  if (cards.ids.has(node.id)) return evenExtent(cards.size.width / 2, cards.size.height / 2);
+  const extent = neighbourExtent(node, label, settings);
+  return stacked ? { ...extent, left: settings.stackColumn / 2, right: settings.stackColumn / 2 } : extent;
+}
+
+function evenExtent(across: number, down: number): Extent {
+  return { left: across, right: across, up: down, down };
 }
 
 // Where the panel's middle goes on one axis: the middle of the screen, moved just enough to keep the picture inside

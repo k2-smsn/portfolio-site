@@ -54,6 +54,16 @@ describe("buildGraphTree", () => {
     expect(around.satelliteIds["project:a:github"]).toEqual([]);
   });
 
+  it("gives the label of every node drawn around the focus, and of no other", () => {
+    const around = neighbourhoodOf(tree, "project:a");
+    expect(around.labels[ROOT_ID]).toBe("Ada");
+    expect(around.labels["project:a:security"]).toBe(nodeOf(tree, "project:a:security").label);
+    expect(around.labels["project:a:security:a-a"]).toBe(nodeOf(tree, "project:a:security:a-a").label);
+    expect(around.labels["project:b"]).toBe(nodeOf(tree, "project:b").label);
+    expect(around.labels["project:a"]).toBeUndefined();
+    expect(around.labels["project:b:security"]).toBeUndefined();
+  });
+
   it("draws snippet children as cards, and no other node", () => {
     expect(neighbourhoodOf(tree, "project:a:security").cardIds).toEqual(["project:a:security:a-a", "project:a:security:a-b"]);
     expect(neighbourhoodOf(tree, "project:a").cardIds).toEqual([]);

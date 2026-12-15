@@ -103,8 +103,11 @@ snippet card, which are measured once they are drawn:
   satellite's label sits just beyond it on a spoke, at any angle rather than one of four sides. The spokes are spread
   wider than the satellites, up to three times and across at most a half circle, so a narrow fan of two puts its
   labels well apart and a wide fan of five does not turn its outer labels back to the panel. A ring node with
-  satellites moves its own label beside its fan. A node above the panel puts it on its side facing the middle of the
-  screen, clear of both its fan and the panel. Any other node turns it a quarter round, the way that points away from
+  satellites moves its own label beside its fan (`src/lib/graph/fan-labels.ts`). The places are tried in turn and the
+  first whose label clears the panel and the node's own satellites and their labels is taken: for a node above the
+  middle of the panel, its side facing the middle of the screen, raised when needed by up to its own height to keep
+  `labelClearance` above the panel's top edge; then a quarter turn the way that points away from the panel; then the
+  other quarter turn, straight right and straight left. When none is clear the label takes the quarter turn away from
   the panel.
 - **Nudges.** Each node is moved off its even place by a fixed amount worked out from a hash of its id
   (`src/lib/graph/nudge.ts`). The graph looks placed by hand, yet every node sits in the same spot on every visit.
@@ -122,7 +125,12 @@ snippet card, which are measured once they are drawn:
   column of room across, and the panel stays centred on a narrow phone. Cards go in a grid of cells as big as a card
   with `cardGap` between them, the first row's top edge `ringGap` below the panel, one card to a row on a phone.
 - **Fitting.** The picture is centred on the screen, then moved just enough to keep every node and its label inside
-  the margins. A card keeps half its own size as its room, since it has no label. A snippet's panel is nearly as tall as the screen, but never less than 26rem, and its code scrolls
+  the margins. How far each node reaches on each side comes from where its label sits (`src/lib/graph/node-extent.ts`):
+  a label beside a node reaches its width out on that side and half its height above and below, a label above or
+  below reaches its height out and half its width to each side, and a satellite's label reaches past the satellite
+  along its spoke. A label's size is worked out from its text: the words are wrapped at `charsPerLine`, which gives
+  its lines, and a label of one line is only as wide as its characters. A card keeps half its own size as its room,
+  since it has no label. A snippet's panel is nearly as tall as the screen, but never less than 26rem, and its code scrolls
   inside it.
 - **Scrolling.** A picture taller than the screen, such as the owner's panel and its ring on a phone held sideways,
   starts at the top margin, and the layout's `height` makes the graph area that tall so the page scrolls down to the
@@ -156,7 +164,9 @@ and headline for screen readers from the start.
 | `ringGap` | How far ring nodes keep from the panel's edge |
 | `minRingRadius` | The least distance of ring nodes from the panel's middle |
 | `ringStretch` | How much wider than tall the ring is, where it fits |
-| `nodeRoomAcross`, `nodeRoomDown` | Room kept round each node for its label when fitting to the screen, beside it and above or below it |
+| `nodeReach`, `nodeLabel` | How far a ring node reaches for itself, and its label's full width, line height and characters to a line |
+| `labelClearance` | The space kept between a raised label and the panel below it |
+| `satelliteReach`, `satelliteLabel` | The same for a satellite, with the gap between the satellite and its label |
 | `margin` | The space kept clear along every edge of the screen |
 | `hintRoom` | The extra space kept along the bottom, so no label runs into the hint |
 | `stackColumn`, `stackRow` | The size of each place in the stack on narrow screens |
@@ -167,6 +177,9 @@ and headline for screen readers from the start.
 Text, spacing and panel widths are in rem, so the root font size in `src/app/globals.css` scales them all. It is
 22 pixels on a screen of 1440 by 900 or larger. It shrinks with the screen's width and, faster, its height: about
 17.6 pixels on 1366 by 768 and 16 on 1280 by 720 or a phone, so the owner's panel and its ring still fit. Node sizes are in pixels and do not scale.
+Node hit areas and labels are in rem, so they do grow with the text. Their sizes in the settings are given for the
+16 pixel text, and `scaleToText` grows them to the page's text size, which `GraphView.tsx` reads each time the screen
+is measured, so a long label such as a two-line project name stays on the screen at every size.
 
 Panel widths are `PANEL_SIZE` in `FocusPanel.tsx`. The owner's panel holds only the name, headline, a
 one-line intro and the résumé, since the about paragraph, skills and contact details are in the about section. Its text comes from `src/lib/site.ts`, and the résumé is
@@ -184,7 +197,8 @@ To change a node colour, change its `--color-node-*` value in `globals.css`.
 - `graph-tree.test.ts`: the owner at the root with one child per project, a project's children in ring order, each
   branch's 2 snippets and their parent, the links' addresses, no parent for the root and no children for a snippet,
   an error naming a missing node, the focus's siblings as the parent's satellites without the focus itself, each
-  child's own children as its satellites, and snippet children, and no other node, named as cards.
+  child's own children as its satellites, the label of every drawn node and of no other, and snippet children, and
+  no other node, named as cards.
 - `layout-focus.test.ts`: a single child below the panel, the parent straight above with children spread round the
   rest, the gap kept from a wide panel, the picture moved down so the parent stays on screen, the ring stretched
   across but not down, the ring kept round when the oval would push satellites off the screen, the picture moved up to
@@ -192,9 +206,17 @@ To change a node colour, change its `--color-node-*` value in `globals.css`.
   centred however wide the room beside ring nodes, the stack on a narrow screen with full and partial rows, every node
   inside the screen at three sizes, satellites fanned on the far side of their node, satellites left out when they do
   not fit across or down the screen, satellite label spokes spread up to three times or to a half circle, owner labels
-  beside their fans and above the panel facing the middle, satellites inside the screen, nudged nodes in the same spot
+  beside their fans and above the panel facing the middle, a label above its node when the node sits beside the
+  panel near its top edge, satellites inside the screen, nudged nodes in the same spot
   every time and within their limits, the quarter-slot cap on turning, and the nudge itself staying between -1 and 1
   and the same for the same id. For cards: the ring gap kept from a card's edge below and beside the panel, a marker
   in the same ring keeping its plain distance, every card inside the screen at three sizes, cards stacked one per row
   on a phone a card gap apart, and two cards side by side without touching where they fit.
 - `graph-math.test.ts`: label sides.
+- `node-extent.test.ts`: words wrapped onto lines, long words over several lines, the real satellite labels wrapped as
+  the browser wraps them, how far a node reaches with its label beside, above and below it, a one-line label only as
+  wide as its characters, and a satellite's label along its spoke.
+- `fan-labels.test.ts`: a node without satellites left as it is, a label facing the middle raised just enough to
+  clear the panel, no rise of more than the label's height, and a label moved off a side its own satellite takes.
+- `graph-settings.test.ts`: node and label sizes grown with the text and nothing else, unchanged at the smallest
+  text, and never shrunk below it.

@@ -1,7 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { neighbourhoodOf, nodeOf } from "@/lib/graph/graph-tree";
 import type { FocusLayout, GraphTree, PlacedNeighbour, PlacedSatellite, Point, Size } from "@/lib/graph/graph-types";
-import { graphSettings } from "@/lib/graph/graph-settings";
+import { graphSettings, scaleToText } from "@/lib/graph/graph-settings";
 import { layoutFocus } from "@/lib/graph/layout-focus";
 import { site } from "@/lib/site";
 import { FocusPanel } from "./FocusPanel";
@@ -24,14 +24,16 @@ type GraphViewProps = {
 // and satellites of the chosen node move in to become its ring. The graph is drawn once the screen is measured, which
 // happens only in the browser. A fixed element that fills the screen below the navigation bar does the measuring, so
 // the graph area itself can grow taller than the screen on a short one, such as a phone held sideways, and the page
-// scrolls down to the rest.
+// scrolls down to the rest. The page text grows with the screen, so the room kept for labels is read again each time
+// the screen is measured.
 export function GraphView({ tree, focusId, onSelect, moved }: GraphViewProps) {
   const [screenRef, viewport] = useElementSize<HTMLDivElement>();
   const [measurePanel, panel] = useElementSize<HTMLDivElement>();
   const [measureCard, card] = useElementSize<HTMLButtonElement>();
   const calm = useReducedMotion() ?? false;
   const layout =
-    viewport && layoutFocus(neighbourhoodOf(tree, focusId), viewport, panel ?? FIRST_PANEL, graphSettings, card ?? FIRST_CARD);
+    viewport &&
+    layoutFocus(neighbourhoodOf(tree, focusId), viewport, panel ?? FIRST_PANEL, scaleToText(graphSettings, pageTextSize()), card ?? FIRST_CARD);
 
   return (
     <div className="relative w-full overflow-hidden" style={{ height: layout?.height ?? "calc(100dvh - var(--nav-height))" }}>
@@ -66,6 +68,11 @@ export function GraphView({ tree, focusId, onSelect, moved }: GraphViewProps) {
       <Hint atRoot={focusId === tree.rootId} />
     </div>
   );
+}
+
+// The text size of the page in pixels, which the labels and hit areas are sized from.
+function pageTextSize(): number {
+  return parseFloat(getComputedStyle(document.documentElement).fontSize);
 }
 
 // Sizes to place the ring around before the first panel and the first card are measured. Every card is drawn at the

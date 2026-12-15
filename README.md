@@ -7,7 +7,7 @@ system design work inside it, with the real code shown on each branch. Below it,
 the skills with their logos and the contact links, and the projects section shows each project with a screenshot,
 its tools and its links.
 
-The site is a static export of Next.js, served from a private S3 bucket behind CloudFront.
+The site is a static export of Next.js, hosted on Vercel.
 
 ## Running it
 
@@ -22,7 +22,8 @@ npm run build       # static export into out/
 ```
 
 Set `SITE_URL` to the site's public address when building for deployment, for example
-`SITE_URL=https://d1234.cloudfront.net npm run build`. Link previews need it to give their image a full address.
+`SITE_URL=https://example.vercel.app npm run build`. On Vercel, set it as an environment variable of the project.
+Link previews need it to give their image a full address.
 See `docs/site-metadata.md`.
 
 ## Project layout
@@ -82,9 +83,11 @@ src/
       float-nodes.ts            the gentle floating of the calm web shown with reduced motion
     graph/                      the graph's maths, free of browser code so it can be unit tested
       graph-types.ts            shared types: the node tree and the layout around the focus
-      graph-settings.ts         every number that changes how the graph is laid out
+      graph-settings.ts         every number that changes how the graph is laid out, grown with the page's text size
       graph-tree.ts             the tree of nodes built from the projects, and the nodes drawn around a focus
       layout-focus.ts           places the focus, the ring around it and each ring node's satellites, or a stack on phones
+      node-extent.ts            where each label sits and how far each node reaches with it, from the label's text
+      fan-labels.ts             the side for the label of a node with satellites, clear of its fan and the panel
       nudge.ts                  a fixed nudge for each node, worked out from its id, so the graph looks hand placed
       graph-math.ts             which side of a node its label goes on
     projects/                   project data: checked, linked and highlighted while the site is built
@@ -104,6 +107,7 @@ content/
       performance.ts            the 2 performance snippets with their code
       system-design.ts          the 2 system design snippets with their code
     resultify/                  the chess pipeline project, laid out the same way
+    photo-ims/                  the photography studio booking system, laid out the same way
 public/
   resume.pdf                    the résumé, opened from the owner's panel, the bar and the about section
   projects/                     each project's screenshot

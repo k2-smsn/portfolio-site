@@ -72,7 +72,7 @@ function MarkerContent({ node, placed }: { node: TreeNode; placed: PlacedNeighbo
   return (
     <>
       <NodeMarker node={node} isParent={placed.isParent} grow />
-      <Label side={labelSide(placed.labelAngle)}>
+      <Label side={labelSide(placed.labelAngle)} lift={placed.labelLift ?? 0}>
         <span className={`text-sm leading-snug ${placed.isParent ? "text-smoke/70" : "font-medium"}`}>
           <span className="sr-only">{actionWord(node, placed.isParent)}</span>
           {node.label}
@@ -100,6 +100,14 @@ const LABEL_PLACE: Record<LabelSide, string> = {
   bottom: "top-full left-1/2 -translate-x-1/2 pt-0.5 text-center items-center",
 };
 
-function Label({ side, children }: { side: LabelSide; children: React.ReactNode }) {
-  return <span className={`halo absolute flex w-44 flex-col gap-1 ${LABEL_PLACE[side]}`}>{children}</span>;
+// A label beside its node is raised by `lift` pixels when the layout moves it clear of the panel.
+function Label({ side, lift, children }: { side: LabelSide; lift: number; children: React.ReactNode }) {
+  return (
+    <span
+      className={`halo absolute flex w-44 flex-col gap-1 ${LABEL_PLACE[side]}`}
+      style={lift > 0 ? { top: `calc(50% - ${lift}px)` } : undefined}
+    >
+      {children}
+    </span>
+  );
 }

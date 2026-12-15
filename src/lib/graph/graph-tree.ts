@@ -27,15 +27,18 @@ export function neighboursOf(tree: GraphTree, id: string): { parent: TreeNode | 
 }
 
 // The ids of every node drawn around the focus, with each neighbour's own children as its satellites. Snippet
-// children are drawn as cards.
+// children are drawn as cards, and every drawn node comes with its label.
 export function neighbourhoodOf(tree: GraphTree, focusId: string): Neighbours {
   const { parent, children } = neighboursOf(tree, focusId);
   const around = parent ? [parent, ...children] : children;
+  const satelliteIds = Object.fromEntries(around.map((node) => [node.id, node.childIds.filter((id) => id !== focusId)]));
+  const drawn = [...around.map((node) => node.id), ...Object.values(satelliteIds).flat()];
   return {
     parentId: parent?.id ?? null,
     childIds: children.map((child) => child.id),
-    satelliteIds: Object.fromEntries(around.map((node) => [node.id, node.childIds.filter((id) => id !== focusId)])),
+    satelliteIds,
     cardIds: children.filter((child) => child.kind === "snippet").map((child) => child.id),
+    labels: Object.fromEntries(drawn.map((id) => [id, nodeOf(tree, id).label])),
   };
 }
 

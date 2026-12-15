@@ -1,15 +1,18 @@
 import { describe, expect, it } from "vitest";
+import { labelSide } from "../../src/lib/graph/graph-math";
 import { layoutFocus } from "../../src/lib/graph/layout-focus";
 import { nudge } from "../../src/lib/graph/nudge";
 import type { Neighbours } from "../../src/lib/graph/graph-types";
 
-// Nudges are off here, so positions can be checked exactly. The tests at the end turn them on.
+// Nudges are off here, so positions can be checked exactly. The tests at the end turn them on. Every label is one
+// full line 40 wide and 40 tall, so a node reaches 50 on its label's side, 10 for itself and 40 for the label.
 const settings = {
   ringGap: 50,
   minRingRadius: 150,
   ringStretch: 1,
-  nodeRoomAcross: 50,
-  nodeRoomDown: 50,
+  nodeReach: 10,
+  nodeLabel: { width: 40, lineHeight: 40, charsPerLine: 10 },
+  labelClearance: 5,
   margin: 10,
   hintRoom: 0,
   stackColumn: 100,
@@ -21,7 +24,10 @@ const settings = {
   satelliteStep: 0.5,
   satelliteMaxSpread: 2,
   satelliteJitter: 0,
+  satelliteReach: 10,
+  satelliteLabel: { width: 40, lineHeight: 40, charsPerLine: 10, gap: 10 },
 };
+const LABEL = "ten letter";
 const nudged = { ...settings, angleJitter: 0.2, distanceJitter: 0.15, satelliteJitter: 0.1 };
 
 function around(
@@ -30,7 +36,8 @@ function around(
   satelliteIds: Record<string, string[]> = {},
   cardIds: string[] = [],
 ): Neighbours {
-  return { parentId, childIds, satelliteIds, cardIds };
+  const ids = [...(parentId ? [parentId] : []), ...childIds, ...Object.values(satelliteIds).flat()];
+  return { parentId, childIds, satelliteIds, cardIds, labels: Object.fromEntries(ids.map((id) => [id, LABEL])) };
 }
 const wide = { width: 1600, height: 1000 };
 const smallPanel = { width: 100, height: 100 };
@@ -88,7 +95,8 @@ describe("layoutFocus", () => {
     const panel = { width: 600, height: 800 };
     const layout = layoutFocus(around("p", []), wide, panel, settings);
     const parent = layout.neighbours[0]!;
-    expect(parent.y - settings.nodeRoomDown).toBeGreaterThanOrEqual(settings.margin - 1e-9);
+    // The parent's label sits above it, so the parent reaches 50 up.
+    expect(parent.y - 50).toBeGreaterThanOrEqual(settings.margin - 1e-9);
   });
 
   it("moves the picture up to keep the hint room at the bottom clear", () => {
@@ -97,9 +105,9 @@ describe("layoutFocus", () => {
     const layout = layoutFocus(around(null, ["a"]), viewport, { width: 300, height: 100 }, withHint);
     // The child hangs 150 below the panel's middle and its room reaches 50 further, while the panel reaches 50 above
     // the middle. Centred on a 600 pixel screen the picture ends at 500, inside the 550 limit, so it stays centred.
-    expect(layout.neighbours[0]!.y + withHint.nodeRoomDown).toBeCloseTo(500);
+    expect(layout.neighbours[0]!.y + 50).toBeCloseTo(500);
     const short = layoutFocus(around(null, ["a"]), { width: 1600, height: 400 }, { width: 300, height: 100 }, withHint);
-    expect(short.neighbours[0]!.y + withHint.nodeRoomDown).toBeCloseTo(400 - withHint.margin - withHint.hintRoom);
+    expect(short.neighbours[0]!.y + 50).toBeCloseTo(400 - withHint.margin - withHint.hintRoom);
   });
 
   it("gives the screen's height when the picture fits, and the picture's when it is taller", () => {
@@ -112,7 +120,7 @@ describe("layoutFocus", () => {
   });
 
   it("keeps a stacked panel centred on a narrow screen, however wide the room beside a ring node is", () => {
-    const wideLabels = { ...settings, nodeRoomAcross: 300 };
+    const wideLabels = { ...settings, nodeLabel: { ...settings.nodeLabel, width: 300 } };
     const phone = { width: 360, height: 800 };
     const layout = layoutFocus(around("p", ["a", "b", "c"]), phone, { width: 320, height: 120 }, wideLabels);
     expect(layout.centre.x).toBe(180);
@@ -193,15 +201,30 @@ describe("layoutFocus", () => {
   });
 
   it("puts the label of a node above the panel on its side facing the middle of the screen", () => {
-    // Without a parent three children sit straight down, upper left and upper right, each with a fan.
+    // Without a parent three children sit straight down, upper left and upper right, each with a fan. A short panel
+    // leaves the upper two clear above its top edge, label and all.
     const fans = { a: ["s1", "s2"], b: ["s3", "s4"], c: ["s5", "s6"] };
-    const [below, upperLeft, upperRight] = layoutFocus(around(null, ["a", "b", "c"], fans), wide, smallPanel, settings).neighbours;
+    const shortPanel = { width: 100, height: 60 };
+    const [below, upperLeft, upperRight] = layoutFocus(around(null, ["a", "b", "c"], fans), wide, shortPanel, settings).neighbours;
     expect(upperLeft!.y).toBeLessThan(500);
     expect(upperRight!.y).toBeLessThan(500);
     expect(upperLeft!.labelAngle).toBe(0);
     expect(upperRight!.labelAngle).toBe(Math.PI);
     // The node below the panel keeps the quarter turn, never pointing back up at the panel.
     expect(Math.sin(below!.labelAngle)).toBeGreaterThanOrEqual(-1e-9);
+  });
+
+  it("puts the label of a node beside the panel near its top edge above the node, not beside the panel", () => {
+    // A tall panel puts the upper nodes beside it rather than above it, so a label facing the middle would run into it.
+    const tallPanel = { width: 100, height: 260 };
+    const fans = { a: ["s1", "s2"], b: ["s3", "s4"], c: ["s5", "s6"] };
+    const layout = layoutFocus(around(null, ["a", "b", "c"], fans), wide, tallPanel, settings);
+    const [, upperLeft, upperRight] = layout.neighbours;
+    for (const node of [upperLeft!, upperRight!]) {
+      expect(node.y).toBeLessThan(layout.centre.y);
+      expect(node.y).toBeGreaterThan(layout.centre.y - tallPanel.height / 2);
+      expect(labelSide(node.labelAngle)).toBe("top");
+    }
   });
 
   it("keeps satellites inside the screen", () => {

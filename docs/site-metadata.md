@@ -37,7 +37,8 @@ fine for development, but a deployed build must set it.
 
 Both images are made once while the site is built (`dynamic = "force-static"`, which the static export needs). They
 are written to `out/apple-icon` and `out/opengraph-image`, PNG files without an extension, so whatever uploads `out/`
-has to serve those two as `image/png`.
+has to serve those two as `image/png`. On Vercel, `vercel.json` sets that type, because Vercel would otherwise serve
+them as `application/octet-stream`, which some link preview readers refuse.
 
 ## The 404 page
 

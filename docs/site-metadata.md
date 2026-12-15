@@ -29,7 +29,7 @@ Chat apps and social media need a full address for the picture, so the build rea
 the `SITE_URL` setting:
 
 ```sh
-SITE_URL=https://d1234.cloudfront.net npm run build
+SITE_URL=https://example.vercel.app npm run build
 ```
 
 Without it, Next.js warns that `metadataBase` is not set and writes `http://localhost:3000` into the tags. That is

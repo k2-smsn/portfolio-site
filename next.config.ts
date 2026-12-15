@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-// The site is exported as plain static files into `out/`, which are served from S3 behind CloudFront.
+// The site is exported as plain static files into `out/`, which any static host can serve.
 // Image optimisation needs a server, so it is turned off.
 const nextConfig: NextConfig = {
   output: "export",

@@ -14,7 +14,7 @@ export const orgEvents = {
   stack: ["React", "TypeScript", "AWS Lambda", "API Gateway", "DynamoDB", "Cognito", "SQS", "EventBridge", "S3", "CloudFront", "Terraform", "PayMongo"],
   repo: {
     url: "https://github.com/k2-smsn/aws-events-organizer",
-    commit: "88e2d6c66747a4c5db4384e9924438ec7f6c6a84",
+    commit: "de890b423b1ad68754186701609b362fe51a2623",
   },
   liveUrl: "https://d208apv2vuevhk.cloudfront.net",
   branches: { security, performance, systemDesign },

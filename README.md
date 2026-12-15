@@ -1,6 +1,6 @@
 # Portfolio site
 
-The developer portfolio of Kobe Samson: one scrolling page under a fixed navigation bar. A faint web of nodes drifts
+Developer portfolio: one scrolling page under a fixed navigation bar. A faint web of nodes drifts
 behind the page and lights up near the cursor. The top section is a graph: the centre node introduces the owner, and
 each project is a node that opens into branches for its code, its live site, and the security, performance and
 system design work inside it, with the real code shown on each branch. Below it, the about section has a paragraph about the owner,

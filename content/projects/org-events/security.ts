@@ -1,29 +1,28 @@
 import type { SnippetInput } from "@/lib/projects/project-schema";
 
 // SECURITY SNIPPETS
-// Signatures that prove who sent a request or a ticket, checked in constant time.
+// Access tokens that can reach only the API, and QR tickets that cannot be forged.
 export const security = [
   {
-    id: "webhook-signature",
-    title: "Webhook signature check",
+    id: "token-scope-trigger",
+    title: "Tokens that only reach the API",
     explanation:
-      "Every PayMongo webhook is checked with an HMAC-SHA256 over its timestamp and raw body before anything else runs. The signatures are compared in constant time, and test and live signatures are kept apart.",
-    path: "services/api/src/lib/payments/paymongo-signature.ts",
-    lines: { start: 20, end: 33 },
+      "A Cognito trigger runs at every sign-in and token refresh and removes the self-service scope from the access token. Without it, a signed-in user could call DeleteUser or ChangePassword on Cognito directly and skip the API's rules, such as the refusal to delete the shared demo accounts.",
+    path: "services/api/src/handlers/pre-token-generation.ts",
+    lines: { start: 4, end: 16 },
     language: "typescript",
-    code: `export const computeSignature = (secret: string, timestamp: string, rawBody: string): string =>
-  createHmac("sha256", secret).update(\`\${timestamp}.\${rawBody}\`).digest("hex");
-
-// No timestamp tolerance on purpose. PayMongo retries a webhook that was not answered with a 2xx status, possibly much
-// later, and processing is idempotent, so an old but genuine delivery is harmless.
-export const verifyWebhookSignature = (p: { header: string | undefined; rawBody: string; secret: string; mode: SignatureMode }): boolean => {
-  const parsed = parseSignatureHeader(p.header);
-  if (!parsed || !p.secret) return false;
-  const given = (p.mode === "test" ? parsed.te : parsed.li).toLowerCase();
-  if (!given) return false;
-  const expected = Buffer.from(computeSignature(p.secret, parsed.t, p.rawBody), "utf8");
-  const actual = Buffer.from(given, "utf8");
-  return expected.length === actual.length && timingSafeEqual(expected, actual);
+    code: `// Cognito runs this before it hands out tokens: at every sign-in and every token refresh. It removes the scope that lets a
+// user change their own account straight through Cognito with an access token. Without it, a visitor signed in to a
+// shared demo account could call DeleteUser, ChangePassword or GlobalSignOut on Cognito directly, around every rule of
+// this API: delete-account refuses demo accounts and cleans up before it deletes anyone. The web app never needs the
+// scope: it only refreshes and revokes its own tokens, which work without it. The API's authorizer checks the token's
+// signature, issuer and app client, not its scopes.
+export const handler = async (event: PreTokenGenerationV2TriggerEvent): Promise<PreTokenGenerationV2TriggerEvent> => {
+  event.response = {
+    ...event.response,
+    claimsAndScopeOverrideDetails: { accessTokenGeneration: { scopesToSuppress: [SELF_SERVICE_SCOPE] } },
+  };
+  return event;
 };`,
   },
   {

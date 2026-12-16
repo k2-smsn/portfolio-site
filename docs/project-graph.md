@@ -67,7 +67,7 @@ The explanation is cut off after seven lines, in case a long one would not fit. 
 size to the layout.
 
 `buildGraphTree` in `src/lib/graph/graph-tree.ts` builds the nodes from the prepared projects. Ids are built from
-the project, branch and snippet ids, such as `project:org-events:security:webhook-signature`.
+the project, branch and snippet ids, such as `project:org-events:security:signed-qr-tickets`.
 
 ## Moving the focus
 

@@ -63,6 +63,14 @@ the first rule in `vercel.json` sends these on every path:
 Vercel adds `Strict-Transport-Security` itself. Any new outside source, such as a font host or an analytics script,
 needs its address added to the policy, or the browser refuses it.
 
+## Caching of the project screenshots
+
+Vercel serves files from `public/` with `max-age=0`, so a browser asks again for each picture on every visit. The
+last rule in `vercel.json` lets browsers keep the screenshots in `public/projects/` for a day
+(`max-age=86400`), and for a week after that show the kept copy at once while a fresh one loads
+(`stale-while-revalidate=604800`). The file names carry no content hash, so a longer cache would keep showing an
+old screenshot after it is replaced.
+
 ## Tests
 
 The images and the 404 page are checked by building the site and looking at them in a browser: the build lists

@@ -18,6 +18,10 @@
     { "source": "/opengraph-image", "headers": [{ "key": "Content-Type", "value": "image/png" }] },
     { "source": "/opengraph-image/", "headers": [{ "key": "Content-Type", "value": "image/png" }] },
     { "source": "/apple-icon", "headers": [{ "key": "Content-Type", "value": "image/png" }] },
-    { "source": "/apple-icon/", "headers": [{ "key": "Content-Type", "value": "image/png" }] }
+    { "source": "/apple-icon/", "headers": [{ "key": "Content-Type", "value": "image/png" }] },
+    {
+      "source": "/projects/(.*)\\.png",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }]
+    }
   ]
 }

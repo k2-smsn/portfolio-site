@@ -16,7 +16,7 @@ export const photoIms = {
   stack: ["Node.js", "Express", "TypeScript", "React", "Tailwind CSS", "MySQL", "PayMongo", "EC2", "RDS", "S3", "CloudFront", "Terraform"],
   repo: {
     url: "https://github.com/k2-smsn/aws-photo-ims",
-    commit: "7ca6c8fd7c8ec7adcf7520c0e34062e18b77837a",
+    commit: "90c9dea4db1b55f2e54f1724ec547aca4edb446b",
   },
   liveUrl: "https://d3nky9kpw869aj.cloudfront.net",
   branches: { security, performance, systemDesign },

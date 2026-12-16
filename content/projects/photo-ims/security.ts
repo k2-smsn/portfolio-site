@@ -1,8 +1,8 @@
 import type { SnippetInput } from "@/lib/projects/project-schema";
 
 // SECURITY SNIPPETS
-// A payment webhook that trusts nothing it is sent, and a network where the API and the database each accept only
-// the one caller they need.
+// A payment webhook that trusts nothing it is sent, and an API server that answers only this site's CloudFront
+// distribution.
 export const security = [
   {
     id: "signed-payment-webhook",
@@ -32,39 +32,32 @@ export const security = [
 });`,
   },
   {
-    id: "closed-network",
-    title: "API from CloudFront only, database from the API only",
+    id: "origin-secret",
+    title: "An API server that answers only this site",
     explanation:
-      "The API server accepts HTTP only from CloudFront's origin-facing address list, and the database accepts MySQL only from the API's security group. There is no SSH; shell access goes through Session Manager.",
-    path: "infra/terraform/network.tf",
-    lines: { start: 27, end: 53 },
+      "The server's firewall admits only CloudFront's addresses, but every CloudFront distribution shares them. So this distribution adds a random 64-character secret header to each API request, and Nginx refuses any request without it, even one sent through someone else's distribution.",
+    path: "infra/terraform/cloudfront.tf",
+    lines: { start: 149, end: 168 },
     language: "terraform",
-    code: `resource "aws_vpc_security_group_ingress_rule" "api_http_from_cloudfront" {
-  security_group_id = aws_security_group.api.id
-  prefix_list_id    = data.aws_ec2_managed_prefix_list.cloudfront_origin.id
-  ip_protocol       = "tcp"
-  from_port         = 80
-  to_port           = 80
-}
+    code: `  origin {
+    origin_id   = "api"
+    domain_name = aws_eip.api.public_dns
 
-resource "aws_vpc_security_group_egress_rule" "api_all_out" {
-  security_group_id = aws_security_group.api.id
-  cidr_ipv4         = "0.0.0.0/0"
-  ip_protocol       = "-1"
-}
+    custom_header {
+      name  = "X-Origin-Verify"
+      value = random_password.origin_verify.result
+    }
 
-resource "aws_security_group" "db" {
-  name        = "\${var.project}-db"
-  description = "RDS: MySQL from the API instance only"
-  vpc_id      = data.aws_vpc.default.id
-}
-
-resource "aws_vpc_security_group_ingress_rule" "db_from_api" {
-  security_group_id            = aws_security_group.db.id
-  referenced_security_group_id = aws_security_group.api.id
-  ip_protocol                  = "tcp"
-  from_port                    = 3306
-  to_port                      = 3306
-}`,
+    custom_origin_config {
+      http_port              = 80
+      https_port             = 443
+      origin_protocol_policy = "http-only"
+      origin_ssl_protocols   = ["TLSv1.2"]
+      origin_read_timeout    = 60
+      # Keeps the connection to the API server open between requests for a minute instead of five seconds, so a
+      # visitor who pauses does not wait for a new connection across the ocean on the next click.
+      origin_keepalive_timeout = 60
+    }
+  }`,
   },
 ] satisfies [SnippetInput, SnippetInput];

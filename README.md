@@ -117,7 +117,7 @@ tests/
   projects/                     unit tests for the project rules, the loader and the permalinks
   site/                         unit tests for working out the section being read
 vitest.config.ts                the `@/` and `@content/` import aliases for the tests
-vercel.json                     serves the link preview picture and the home screen icon as PNG on Vercel
+vercel.json                     security headers on every path, and the link preview picture and home screen icon as PNG
 docs/                           how each part works in more detail
 ```
 

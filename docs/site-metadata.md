@@ -46,6 +46,23 @@ them as `application/octet-stream`, which some link preview readers refuse.
 behind it, says the page was not found and links back to the home page. Its title is "Page not found" with the
 owner's name. The static export writes it as `out/404.html`, which the host serves for any unknown address.
 
+## Security headers
+
+With `output: "export"`, `headers()` in `next.config` does nothing, so the headers are set by the host. On Vercel,
+the first rule in `vercel.json` sends these on every path:
+
+| Header | Value and reason |
+| --- | --- |
+| `Content-Security-Policy` | Everything from the site itself only. Scripts and styles also allow `'unsafe-inline'`, because the static export writes the Next.js page data as inline scripts and Motion animates through inline styles. Images allow `data:` addresses. No framing (`frame-ancestors 'none'`), no plugins, no other site as a form target, and plain `http` requests are upgraded. |
+| `X-Frame-Options` | `DENY`, the same no-framing rule for older browsers. |
+| `X-Content-Type-Options` | `nosniff`, so a file is never run as a different type than the one it is served as. |
+| `Referrer-Policy` | `strict-origin-when-cross-origin`, so other sites see only the site's address, not the full path. |
+| `Permissions-Policy` | Camera, microphone, location, payment and USB turned off, since the site uses none of them. |
+| `Cross-Origin-Opener-Policy` | `same-origin`, so a page opened from another site cannot reach back into this one. |
+
+Vercel adds `Strict-Transport-Security` itself. Any new outside source, such as a font host or an analytics script,
+needs its address added to the policy, or the browser refuses it.
+
 ## Tests
 
 The images and the 404 page are checked by building the site and looking at them in a browser: the build lists

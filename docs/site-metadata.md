@@ -70,7 +70,8 @@ last rule in `vercel.json` lets browsers keep the screenshots in `public/project
 (`max-age=86400`), and for a week after that show the kept copy at once while a fresh one loads
 (`stale-while-revalidate=604800`). The file names carry no content hash, so a longer cache would keep showing an
 old screenshot after it is replaced. The rule matches only the image types a screenshot may have (png, jpg, webp and
-svg), so the 404 page for a file that does not exist is not kept.
+svg), so the 404 page for any other path under `/projects/` is not kept. A 404 for a missing image is still kept for
+a day, because a header rule matches the path and cannot tell whether the file exists.
 
 ## Tests
 

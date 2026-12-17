@@ -38,7 +38,7 @@ function SnippetCard({
         ref={measure}
         type="button"
         onClick={() => onSelect(node.id)}
-        className="flex h-44 w-72 cursor-pointer flex-col gap-2 rounded-xl border border-smoke/25 bg-ink-raised/90 p-4 text-left shadow-lg shadow-black/20 backdrop-blur-sm transition-[translate,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:shadow-xl hover:shadow-black/30 focus-visible:-translate-y-1 focus-visible:shadow-xl focus-visible:shadow-black/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-smoke motion-reduce:transition-none"
+        className="flex h-44 w-72 cursor-pointer flex-col gap-2 rounded-xl border border-smoke/25 bg-ink-raised p-4 text-left shadow-lg shadow-black/20 transition-[translate,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:shadow-xl hover:shadow-black/30 focus-visible:-translate-y-1 focus-visible:shadow-xl focus-visible:shadow-black/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-smoke motion-reduce:transition-none"
       >
         <span className="text-sm leading-snug font-medium">
           <span className="sr-only">Open </span>

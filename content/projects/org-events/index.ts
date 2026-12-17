@@ -10,7 +10,7 @@ export const orgEvents = {
   id: "org-events",
   title: "Org Events",
   summary: "Events, tickets, payments and memberships for student organisations, built serverless on AWS with Terraform.",
-  screenshot: "/projects/org-events.png",
+  screenshot: "/projects/org-events.webp",
   stack: ["React", "TypeScript", "AWS Lambda", "API Gateway", "DynamoDB", "Cognito", "SQS", "EventBridge", "S3", "CloudFront", "Terraform", "PayMongo"],
   repo: {
     url: "https://github.com/k2-smsn/aws-events-organizer",

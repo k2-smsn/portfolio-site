@@ -12,7 +12,7 @@ export const photoIms = {
   title: "Photography IMS",
   summary:
     "A photography studio's bookings, online payments and photo deliveries in one system: customers book and pay, photographers claim jobs, managers run the studio.",
-  screenshot: "/projects/photo-ims.png",
+  screenshot: "/projects/photo-ims.webp",
   stack: ["Node.js", "Express", "TypeScript", "React", "Tailwind CSS", "MySQL", "PayMongo", "EC2", "RDS", "S3", "CloudFront", "Terraform"],
   repo: {
     url: "https://github.com/k2-smsn/aws-photo-ims",

@@ -81,6 +81,14 @@ highlighter is shared by every snippet.
 
 A new project is a new folder like `org-events/` and one more entry in `content/projects/index.ts`.
 
+Its screenshot goes in `public/projects/` as WebP, 1200 pixels wide at quality 80. The panel shows it at most
+about 600 pixels wide, so 1200 stays sharp on high-density screens, and WebP keeps each one near 30 to 50 KB, against
+100 to 300 KB as PNG. `sharp`, installed with Next.js, converts one:
+
+```sh
+node -e "require('sharp')('shot.png').resize({ width: 1200 }).webp({ quality: 80, effort: 6 }).toFile('public/projects/name.webp')"
+```
+
 ## Code colours
 
 `src/lib/projects/code-theme.ts` colours code with the same dry retro hues as the graph's nodes

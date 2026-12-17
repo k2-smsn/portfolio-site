@@ -12,7 +12,7 @@ export const resultify = {
   title: "Resultify",
   summary:
     "The elite chess games of the day, each explained in under 2 minutes: Stockfish analysis and checked AI write-ups from a serverless pipeline on AWS.",
-  screenshot: "/projects/resultify.png",
+  screenshot: "/projects/resultify.webp",
   stack: ["React", "TypeScript", "Vite", "AWS Lambda", "Amazon Bedrock", "SQS", "DynamoDB", "S3", "CloudFront", "EventBridge", "Terraform", "GitHub Actions"],
   repo: {
     url: "https://github.com/k2-smsn/aws-resultify",

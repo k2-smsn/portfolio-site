@@ -30,7 +30,7 @@ function ProjectPanel({ project }: { project: ProjectView }) {
   return (
     <article
       aria-labelledby={`project-${project.id}`}
-      className="grid gap-6 rounded-xl border border-smoke/25 bg-ink-raised/90 p-5 shadow-2xl shadow-black/25 backdrop-blur-sm md:grid-cols-[1.1fr_1fr] md:p-6"
+      className="grid gap-6 rounded-xl border border-smoke/25 bg-ink-raised p-5 shadow-2xl shadow-black/25 md:grid-cols-[1.1fr_1fr] md:p-6"
     >
       <Screenshot project={project} />
       <div className="flex flex-col gap-4">
@@ -53,6 +53,7 @@ function Screenshot({ project }: { project: ProjectView }) {
       src={project.screenshot}
       alt={`Screenshot of ${project.title}`}
       loading="lazy"
+      decoding="async"
       className="aspect-[16/10] w-full rounded-lg border border-smoke/15 object-cover object-top"
     />
   );

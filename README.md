@@ -1,8 +1,8 @@
 # Portfolio site
 
 Developer portfolio: one scrolling page under a fixed navigation bar. Behind the whole page lies
-a wireframe mesh like a hologram, put together at random for every visit. It winds slowly like a snake and lights up near
-the cursor.
+a wireframe mesh like a hologram, put together at random for every visit. It winds slowly like a snake, and near the cursor
+it lights up and stretches towards it like rubber.
 The top section is a graph: the centre node introduces the owner, and
 each project is a node that opens into branches for its code, its live site, and the security, performance and
 system design work inside it, with the real code shown on each branch. Below it, the about section has a paragraph about the owner,
@@ -96,11 +96,12 @@ src/
       stretch-mesh.ts           moves a kept mesh onto the resized screen
       sway-mesh.ts              random bends running through the mesh
       smooth-noise.ts           the random curve the mesh sways along
+      pull-mesh.ts              a net of rubber: nodes follow the cursor and drag the centre line along
       seeded-random.ts          random numbers that are the same every time for the same seed
       cut-links.ts              the lines cut into pieces that fade into the distance
       look-at-depth.ts          how large and bright something is drawn at a distance
       ease-lights.ts            how brightly the cursor lights each node, rising and fading slowly
-      find-lit.ts               the nodes that are lit, and how strong their lines to the cursor are
+      find-lit.ts               the nodes that the cursor lights enough to see
     graph/                      the graph's maths, free of browser code so it can be unit tested
       graph-types.ts            shared types: the node tree and the layout around the focus
       graph-settings.ts         every number that changes how the graph is laid out, grown with the page's text size

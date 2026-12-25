@@ -13,8 +13,13 @@ import type { NetworkSettings, NetworkStyle } from "./network-types";
 // Bends of up to about `sway` run down the line at `swaySpeed` bends a second, or at `calmShare` of that for a visitor
 // who asks for reduced motion. Each is about `bendLength` long. The farthest nodes move only `farSway` of what the
 // nearest ones do.
-// Nodes within `cursorDistance` of the cursor light up and draw a line to it. They do so slowly and let go as slowly:
-// `lightTime` is the seconds for about two thirds of the way.
+// Nodes within `cursorDistance` of the cursor light up. They do so slowly and fade as slowly: `lightTime` is the seconds for about two thirds of the way.
+// The mesh is like a net of rubber. The cursor pulls the nodes within `pullDistance` towards it, by less than
+// `pullLength`, and they drag the centre line and the rest of the mesh along. How strong each pull is counts against the
+// pull of the joined nodes, which is 1: `pullGrip` is the cursor's hold on a node next to it, `lineGrip` its weaker
+// hold on the centre line, which keeps nodes from sliding over the line, and `pullHold` is how strongly each node holds on
+// to its own place. `pullTime` is how slowly all of it moves. A visitor who asks for reduced motion gets the same pull,
+// because it is small and only follows their own movement.
 export const networkSettings: NetworkSettings = {
   centreLine,
   reachShare: 0.25,
@@ -35,6 +40,12 @@ export const networkSettings: NetworkSettings = {
   calmShare: 0.45,
   cursorDistance: 0.95,
   lightTime: 0.5,
+  pullDistance: 4,
+  pullLength: 2,
+  pullGrip: 0.15,
+  lineGrip: 0.1,
+  pullHold: 0.1,
+  pullTime: 0.13,
 };
 
 // HOW THE MESH LOOKS
@@ -62,6 +73,5 @@ export const networkStyle: NetworkStyle = {
     { opacity: 0.27, radius: 1.7 },
     { opacity: 0.25, radius: 1.7 },
   ],
-  cursorLink: { opacity: 0.7, width: 1.75 },
   lit: { opacity: 1, growth: 3.5 },
 };

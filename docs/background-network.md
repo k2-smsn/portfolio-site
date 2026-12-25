@@ -18,9 +18,12 @@ page.
 - **Movement.** New random bends keep starting at the top left and run down the line, the way the body of a snake
   follows the turns of its head. Near nodes move further than far ones, as they would seem to in space. The
   movement never repeats.
-- **Cursor.** Nodes near the cursor grow, brighten up to full white and draw bright lines to it, the more so the
-  nearer they are. They light up slowly and fade as slowly when the cursor moves on or leaves. This is the only bright
-  thing in the mesh, so it is easy to notice. The cursor never moves a node.
+- **Cursor.** Nodes near the cursor grow and brighten up to full white, the more so the nearer they are. They light up
+  slowly and fade as slowly when the cursor moves on or leaves. This is the only bright thing in the mesh.
+- **Pull.** The mesh behaves like a net of rubber. The nodes in a wide area around the cursor follow it and drag the centre
+  line along. They follow closely at first and resist more the further they are stretched: about 130 pixels at most on a
+  desktop and 55 on a phone, and the line a little less. All of it is slow. It takes about two seconds to get there, and
+  when the cursor moves on everything glides home without a bounce.
 
 ## Staying in the background
 
@@ -36,6 +39,7 @@ The mesh is kept dim, and everything on the page lies above it and blocks it:
 
 When the visitor's system asks for reduced motion, the mesh sways at less than half its speed (`calmShare`). It still
 moves, because that keeps the site alive and is far from the large or fast movement that setting exists to prevent.
+The pull of the cursor is the same as without the setting, because it is small and only follows the visitor's own movement.
 
 On Windows, browsers report reduced motion to every site when **Settings, Ease of Access, Display,
 Show animations in Windows** is off. To see the full speed on such a machine, turn that setting on.
@@ -75,19 +79,30 @@ runs smoothly from far to near.
 
 `swayMesh` moves every node along one random curve, `smoothNoise`. A node reads the curve at a place that depends on how far
 down the line it is and on the time, so each node does what the one above it did a moment earlier.
-The movement follows from the time alone, so nothing has to be updated from frame to frame and a slow frame changes
+The sway follows from the time alone, so nothing has to be updated from frame to frame and a slow frame changes
 nothing.
 
-Only the light of the cursor is remembered. `easeLights` brings the light of each node a step closer to its goal, which
+Two things are remembered from frame to frame: how far the cursor has pulled each node, and how brightly it lights it.
+
+`pullMesh` moves the net of rubber on. Three things pull on every node: the cursor, the nodes it is joined to, and its own
+place. The hold of the cursor is strongest on the nodes next to it and fades out towards `pullDistance`, so nothing leaps
+at a cursor that comes near. Its hold on the centre line is weaker, so the nodes go first and the line comes behind
+them. Without any hold on the line, nodes would slide across it.
+
+Each frame a node goes a share of the way to where the three pulls balance. It never goes past that place, which is why
+nothing bounces and why a long pause cannot throw the mesh off. The share grows with the time since the last frame, so the
+movement is about as slow at every frame rate. The distance to the cursor is taken from the places the sway gives, without
+the pull in them, or the pull would chase itself.
+
+`easeLights` brings the light of each node a step closer to its goal, which
 depends on how near the cursor is. The step grows with the time since the last frame, so lights are as slow on every
-screen. `findLit` picks the nodes that are lit and lets go of the line to a node the cursor has left behind, so no long
-lines trail behind a fast cursor.
+screen. `findLit` picks the nodes that are lit enough to see.
 
 ## How one frame is made
 
 `NetworkAnimation` in `src/components/background-network/network-animation.ts` runs the loop. Each frame it moves the
-nodes and the lights on (`swayMesh`, `easeLights`), finds the lit nodes (`findLit`) and draws from back to front with
-`drawNetwork`: the lines from far to near, the lines to the cursor, the nodes, and the lit nodes once more to brighten
+nodes and the lights on (`swayMesh`, `pullMesh`, `easeLights`), finds the lit nodes (`findLit`) and draws from back to front with
+`drawNetwork`: the lines from far to near, the nodes, and the lit nodes once more to brighten
 them.
 
 The number of pieces is what a frame costs most, so a line is only cut where its shade changes. Each piece is filled on
@@ -103,7 +118,7 @@ Every number that changes the feel is in `src/lib/network/network-settings.ts`.
 
 | Setting | What it changes |
 | --- | --- |
-| `centreLine` | The turns of the centre line, in `centre-line.ts`. Keep the first just outside the left side and below the bar at the top of the page, and the last just below the bottom, so the ends never show. |
+| `centreLine` | The turns of the centre line, in `centre-line.ts`. Keep the first well outside the left side and below the bar at the top of the page, and the last well below the bottom, so the ends never show, even when the cursor pulls them. |
 | `reachShare`, `leastReach` | How large the whole mesh is around its line, and how large at least on a small screen. |
 | `fullReach` | Below this reach nodes and lines are drawn smaller. |
 | `spread`, `spreadEdge` | How far from the line nodes go, and how uneven that edge is. |
@@ -115,13 +130,19 @@ Every number that changes the feel is in `src/lib/network/network-settings.ts`.
 | `sway`, `bendLength` | How far the nearest nodes swing, and how long each bend is. |
 | `farSway` | How far the farthest nodes swing, as a share of the nearest. Lower gives a stronger sense of depth. |
 | `swaySpeed`, `calmShare` | How fast bends run down the line, and the share of that with reduced motion. |
-| `cursorDistance` | How near the cursor a node must be to light up and draw a line to it. It is a share of the reach, so it catches about as many nodes on a phone as on a desktop. |
-| `lightTime` | How slowly nodes connect to the cursor and let go: the seconds for about two thirds of the way. |
+| `cursorDistance` | How near the cursor a node must be to light up. It is a share of the reach, so it catches about as many nodes on a phone as on a desktop. |
+| `lightTime` | How slowly nodes light up and fade: the seconds for about two thirds of the way. |
+| `pullDistance` | How near the cursor a node must be to follow it. |
+| `pullLength` | How far a node can follow. It gets to about a third of this, because the rest of the mesh holds it back. |
+| `pullGrip` | How strongly the cursor holds the nodes, against a strength of 1 for the lines between nodes. More brings them closer, but folds the mesh sooner. A weak hold over a wide `pullDistance` moves the mesh the furthest without folds. |
+| `lineGrip` | How strongly the cursor holds the centre line itself. At 0 only the nodes move it, and it moves less and nodes slide across it. At the strength of `pullGrip` it no longer trails behind them. |
+| `pullHold` | How strongly nodes hold on to their own place. Less drags more of the mesh along and makes the way home slower. |
+| `pullTime` | How slowly all of it moves. Twice as much takes twice as long. |
 
 `networkStyle` sets how everything looks. `line` and `point` are the colours of the lines and the nodes. `links` and
 `nodes` hold one look for each level, from the centre line outwards: change their `opacity` to make the mesh dimmer or
 brighter, and `width` and `radius` to make it finer or heavier. `lit` is how much a node next to the cursor brightens
-and grows, and `cursorLink` is the look of the lines to the cursor. `depth` is how much larger and brighter than that
+and grows. `depth` is how much larger and brighter than that
 the farthest and the nearest things are drawn: move `far` and `near` further apart for more depth.
 
 ## Tests
@@ -131,4 +152,7 @@ sizes: the centre line is always the same and stays clear of the bar at the top 
 holes and goes no further than the spread, nodes are crowded beside the line, and there are some at every depth. That
 the centre line is whole and that no lines cross is also checked on screens of unusual shapes. The movement is checked
 for running down the line, staying in its bounds and never jumping, and the lights of the cursor for being as slow at
-every frame rate. Run them with `npm test`.
+every frame rate. The pull is checked for moving
+the nodes first and the line after them, for never bouncing or going past its limit, for coming home, for being about as
+slow at every frame rate, for hardly ever folding the mesh, and for never showing the ends of the
+line. Run them with `npm test`.

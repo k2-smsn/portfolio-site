@@ -21,6 +21,12 @@ export const testSettings: NetworkSettings = {
   calmShare: 0.5,
   cursorDistance: 1,
   lightTime: 0.5,
+  pullDistance: 1,
+  pullLength: 0.2,
+  pullGrip: 1,
+  lineGrip: 0,
+  pullHold: 0.1,
+  pullTime: 0.2,
 };
 
 export const nodeAt = (x: number, y: number, depth = 1): MeshNode => ({ x, y, level: 0, depth });

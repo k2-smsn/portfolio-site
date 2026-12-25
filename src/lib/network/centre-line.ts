@@ -2,12 +2,13 @@ import type { LineTurn } from "./network-types";
 
 // THE CENTRE LINE
 // The turns of the line that the whole mesh is built around, in order. They are shares of the width and the height of
-// the screen, so the line is in the same place on every visit and every screen. It comes in just outside the left
-// side, far enough down to clear the bar at the top of the page, and leaves just below the bottom near the right
-// corner. On its way it keeps clear of the projects and their names in the opening view of the graph, on a phone and
-// on a desktop. The last number of each turn is its depth, from 0 for far away to 1 for near.
+// the screen, so the line is in the same place on every visit and every screen. It comes in from outside the left side,
+// far enough down to clear the bar at the top of the page, and leaves below the bottom near the right corner. Both ends
+// are far enough outside to stay hidden when the cursor pulls the line. On its way it keeps clear of the projects and
+// their names in the opening view of the graph, on a phone and on a desktop. The last number of each turn is its depth,
+// from 0 for far away to 1 for near.
 export const centreLine: LineTurn[] = [
-  { x: -0.03, y: 0.2, depth: 0.45 },
+  { x: -0.24, y: 0.165, depth: 0.45 },
   { x: -0.005, y: 0.222, depth: 0.5 },
   { x: 0.014, y: 0.278, depth: 0.58 },
   { x: 0.042, y: 0.318, depth: 0.68 },
@@ -34,5 +35,5 @@ export const centreLine: LineTurn[] = [
   { x: 0.873, y: 0.819, depth: 0.31 },
   { x: 0.892, y: 0.914, depth: 0.42 },
   { x: 0.925, y: 0.965, depth: 0.52 },
-  { x: 0.95, y: 1.04, depth: 0.63 },
+  { x: 1.02, y: 1.25, depth: 0.63 },
 ];

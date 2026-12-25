@@ -3,15 +3,6 @@ import type { Point } from "@/lib/network/network-types";
 
 // Small drawing helpers shared by the files that draw the mesh. Colours are red, green and blue parts as text.
 
-export function strokeLine(context: CanvasRenderingContext2D, from: Point, to: Point, width: number, stroke: string): void {
-  context.lineWidth = width;
-  context.strokeStyle = stroke;
-  context.beginPath();
-  context.moveTo(from.x, from.y);
-  context.lineTo(to.x, to.y);
-  context.stroke();
-}
-
 // Draws tapers of the same colour. Each is filled on its own, because one fill for all of them would have to work
 // through the whole screen they are spread over, which is much slower.
 export function fillTapers(context: CanvasRenderingContext2D, tapers: Taper[], scale: number, fill: string): void {

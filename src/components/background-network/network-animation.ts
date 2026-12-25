@@ -2,17 +2,18 @@ import { easeLights } from "@/lib/network/ease-lights";
 import { findLit } from "@/lib/network/find-lit";
 import { fitMesh, type BuiltMesh } from "@/lib/network/fit-mesh";
 import { networkSettings, networkStyle } from "@/lib/network/network-settings";
-import type { Area, Point } from "@/lib/network/network-types";
+import type { Area, MeshNode, Point } from "@/lib/network/network-types";
 import { reachOn, scaleOn } from "@/lib/network/on-screen";
+import { pullMesh } from "@/lib/network/pull-mesh";
 import { stretchMesh } from "@/lib/network/stretch-mesh";
 import { swayMesh } from "@/lib/network/sway-mesh";
 import { drawNetwork, type Scene } from "./draw-network";
 
-// Runs the background mesh on one canvas. A class fits here because the loop has to remember the mesh, the pointer and
-// the lights between frames, and `stop` has to undo everything `start` set up.
-// Every visit gets a mesh of its own. It sways by itself, and the nodes near the cursor light up and draw lines to
-// it, but the cursor never moves a node. When the visitor asks for reduced motion the mesh sways much slower. Windows
-// asks every site for reduced motion when "Show animations in Windows" is off.
+// Runs the background mesh on one canvas. A class fits here because the loop has to remember the mesh, the pointer, the
+// lights and the pulls between frames, and `stop` has to undo everything `start` set up.
+// Every visit gets a mesh of its own. It sways by itself, and the nodes near the cursor light up and follow it
+// a short way, dragging the centre line along. When the visitor asks for reduced motion the mesh
+// sways much slower. Windows asks every site for reduced motion when "Show animations in Windows" is off.
 // The browser already pauses animation frames in a hidden tab, so the loop needs no check of its own for that.
 export class NetworkAnimation {
   private readonly context: CanvasRenderingContext2D;
@@ -23,8 +24,8 @@ export class NetworkAnimation {
   private area: Area = { width: 0, height: 0 };
   private built: BuiltMesh | null = null;
   private pointer: Point | null = null;
-  private lastPointer: Point | null = null;
   private lights: number[] = [];
+  private pulls: Point[] = [];
   private drawnAt = 0;
   private frameId = 0;
 
@@ -52,9 +53,9 @@ export class NetworkAnimation {
     this.keepMesh(fitMesh(this.built, this.area, networkSettings, Math.random));
   }
 
-  // A new mesh has other nodes, so the lights of the old ones are dropped.
+  // A new mesh has other nodes, so the lights and pulls of the old ones are dropped.
   private keepMesh(built: BuiltMesh): void {
-    if (built !== this.built) this.lights = [];
+    if (built !== this.built) [this.lights, this.pulls] = [[], []];
     this.built = built;
   }
 
@@ -65,27 +66,33 @@ export class NetworkAnimation {
     this.frameId = requestAnimationFrame(this.frame);
   };
 
-  // Moves the nodes and the lights on to this moment and draws them. The seed picks the random curve the mesh sways
-  // along.
+  // Moves the nodes and the lights on to this moment and draws them.
   private drawFrame(built: BuiltMesh, seconds: number): void {
-    const nodes = swayMesh(stretchMesh(built, this.area), this.area, seconds * this.pace, this.seed, networkSettings);
+    const nodes = this.moveNodes(built, seconds);
     const reach = networkSettings.cursorDistance * reachOn(this.area, networkSettings);
     this.lights = easeLights(this.lights, nodes, this.pointer, reach, seconds - this.drawnAt, networkSettings.lightTime);
     const scene: Scene = {
       mesh: { ...built.mesh, nodes },
       scale: scaleOn(this.area, networkSettings),
-      cursor: this.lastPointer,
-      lit: findLit(nodes, this.lights, this.lastPointer, reach),
+      lit: findLit(nodes, this.lights),
     };
     drawNetwork(this.context, this.area, scene, networkStyle);
   }
 
+  // The nodes sway first, along the random curve that the seed picks, and the cursor pulls them from there. The pull is
+  // worked out from places without a pull in them, or it would chase itself.
+  private moveNodes(built: BuiltMesh, seconds: number): MeshNode[] {
+    const swayed = swayMesh(stretchMesh(built, this.area), this.area, seconds * this.pace, this.seed, networkSettings);
+    const mesh = { ...built.mesh, nodes: swayed };
+    this.pulls = pullMesh(this.pulls, mesh, this.pointer, reachOn(this.area, networkSettings), seconds - this.drawnAt, networkSettings);
+    return shiftNodes(swayed, this.pulls);
+  }
+
   // The canvas lets pointer events pass through to the page, so the pointer is followed on the window. A touch
-  // ends when the finger lifts or the browser takes the gesture over for scrolling. The last place of the pointer is
-  // kept, because the lines to it take a moment to fade.
+  // ends when the finger lifts or the browser takes the gesture over for scrolling.
   private listenToPointer(): void {
     const options = { signal: this.listeners.signal, passive: true };
-    const follow = (event: PointerEvent) => (this.pointer = this.lastPointer = pointerOnCanvas(event, this.canvas));
+    const follow = (event: PointerEvent) => (this.pointer = pointerOnCanvas(event, this.canvas));
     const forget = () => (this.pointer = null);
     window.addEventListener("pointermove", follow, options);
     window.addEventListener("pointerup", (event) => event.pointerType !== "mouse" && forget(), options);
@@ -106,6 +113,10 @@ function contextOf(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
 
 function prefersReducedMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function shiftNodes(nodes: MeshNode[], pulls: Point[]): MeshNode[] {
+  return nodes.map((node, index) => ({ ...node, x: node.x + pulls[index]!.x, y: node.y + pulls[index]!.y }));
 }
 
 function measureArea(canvas: HTMLCanvasElement): Area {

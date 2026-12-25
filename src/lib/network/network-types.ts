@@ -56,6 +56,12 @@ export interface NetworkSettings {
   calmShare: number;
   cursorDistance: number;
   lightTime: number;
+  pullDistance: number;
+  pullLength: number;
+  pullGrip: number;
+  lineGrip: number;
+  pullHold: number;
+  pullTime: number;
 }
 
 export interface LineStyle {
@@ -82,7 +88,6 @@ export interface NetworkStyle {
   depth: { far: DepthLook; near: DepthLook };
   links: LineStyle[];
   nodes: DotStyle[];
-  cursorLink: LineStyle;
   lit: { opacity: number; growth: number };
 }
 

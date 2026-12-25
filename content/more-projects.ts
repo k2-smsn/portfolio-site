@@ -6,6 +6,29 @@ import type { MoreProjectInput } from "@/lib/projects/project-schema";
 // least one link.
 export const moreProjects = [
   {
+    id: "goater",
+    title: "Goater",
+    summary:
+      "A 3D horror game for the browser: search a dark field for a goat that won't move, while a monster hunts you by the light of your own flashlight.",
+    picture: {
+      src: "/projects/goater.webp",
+      alt: "Screenshot of Goater: a shepherd in a dark field shines a flashlight on a goat",
+    },
+    stack: ["TypeScript", "Three.js", "GLSL", "Web Audio API", "Vite", "Vitest"],
+    githubUrl: "https://github.com/k2-smsn/goater",
+    liveUrl: "https://goater.vercel.app",
+  },
+  {
+    id: "code-familiarizer",
+    title: "Code Familiarizer",
+    summary:
+      "Teaches programming syntax by hand: type real TypeScript, Python and C# programs piece by piece, then write them again from memory.",
+    picture: { src: "/projects/code-familiarizer.webp", alt: "Screenshot of Code Familiarizer" },
+    stack: ["TypeScript", "React", "Vite", "Zod", "Vitest", "Playwright", "GitHub Actions"],
+    githubUrl: "https://github.com/k2-smsn/code-familiarizer",
+    liveUrl: "https://code-familiarizer.vercel.app",
+  },
+  {
     id: "commission-hub",
     title: "Commission Hub",
     summary:

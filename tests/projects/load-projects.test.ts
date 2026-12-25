@@ -37,6 +37,6 @@ describe("loadProjects", () => {
 
   it("refuses a screenshot that is not in public", async () => {
     const missing = { ...validProject(), screenshot: "/projects/missing.png" };
-    await expect(loadProjects([missing])).rejects.toThrow('Project "demo" has no screenshot at public/projects/missing.png');
+    await expect(loadProjects([missing])).rejects.toThrow('Project "demo" has no picture at public/projects/missing.png');
   });
 });

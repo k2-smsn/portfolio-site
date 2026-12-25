@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
+import { pageMetadata } from "@/lib/page-metadata";
 import { site } from "@/lib/site";
 import "./globals.css";
 
@@ -17,15 +18,14 @@ const DESCRIPTION = `Projects by ${site.name}, shown as a graph of their securit
 // is fine for development but not for a deployed site.
 export const metadata: Metadata = {
   metadataBase: siteUrl(),
-  title: TITLE,
-  description: DESCRIPTION,
-  openGraph: { type: "website", url: "/", siteName: site.name, title: TITLE, description: DESCRIPTION },
-  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
+  ...pageMetadata({ title: TITLE, description: DESCRIPTION, path: "/" }),
 };
 
+// The `data-scroll-behavior` attribute makes a move to another page start at its top at once. Without it, the smooth
+// scrolling set in `globals.css` would glide the new page up from where the last one was scrolled to.
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${mono.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${inter.variable} ${mono.variable}`}>
       <body className="font-sans antialiased">{children}</body>
     </html>
   );

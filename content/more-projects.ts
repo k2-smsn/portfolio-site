@@ -1,0 +1,30 @@
+import type { MoreProjectInput } from "@/lib/projects/project-schema";
+
+// MORE PROJECTS
+// The projects listed only on the page of all projects, in the order they are shown there, before the ones
+// in `content/projects`. They have no code snippets, so they have no node in the graph. Each needs a picture and at
+// least one link.
+export const moreProjects = [
+  {
+    id: "commission-hub",
+    title: "Commission Hub",
+    summary:
+      "Paid file delivery for freelancers: a client pays each milestone through GCash, Maya or QR Ph, and its files unlock once the payment is confirmed.",
+    picture: { src: "/projects/commission-hub.webp", alt: "Screenshot of Commission Hub" },
+    stack: ["React", "TypeScript", "Vite", "AWS Lambda", "API Gateway", "DynamoDB", "Cognito", "SQS", "S3", "CloudFront", "Terraform", "PayMongo"],
+    githubUrl: "https://github.com/k2-smsn/aws-commission-hub",
+    liveUrl: "https://d2gpkqbjasfsf9.cloudfront.net",
+  },
+  {
+    id: "receipt-logger",
+    title: "Receipt Logger",
+    summary:
+      "Logs emailed receipts to a Google Sheet: n8n picks up each one, Gemini extracts the details, and a weekly email sums up the spending.",
+    picture: {
+      src: "/projects/receipt-logger.svg",
+      alt: "Drawing of a receipt rising out of an email and becoming a row in a spreadsheet",
+    },
+    stack: ["n8n", "Docker", "JavaScript", "Google Gemini", "Gmail API", "Google Sheets API"],
+    githubUrl: "https://github.com/k2-smsn/receipt-logger",
+  },
+] satisfies MoreProjectInput[];

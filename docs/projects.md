@@ -89,6 +89,32 @@ about 600 pixels wide, so 1200 stays sharp on high-density screens, and WebP kee
 node -e "require('sharp')('shot.png').resize({ width: 1200 }).webp({ quality: 80, effort: 6 }).toFile('public/projects/name.webp')"
 ```
 
+## Listing a project without a node
+
+A project can be on the page of all projects (`/projects/`) without being in the graph. It is one entry in
+`content/more-projects.ts`, shown in that order before the projects of the graph:
+
+```ts
+{
+  id: "receipt-logger",
+  title: "Receipt Logger",
+  summary: "Logs emailed receipts to a Google Sheet ...",
+  picture: { src: "/projects/receipt-logger.svg", alt: "Drawing of a receipt ..." },
+  stack: ["n8n", "Docker"],
+  githubUrl: "https://github.com/owner/name",
+  liveUrl: "https://example.com",
+}
+```
+
+The title, summary, stack and addresses follow the same rules as above (`moreProjectSchema` in `project-schema.ts`).
+It has no snippets or pinned commit. `picture` follows the rule of `screenshot`: a png, jpg, webp or svg file in
+`public/projects/`, or the build stops. Its `alt` says what the picture shows, in at most 120 characters, because it
+can be a drawing instead of a screenshot. The card shows it in a 16 by 7 frame and keeps the top, so a picture made
+for the card alone fits best at 1200 by 525. A screenshot is converted as described above. Either `githubUrl` or
+`liveUrl` can be left out, but not both, and the page leaves out the button of a missing one. `loadCatalogue` in
+`src/lib/projects/load-catalogue.ts` puts the two lists together while the site is built, and stops the build when
+two projects share an id. A project of the graph is listed on its own, so it is never written twice.
+
 ## Code colours
 
 `src/lib/projects/code-theme.ts` colours code with the same dry retro hues as the graph's nodes
@@ -123,5 +149,11 @@ See [project-graph.md](project-graph.md).
 - `tests/projects/load-projects.test.ts`: every real project loads with its three branches of 2 snippets; the code
   comes out as Shiki HTML in the site's colours, Terraform included; bad data names the project and the field; two projects with one id
   fail.
+- `tests/projects/more-project-schema.test.ts`: a project with both links or either one passes; no link at all, a
+  non-https live site, a non-GitHub repository, a missing picture, one outside `/projects/` or without its `alt`, an
+  empty summary and an empty stack fail.
+- `tests/projects/load-catalogue.test.ts`: the projects of the graph come last and are marked as such; an entry has
+  only the links its project has; a project of the graph shows its screenshot; a picture that is not in `public/`
+  fails; bad data names the entry and the field; an id already used in the graph fails.
 - `tests/projects/prepare-snippet.test.ts`: the permalink has the exact GitHub form, and the shared indent is removed
   without touching the code's own indentation.

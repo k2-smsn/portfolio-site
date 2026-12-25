@@ -5,7 +5,8 @@ behind the page and lights up near the cursor. The top section is a graph: the c
 each project is a node that opens into branches for its code, its live site, and the security, performance and
 system design work inside it, with the real code shown on each branch. Below it, the about section has a paragraph about the owner,
 the skills with their logos and the contact links, and the projects section shows each project with a screenshot,
-its tools and its links.
+its tools and its links. A link at the bottom leads to a second page, `/projects/`, with a card for every
+project, including the ones that are not in the graph.
 
 The site is a static export of Next.js, hosted on Vercel.
 
@@ -30,10 +31,11 @@ See `docs/site-metadata.md`.
 
 ```
 src/
-  app/                          Next.js App Router: the page, the layout, the 404 page, the icons and the global styles
+  app/                          Next.js App Router: the two pages, the layout, the 404 page, the icons and the global styles
     globals.css                 the colours (black page, smoke text, one hue per kind of node), the fonts, the root size that scales the text, and the navigation bar height
     layout.tsx                  fonts, page title, description and link preview tags
     page.tsx                    the home page: checks and loads the projects while the site is built, then the bar and the 3 sections
+    projects/page.tsx           the page of all projects: a card for each one, with a link home
     not-found.tsx               the 404 page, with the background web and a link home
     icon.svg                    the browser tab icon: the owner's node joined to the three branch colours
     apple-icon.tsx              the same mark as a PNG for phone home screens, made while the site is built
@@ -46,8 +48,15 @@ src/
       AboutSection.tsx          the about paragraph, the skills with logos and the contact icon links
       skill-icons.ts            the logo for each skill, from react-icons
     projects-section/           the projects section
-      ProjectsSection.tsx       a panel per project: screenshot, summary, tools, GitHub, live site
+      ProjectsSection.tsx       a panel per project: screenshot, summary, tools, GitHub, live site; then the link to all projects
       ExploreButton.tsx         opens the project's node in the graph at the top of the page (browser code)
+    project-catalogue/          the page of all projects
+      ProjectCatalogue.tsx      a card per project, 3 to a row: picture, title, summary, tools, links
+    project-details/            the parts shared by the projects section and the page of all projects
+      ProjectPicture.tsx        a project's screenshot or drawing, cut to a frame
+      StackTags.tsx             the tools a project is built with, as tags
+      ProjectLinks.tsx          the GitHub and live site links, leaving out one a project does not have
+      pill-button.ts            the look of the round-ended buttons
     background-network/         the moving web behind the site (browser code)
       BackgroundNetwork.tsx     React component: a canvas that starts and stops the animation
       network-animation.ts      the frame loop: sizing, pointer tracking, reduced motion
@@ -67,6 +76,7 @@ src/
       use-element-size.ts       an element's measured size, kept up to date
   lib/
     site.ts                     the owner's name, headline, intro, about paragraph, skills, email, GitHub and résumé
+    page-metadata.ts            a page's title, description and link preview tags
     brand-mark.ts               reads the tab icon for the home screen icon and the link preview picture
     sections.ts                 the page's sections in order, and which one is being read
     network/                    the web's maths, free of browser code so it can be unit tested
@@ -91,16 +101,18 @@ src/
       nudge.ts                  a fixed nudge for each node, worked out from its id, so the graph looks hand placed
       graph-math.ts             which side of a node its label goes on
     projects/                   project data: checked, linked and highlighted while the site is built
-      project-schema.ts         the Zod rules every project and snippet must pass
+      project-schema.ts         the Zod rules every project and snippet must pass, and the shorter ones for a project without snippets
       project-types.ts          the prepared shape the page draws, and the branch names and order
       load-projects.ts          checks every project, then prepares each one; bad data fails the build
+      load-catalogue.ts         every project for the page of all projects, the ones in the graph last
       prepare-project.ts        a project's links and its branches in drawing order
       prepare-snippet.ts        a snippet's GitHub permalink, its indent removed and its code highlighted
       highlight-code.ts         Shiki, run at build time, so no highlighting code reaches the browser
       code-theme.ts             the code colours: the node hues on the deep grey
 content/
+  more-projects.ts              the projects listed only on the page of all projects
   projects/
-    index.ts                    every project on the site, in order
+    index.ts                    every project in the graph, in order
     org-events/                 one folder per project
       index.ts                  title, summary, screenshot, tools, repository, pinned commit and live site
       security.ts               the 2 security snippets with their code
@@ -110,11 +122,11 @@ content/
     photo-ims/                  the photography studio booking system, laid out the same way
 public/
   resume.pdf                    the résumé, opened from the owner's panel, the bar and the about section
-  projects/                     each project's screenshot
+  projects/                     each project's screenshot, or a drawing for one with no interface
 tests/
   network/                      unit tests for src/lib/network
   graph/                        unit tests for src/lib/graph and the node colours
-  projects/                     unit tests for the project rules, the loader and the permalinks
+  projects/                     unit tests for the project rules, the loaders and the permalinks
   site/                         unit tests for working out the section being read
 vitest.config.ts                the `@/` and `@content/` import aliases for the tests
 vercel.json                     security headers on every path, the link preview picture and home screen icon as PNG, and a day of caching for the screenshots
@@ -136,4 +148,4 @@ runs in plain unit tests.
 - [docs/background-network.md](docs/background-network.md): how the moving web works and how to tune it.
 - [docs/projects.md](docs/projects.md): the project data, how to add a project or a snippet, and the code colours.
 - [docs/project-graph.md](docs/project-graph.md): how the graph moves its focus, how it is laid out, and how to tune it.
-- [docs/site-sections.md](docs/site-sections.md): the navigation bar, the about section and the projects section.
+- [docs/site-sections.md](docs/site-sections.md): the navigation bar, the about section, the projects section and the page of all projects.

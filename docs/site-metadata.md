@@ -21,9 +21,12 @@ corners themselves. Next.js adds the `<link rel="apple-touch-icon">` tag.
 ## Link previews
 
 `src/app/layout.tsx` sets the Open Graph and Twitter tags: the page title, the description, the site name and a
-`summary_large_image` card. `src/app/opengraph-image.tsx` draws the preview picture, 1200 by 630 pixels: the mark
-beside the owner's name, headline and a line about the graph, on the black of the page. Its alt text is the name and
-headline. The text comes from `src/lib/site.ts`. Next.js fills in `og:image` and `twitter:image` from it.
+`summary_large_image` card. The page of all projects sets its own title, description and address. Its tags replace
+the layout's as a whole, picture included, so it reads the picture from the layout and passes it on. Both build
+their tags with `pageMetadata` in `src/lib/page-metadata.ts`. `src/app/opengraph-image.tsx` draws the preview
+picture, 1200 by 630 pixels: the mark beside the owner's name, headline and a line about the graph, on the black of
+the page. Its alt text is the name and headline. The text comes from `src/lib/site.ts`. Next.js fills in `og:image`
+and `twitter:image` from it.
 
 Chat apps and social media need a full address for the picture, so the build reads the site's public address from
 the `SITE_URL` setting:
@@ -77,4 +80,5 @@ a day, because a header rule matches the path and cannot tell whether the file e
 
 The images and the 404 page are checked by building the site and looking at them in a browser: the build lists
 `/apple-icon`, `/icon.svg` and `/opengraph-image` as static routes, `out/index.html` carries the icon and preview
-tags, and an unknown address shows the 404 page with a working link home in both motion modes.
+tags, `out/projects/index.html` carries its own preview tags with the same picture, and an unknown address shows the
+404 page with a working link home in both motion modes.

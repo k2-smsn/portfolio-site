@@ -17,6 +17,17 @@ export type SnippetView = Pick<Snippet, "id" | "title" | "explanation" | "path" 
 
 export type BranchView = { key: BranchKey; label: string; snippets: SnippetView[] };
 
+// One project on the page of all projects. `inGraph` tells whether it also has a node in the graph.
+export type CatalogueEntry = {
+  id: string;
+  title: string;
+  summary: string;
+  picture: { src: string; alt: string };
+  stack: string[];
+  links: { github?: string; live?: string };
+  inGraph: boolean;
+};
+
 export type ProjectView = {
   id: string;
   title: string;

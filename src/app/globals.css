@@ -32,6 +32,18 @@ html {
   font-size: clamp(16px, min(1.55vw, calc(3.3vh - 7.7px)), 22px);
 }
 
+/* A page with the `fixed-size` class on it does not grow with the screen. It has 16 pixels on phones and tablets, and
+   15 where the cards of the page of all projects sit 3 to a row, so they stay small on a large screen. */
+html:has(.fixed-size) {
+  font-size: 16px;
+}
+
+@media (min-width: 1024px) {
+  html:has(.fixed-size) {
+    font-size: 15px;
+  }
+}
+
 /* NAVIGATION BAR
    The bar stays fixed at the top of the screen. The graph is measured below it, and a link to a section scrolls the
    section's top to just under it. Scrolling to a section glides, except where the reader asks for reduced motion. */

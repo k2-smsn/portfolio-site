@@ -34,6 +34,19 @@ export const snippetSchema = z
 // A branch of a project node always splits into exactly 2 snippets.
 const snippetPairSchema = z.tuple([snippetSchema, snippetSchema]);
 
+// SHARED FIELDS
+// The parts every project has, with or without a node in the graph.
+const titleSchema = z.string().min(1).max(40);
+const summarySchema = z.string().min(1).max(160);
+const stackSchema = z.array(z.string().min(1).max(24)).min(1).max(12);
+const picturePathSchema = z
+  .string()
+  .regex(/^\/projects\/[\w-]+\.(png|jpg|webp|svg)$/, "Use a png, jpg, webp or svg path such as /projects/name.png");
+const liveUrlSchema = z.url({ protocol: /^https$/ });
+const repoUrlSchema = z
+  .string()
+  .regex(/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+$/, "Use the repository's https://github.com address");
+
 // PROJECT
 // The repository is pinned to one commit, so the permalinks keep pointing at the code shown even after the repository
 // moves on. The screenshot is an image in `public/projects/`, given by the path it is served at, and the stack is the
@@ -41,17 +54,15 @@ const snippetPairSchema = z.tuple([snippetSchema, snippetSchema]);
 export const projectSchema = z
   .object({
     id: slugSchema,
-    title: z.string().min(1).max(40),
-    summary: z.string().min(1).max(160),
-    screenshot: z
-      .string()
-      .regex(/^\/projects\/[\w-]+\.(png|jpg|webp|svg)$/, "Use a png, jpg, webp or svg path such as /projects/name.png"),
-    stack: z.array(z.string().min(1).max(24)).min(1).max(12),
+    title: titleSchema,
+    summary: summarySchema,
+    screenshot: picturePathSchema,
+    stack: stackSchema,
     repo: z.object({
-      url: z.string().regex(/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+$/, "Use the repository's https://github.com address"),
+      url: repoUrlSchema,
       commit: z.string().regex(/^[0-9a-f]{40}$/, "Use the full 40 character commit hash"),
     }),
-    liveUrl: z.url({ protocol: /^https$/ }),
+    liveUrl: liveUrlSchema,
     branches: z.object({
       security: snippetPairSchema,
       performance: snippetPairSchema,
@@ -60,11 +71,29 @@ export const projectSchema = z
   })
   .refine(hasUniqueSnippetIds, { message: "Every snippet in a project needs its own id", path: ["branches"] });
 
+// MORE PROJECTS
+// A project listed only on the page of all projects. It has no snippets, so its repository needs no pinned commit. It
+// may lack a live site or a public repository, but not both. Its picture may be a drawing instead of a screenshot, so
+// it says in `alt` what it shows, for screen readers.
+export const moreProjectSchema = z
+  .object({
+    id: slugSchema,
+    title: titleSchema,
+    summary: summarySchema,
+    picture: z.object({ src: picturePathSchema, alt: z.string().min(1).max(120) }),
+    stack: stackSchema,
+    githubUrl: repoUrlSchema.optional(),
+    liveUrl: liveUrlSchema.optional(),
+  })
+  .refine(hasALink, "Give the project a githubUrl, a liveUrl or both");
+
 export type SnippetInput = z.input<typeof snippetSchema>;
 export type Snippet = z.output<typeof snippetSchema>;
 export type ProjectInput = z.input<typeof projectSchema>;
 export type Project = z.output<typeof projectSchema>;
 export type BranchKey = keyof Project["branches"];
+export type MoreProjectInput = z.input<typeof moreProjectSchema>;
+export type MoreProject = z.output<typeof moreProjectSchema>;
 
 function hasOneOrTwoSentences(text: string): boolean {
   const sentenceEnds = text.match(/[.!?](\s|$)/g) ?? [];
@@ -81,6 +110,10 @@ function codeIsShortEnough(snippet: { code: string }): boolean {
 
 function countLines(code: string): number {
   return code.split("\n").length;
+}
+
+function hasALink(project: { githubUrl?: string; liveUrl?: string }): boolean {
+  return project.githubUrl !== undefined || project.liveUrl !== undefined;
 }
 
 function hasUniqueSnippetIds(project: { branches: Record<string, { id: string }[]> }): boolean {

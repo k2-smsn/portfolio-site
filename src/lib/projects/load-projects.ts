@@ -11,7 +11,7 @@ import { prepareProject } from "./prepare-project";
 export async function loadProjects(rawProjects: readonly unknown[] = projects): Promise<ProjectView[]> {
   const checked = rawProjects.map(parseProject);
   assertUniqueProjectIds(checked);
-  checked.forEach(assertScreenshotExists);
+  checked.forEach((project) => assertPictureExists(project.id, project.screenshot));
   return Promise.all(checked.map(prepareProject));
 }
 
@@ -23,14 +23,14 @@ function parseProject(raw: unknown, index: number): Project {
   return result.data;
 }
 
-function assertUniqueProjectIds(checked: Project[]): void {
+export function assertUniqueProjectIds(checked: { id: string }[]): void {
   const ids = checked.map((project) => project.id);
   const repeated = ids.find((id, index) => ids.indexOf(id) !== index);
   if (repeated) throw new Error(`Two projects share the id "${repeated}"`);
 }
 
 // The build runs from the project's root, where `public/` is.
-function assertScreenshotExists(project: Project): void {
-  const file = path.join(process.cwd(), "public", project.screenshot);
-  if (!existsSync(file)) throw new Error(`Project "${project.id}" has no screenshot at public${project.screenshot}`);
+export function assertPictureExists(projectId: string, picture: string): void {
+  const file = path.join(process.cwd(), "public", picture);
+  if (!existsSync(file)) throw new Error(`Project "${projectId}" has no picture at public${picture}`);
 }

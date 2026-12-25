@@ -18,7 +18,7 @@ export default function NotFound() {
           <p className="halo text-xs font-semibold tracking-[0.18em] text-smoke/60 uppercase">404</p>
           <h1 className="halo text-4xl font-semibold tracking-tight">Page not found</h1>
           <p className="halo max-w-md text-lg leading-relaxed text-smoke/75">
-            There is nothing at this address. The projects are all on the home page.
+            There is nothing at this address. The home page leads to all of the projects.
           </p>
           <Link
             href="/"

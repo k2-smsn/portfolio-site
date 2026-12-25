@@ -1,14 +1,15 @@
 # Site sections
 
-The site is one scrolling page under a fixed navigation bar. From the top:
+The home page is one scrolling page under a fixed navigation bar. From the top:
 
 | Section | Id | What it holds |
 | --- | --- | --- |
 | Graph | `home` | The project graph (see `docs/project-graph.md`), filling the screen below the bar |
 | About | `about` | A paragraph about the owner, the skills with their logos, and contact icon links |
-| Projects | `projects` | One panel per project: screenshot, summary, tools, GitHub, live site and "Explore in graph" |
+| Projects | `projects` | One panel per project: screenshot, summary, tools, GitHub, live site and "Explore in graph", then a link to all projects |
 
-`src/app/page.tsx` puts them together. The background web stays fixed behind the whole page.
+`src/app/page.tsx` puts them together. The background web stays fixed behind the whole page. The site's other page
+lists every project (see "Page of all projects" below).
 
 The page is black (`--color-ink`). The bar, the project panels and the snippet panels sit on a slightly raised black
 (`--color-ink-raised`), and skill and tool tags and code on a deeper grey (`--color-ink-deep`). Only the graph's
@@ -56,6 +57,29 @@ wide screen and above it on a narrow one. The screenshot is cut to a 16 by 10 fr
 - **Explore in graph.** `ExploreButton.tsx` scrolls the page to the top and asks the graph to open the project's
   node through `requestGraphFocus` in `src/components/project-graph/graph-focus-request.ts`. The graph then moves
   keyboard focus into the project's panel.
+
+- **View all projects.** A link below the last panel leads to the page of all projects.
+
+## Page of all projects
+
+`src/app/projects/page.tsx`, served at `/projects/`. A card for every project: the ones in
+`content/more-projects.ts` first (see `docs/projects.md`), then the ones in the graph, which the home page already
+shows. The projects of the graph always start a new row, so on a wide screen the three of them fill the bottom one.
+`ProjectCatalogue.tsx` sets the cards 3 to a row on a wide screen, 2 from 640 pixels and 1 below that. Each has its
+picture, title, summary, tools and links, with the links lined up along the bottom of the row. The picture, tags and
+links are the same components as in the projects section, kept in `src/components/project-details/`.
+
+A project with no interface to photograph has a drawing instead. `public/projects/receipt-logger.svg` shows a receipt
+rising out of an email, read by a language model and written as a new row in a spreadsheet, in the colours of the site.
+
+The text on this page does not grow with the screen: it is 16 pixels on phones and tablets and 15 from 1024 pixels
+wide, set by the `fixed-size` class in `src/app/globals.css`, while the home page grows to 22 pixels on a large one.
+The cards are wide and short, about 390 by 420 pixels on a wide screen, because their pictures are cut to a 16 by 7
+frame instead of the 16 by 10 one of the home page.
+
+The page has no graph and no background web. It has no navigation bar either, since the bar's links lead to sections
+that are only on the home page, so a "Back to home" link stands at the top. The `data-scroll-behavior` attribute on
+the `html` element makes a move between the two pages start at the top at once instead of gliding there.
 
 ## Tests
 

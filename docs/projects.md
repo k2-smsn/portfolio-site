@@ -152,8 +152,8 @@ See [project-graph.md](project-graph.md).
 - `tests/projects/more-project-schema.test.ts`: a project with both links or either one passes; no link at all, a
   non-https live site, a non-GitHub repository, a missing picture, one outside `/projects/` or without its `alt`, an
   empty summary and an empty stack fail.
-- `tests/projects/load-catalogue.test.ts`: the projects of the graph come last and are marked as such; an entry has
-  only the links its project has; a project of the graph shows its screenshot; a picture that is not in `public/`
+- `tests/projects/load-catalogue.test.ts`: the projects of the graph come last; an entry has only the links its
+  project has; a project of the graph shows its screenshot; a picture that is not in `public/`
   fails; bad data names the entry and the field; an id already used in the graph fails.
 - `tests/projects/prepare-snippet.test.ts`: the permalink has the exact GitHub form, and the shared indent is removed
   without touching the code's own indentation.

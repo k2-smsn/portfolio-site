@@ -64,10 +64,10 @@ wide screen and above it on a narrow one. The screenshot is cut to a 16 by 10 fr
 
 `src/app/projects/page.tsx`, served at `/projects/`. A card for every project: the ones in
 `content/more-projects.ts` first (see `docs/projects.md`), then the ones in the graph, which the home page already
-shows. The projects of the graph always start a new row, so on a wide screen the three of them fill the bottom one.
-`ProjectCatalogue.tsx` sets the cards 3 to a row on a wide screen, 2 from 640 pixels and 1 below that. Each has its
-picture, title, summary, tools and links, with the links lined up along the bottom of the row. The picture, tags and
-links are the same components as in the projects section, kept in `src/components/project-details/`.
+shows. `ProjectCatalogue.tsx` sets the cards 3 to a row from 1024 pixels, 2 from 640 and 1 below that. Rows fill from
+the top, and a last row with fewer cards is centred. Each card has its picture, title, summary, tools and links, with
+the links lined up along the bottom of the row. The picture, tags and links are the same components as in the projects
+section, kept in `src/components/project-details/`.
 
 A project with no interface to photograph has a drawing instead. `public/projects/receipt-logger.svg` shows a receipt
 rising out of an email, read by a language model and written as a new row in a spreadsheet, in the colours of the site.

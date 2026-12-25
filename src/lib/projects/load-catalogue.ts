@@ -26,9 +26,9 @@ function parseMoreProject(raw: unknown, index: number): MoreProject {
 
 function entryFromGraph({ id, title, summary, screenshot, stack, links }: ProjectView): CatalogueEntry {
   const picture = { src: screenshot, alt: `Screenshot of ${title}` };
-  return { id, title, summary, picture, stack, links, inGraph: true };
+  return { id, title, summary, picture, stack, links };
 }
 
 function entryFromList({ githubUrl, liveUrl, ...details }: MoreProject): CatalogueEntry {
-  return { ...details, links: { github: githubUrl, live: liveUrl }, inGraph: false };
+  return { ...details, links: { github: githubUrl, live: liveUrl } };
 }

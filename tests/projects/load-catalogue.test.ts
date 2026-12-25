@@ -11,12 +11,6 @@ describe("loadCatalogue", () => {
     expect(entries.length).toBeGreaterThan(graphIds.length);
   });
 
-  it("marks only the projects in the graph as being in it", async () => {
-    const graphIds = (await loadProjects()).map((project) => project.id);
-    const marked = (await loadCatalogue()).filter((entry) => entry.inGraph);
-    expect(marked.map((entry) => entry.id)).toEqual(graphIds);
-  });
-
   it("gives an entry only the links its project has", async () => {
     const { liveUrl: _, ...codeOnly } = validMoreProject();
     const [entry] = await loadCatalogue([codeOnly]);

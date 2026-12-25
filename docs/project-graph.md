@@ -26,7 +26,7 @@ You (the owner)
 | --- | --- | --- |
 | You | Name, headline, a one-line intro and the résumé | The projects |
 | A project | Its title and summary | You, GitHub, the three branches, Live site |
-| A branch | Its name and its project | The project and its 2 snippets, drawn as cards |
+| A branch | Its name and its project | The project, with the branch's 2 snippets as cards below the panel |
 | A snippet | Its explanation, highlighted code and the file on GitHub | Its branch |
 
 Satellites follow the same tree: with a project in focus, each branch shows its 2 snippets as satellites and the
@@ -60,6 +60,10 @@ border, background and rounding, each showing the snippet's title and one-senten
 until hover. Hovering or focusing a card lifts it a little with a soft shadow, as a hint that it opens; with reduced
 motion the lift happens at once. Clicking a card opens the snippet's panel with its code. As satellites, in a
 project's view, snippets stay small diamonds.
+
+The cards sit side by side right below the panel, `cardRowGap` from its bottom edge and `cardGap` apart, centred under
+it. They are not part of the ring: its stretch and its nudges would push each card a different way, so both stay close to
+the panel and level with each other. On a screen too narrow for the row, such as a phone, there is one card to a row.
 
 A card is `SnippetCard` in `NeighbourNode.tsx`, 18 by 11 rem, so every card has the same shape at any text size.
 The explanation is cut off after seven lines, in case a long one would not fit. `neighbourhoodOf` in
@@ -97,8 +101,16 @@ snippet card, which are measured once they are drawn:
   it. Without one, at the owner's node, the first slot is straight down. Each neighbour keeps `ringGap` from the
   panel's edge in its direction, and at least `minRingRadius` from its middle. Where the screen is wide enough the
   ring is an oval: every neighbour sits `ringStretch` times further out across the screen than down it, so the graph
-  spreads into the sides. A card keeps `ringGap` with its own edge rather than its middle, so it sits further out by
-  as much as it reaches back towards the panel.
+  spreads into the sides. A branch and a snippet have no ring, see the next point.
+- **Centred content.** With a branch or a snippet in focus, the panel and its cards are there to be read, so taken
+  together they sit in the exact middle of the screen below the navigation bar (`src/lib/graph/centre-content.ts`). The
+  cards go in one row below the panel, with their top edges `cardRowGap` from it and `cardGap` between them. The parent
+  is the only other node, and it makes way for them (`src/lib/graph/place-parent.ts`). With its satellites it goes
+  straight above the panel on a very tall screen, and bends round to the left of the panel on any other wide one, 75 to 90
+  degrees from straight up. Where the satellites fit in neither place, as over a snippet on most screens and on a phone,
+  the parent goes alone right above the panel, `ringGap` from it or halfway up the room there when that is less. Its label
+  sits on top, or on its right when there is no room above, and then the node and its label are centred together. The
+  parent is not nudged here, so it sits in the same place in every branch of a project.
 - **Satellites.** Each ring node's children fan out on its far side from the middle, `satelliteDistance` from it. Each
   satellite's label sits just beyond it on a spoke, at any angle rather than one of four sides. The spokes are spread
   wider than the satellites, up to three times and across at most a half circle, so a narrow fan of two puts its
@@ -117,14 +129,12 @@ snippet card, which are measured once they are drawn:
   when the satellites do not fit even then, across or down, they are left out. The ring stays
   even when it is taller than the screen, because the stack is taller still. With the owner's panel on a
   laptop screen such as 1280 by 720, the projects show without their satellites. A project's satellites show on a
-  1920 by 1080 screen; on 1440 by 900 the larger text leaves no room for them down the screen. The same goes for a
-  branch's view: its project's satellites show beside the cards on 1920 by 1080, and on 1440 by 900 the cards take
-  the room and the ring stays round without them.
+  1920 by 1080 screen; on 1440 by 900 the larger text leaves no room for them down the screen.
 - **Stack.** When the ring is wider than the screen, as on a phone, the parent goes above the panel and the children
   in rows below it, as many to a row as fit. A stacked label sits under its node, so each node keeps only half a
-  column of room across, and the panel stays centred on a narrow phone. Cards go in a grid of cells as big as a card
-  with `cardGap` between them, the first row's top edge `ringGap` below the panel, one card to a row on a phone.
-- **Fitting.** The picture is centred on the screen, then moved just enough to keep every node and its label inside
+  column of room across, and the panel stays centred on a narrow phone. A branch or a snippet uses the stack only on a
+  screen too short to leave room for the parent above centred content, such as a phone held sideways.
+- **Fitting.** A ring or a stack is centred on the screen, then moved just enough to keep every node and its label inside
   the margins. How far each node reaches on each side comes from where its label sits (`src/lib/graph/node-extent.ts`):
   a label beside a node reaches its width out on that side and half its height above and below, a label above or
   below reaches its height out and half its width to each side, and a satellite's label reaches past the satellite
@@ -170,7 +180,8 @@ and headline for screen readers from the start.
 | `margin` | The space kept clear along every edge of the screen |
 | `hintRoom` | The extra space kept along the bottom, so no label runs into the hint |
 | `stackColumn`, `stackRow` | The size of each place in the stack on narrow screens |
-| `cardGap` | The space between snippet cards in the stack |
+| `cardRowGap` | How far the snippet cards keep below the panel |
+| `cardGap` | The space between snippet cards, across and down |
 | `angleJitter`, `distanceJitter` | How far nudges move ring nodes off their even places |
 | `satelliteDistance`, `satelliteStep`, `satelliteMaxSpread`, `satelliteJitter` | How satellites fan out round their node |
 
@@ -210,9 +221,14 @@ of `GraphEdges.tsx`. To change a node colour, change its `--color-node-*` value 
   beside their fans and above the panel facing the middle, a label above its node when the node sits beside the
   panel near its top edge, satellites inside the screen, nudged nodes in the same spot
   every time and within their limits, the quarter-slot cap on turning, and the nudge itself staying between -1 and 1
-  and the same for the same id. For cards: the ring gap kept from a card's edge below and beside the panel, a marker
-  in the same ring keeping its plain distance, every card inside the screen at three sizes, cards stacked one per row
+  and the same for the same id. For cards: a single card straight below the panel at the card row gap, two cards
+  side by side and equally close to the panel however the ring is stretched and nudged, the parent's satellites kept
+  above the panel with cards below it, every card inside the screen at three sizes, cards stacked one per row
   on a phone a card gap apart, and two cards side by side without touching where they fit.
+  For centred content: the panel and its cards in the exact middle, a panel alone with its parent in the middle at three
+  heights, the parent straight above with its label on top, the parent closer with its label on the right, the parent bent
+  to the left for its satellites, satellites left out where they fit in neither place, and content too tall for the
+  screen starting at the top.
 - `graph-math.test.ts`: label sides.
 - `node-extent.test.ts`: words wrapped onto lines, long words over several lines, the real satellite labels wrapped as
   the browser wraps them, how far a node reaches with its label beside, above and below it, a one-line label only as

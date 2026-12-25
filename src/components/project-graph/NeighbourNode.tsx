@@ -9,9 +9,9 @@ type NeighbourProps = {
   measureCard: (element: HTMLButtonElement | null) => void;
 };
 
-// A node in the ring around the centre. A snippet is a card that shows its title and explanation, so nothing is
-// hidden until hover. Any other node is a marker with its name on the far side from the centre. Choosing a node
-// moves it into the centre. A link is a plain link that opens its page in a new tab instead.
+// The parent or a child of the node in the centre. A snippet is a card below the centre panel that shows its title and
+// explanation, so nothing is hidden until hover. Any other node is a marker with its name on the far side from the
+// centre. Choosing a node moves it into the centre. A link is a plain link that opens its page in a new tab instead.
 export function NeighbourNode({ node, placed, onSelect, measureCard }: NeighbourProps) {
   if (node.kind === "snippet") return <SnippetCard node={node} onSelect={onSelect} measure={measureCard} />;
   if (node.kind === "link") return <LinkMarker node={node} placed={placed} />;

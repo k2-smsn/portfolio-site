@@ -17,6 +17,7 @@ const settings = {
   hintRoom: 0,
   stackColumn: 100,
   stackRow: 80,
+  cardRowGap: 30,
   cardGap: 20,
   angleJitter: 0,
   distanceJitter: 0,
@@ -93,7 +94,7 @@ describe("layoutFocus", () => {
 
   it("moves the picture down when the parent would go above the screen", () => {
     const panel = { width: 600, height: 800 };
-    const layout = layoutFocus(around("p", []), wide, panel, settings);
+    const layout = layoutFocus(around("p", ["a"]), wide, panel, settings);
     const parent = layout.neighbours[0]!;
     // The parent's label sits above it, so the parent reaches 50 up.
     expect(parent.y - 50).toBeGreaterThanOrEqual(settings.margin - 1e-9);
@@ -245,22 +246,29 @@ describe("layoutFocus cards", () => {
     return { left: node.x - size.width / 2, right: node.x + size.width / 2, top: node.y - size.height / 2, bottom: node.y + size.height / 2 };
   }
 
-  it("keeps a card's edge, not its middle, the ring gap clear of the panel", () => {
-    // Without a parent the single child hangs straight down. The panel reaches 50 below its middle, so the card's
-    // top edge sits 50 below that and its middle 60 further.
+  it("puts a single card straight below the panel, its top edge the card row gap away", () => {
+    // The panel reaches 50 below its middle, so the card's top edge sits 30 below that and its middle 60 further.
     const layout = layoutFocus(around(null, ["a"], {}, ["a"]), wide, smallPanel, settings, card);
     const child = layout.neighbours[0]!;
-    expect(child.y - layout.centre.y).toBeCloseTo(160);
-    expect(cardBox(child).top - (layout.centre.y + 50)).toBeCloseTo(50);
+    expect(child.x).toBeCloseTo(layout.centre.x);
+    expect(child.y - layout.centre.y).toBeCloseTo(140);
   });
 
-  it("keeps a card at the side the ring gap clear by its own half width", () => {
-    // Four children sit below, left, above and right. The left card's right edge is 50 from the panel's left edge.
-    const layout = layoutFocus(around(null, ["a", "b", "c", "d"], {}, ["b"]), wide, smallPanel, settings, card);
-    const [below, left] = layout.neighbours;
-    expect(layout.centre.x - left!.x).toBeCloseTo(200);
-    // A marker in the same ring keeps the plain ring distance.
-    expect(below!.y - layout.centre.y).toBeCloseTo(150);
+  it("puts two cards side by side, equally close to the panel, however the ring is stretched and nudged", () => {
+    const stretched = { ...nudged, ringStretch: 1.5 };
+    const layout = layoutFocus(around("p", ["a", "b"], {}, ["a", "b"]), wide, smallPanel, stretched, card);
+    const [parent, first, second] = layout.neighbours;
+    expect(parent!.y).toBeLessThan(layout.centre.y);
+    for (const node of [first!, second!]) expect(cardBox(node).top).toBeCloseTo(layout.centre.y + 50 + 30);
+    // The gap of 20 between the cards is right below the middle of the panel.
+    expect(cardBox(first!).right).toBeCloseTo(layout.centre.x - 10);
+    expect(cardBox(second!).left).toBeCloseTo(layout.centre.x + 10);
+  });
+
+  it("keeps the parent's satellites above the panel with the cards below it", () => {
+    const layout = layoutFocus(around("p", ["a", "b"], { p: ["x", "y"] }, ["a", "b"]), wide, smallPanel, settings, card);
+    expect(layout.satellites.map((node) => node.id)).toEqual(["x", "y"]);
+    for (const satellite of layout.satellites) expect(satellite.y).toBeLessThan(layout.neighbours[0]!.y);
   });
 
   it("keeps every card inside the screen", () => {
@@ -282,8 +290,8 @@ describe("layoutFocus cards", () => {
     const [, first, second] = layout.neighbours;
     expect(first!.x).toBeCloseTo(layout.centre.x);
     expect(second!.x).toBeCloseTo(layout.centre.x);
-    // The first card's top edge is the ring gap below the panel, and the second sits a card and a gap lower.
-    expect(cardBox(first!).top).toBeCloseTo(layout.centre.y + 60 + 50);
+    // The first card's top edge is the card row gap below the panel, and the second sits a card and a gap lower.
+    expect(cardBox(first!).top).toBeCloseTo(layout.centre.y + 60 + 30);
     expect(second!.y - first!.y).toBeCloseTo(140);
   });
 
@@ -293,6 +301,72 @@ describe("layoutFocus cards", () => {
     const [, first, second] = layout.neighbours;
     expect(first!.y).toBeCloseTo(second!.y);
     expect(cardBox(second!).left - cardBox(first!).right).toBeCloseTo(20);
+  });
+});
+
+describe("layoutFocus centred content", () => {
+  const card = { width: 200, height: 120 };
+  const branch = around("p", ["a", "b"], {}, ["a", "b"]);
+
+  it("puts the panel and its cards, taken together, in the exact middle of the screen", () => {
+    // The panel reaches 50 up and the cards end 200 down, so the content is 250 tall and starts at 375.
+    const layout = layoutFocus(branch, wide, smallPanel, settings, card);
+    expect(layout.centre).toEqual({ x: 800, y: 425 });
+    expect(layout.neighbours[1]!.y + 60).toBeCloseTo(1000 - 375);
+    expect(layout.height).toBe(1000);
+  });
+
+  it("puts a panel with only a parent in the exact middle of the screen", () => {
+    for (const height of [400, 700, 1000]) {
+      expect(layoutFocus(around("p", []), { width: 1600, height }, { width: 600, height: 300 }, settings).centre).toEqual({ x: 800, y: height / 2 });
+    }
+  });
+
+  it("puts the parent straight above the panel with its label on top where there is room", () => {
+    const layout = layoutFocus(around("p", []), wide, smallPanel, nudged);
+    const parent = layout.neighbours[0]!;
+    expect(parent.x).toBeCloseTo(800);
+    expect(layout.centre.y - parent.y).toBeCloseTo(50 + 50);
+    expect(labelSide(parent.labelAngle)).toBe("top");
+  });
+
+  it("moves the parent closer in little room, with its label on the right and the two centred together", () => {
+    // The panel leaves 60 above it, so the parent sits halfway up that, and its label would reach past the top.
+    const layout = layoutFocus(around("p", []), { width: 1600, height: 420 }, { width: 600, height: 300 }, settings);
+    const parent = layout.neighbours[0]!;
+    expect(parent.y).toBeCloseTo(30);
+    expect(labelSide(parent.labelAngle)).toBe("right");
+    // The node reaches 10 to the left, and 10 and a label of 40 to the right.
+    expect((parent.x - 10 + parent.x + 50) / 2).toBeCloseTo(800);
+  });
+
+  it("bends the parent to the left only as far as its satellites need", () => {
+    const view = around("p", ["a", "b"], { p: ["x", "y"] }, ["a", "b"]);
+    const roomy = layoutFocus(view, wide, smallPanel, settings, card);
+    expect(roomy.satellites).toHaveLength(2);
+    expect(roomy.neighbours[0]!.x).toBeCloseTo(800);
+    const short = layoutFocus(view, { width: 1600, height: 600 }, smallPanel, settings, card);
+    expect(short.satellites).toHaveLength(2);
+    expect(short.neighbours[0]!.x).toBeLessThan(750);
+    // The bend makes the room, so the content still keeps the middle.
+    expect(short.centre).toEqual({ x: 800, y: 225 });
+    for (const node of short.satellites) expect(node.y).toBeGreaterThan(0);
+  });
+
+  it("leaves the satellites out where they fit at no bend, and keeps the parent straight above", () => {
+    const view = around("p", ["a", "b"], { p: ["x", "y"] }, ["a", "b"]);
+    const layout = layoutFocus(view, { width: 440, height: 600 }, smallPanel, settings, card);
+    expect(layout.satellites).toEqual([]);
+    expect(layout.neighbours[0]!.x).toBeCloseTo(220);
+  });
+
+  it("starts content that leaves no room for the parent at the top, and lets the page scroll", () => {
+    // The parent reaches 100 above the panel, label included, and the cards end 200 below its middle, so with the
+    // margins the picture is 370 tall.
+    const layout = layoutFocus(branch, { width: 1600, height: 260 }, smallPanel, settings, card);
+    expect(layout.height).toBe(370);
+    expect(layout.centre.y).toBeCloseTo(160);
+    expect(layout.neighbours[0]!.y).toBeCloseTo(60);
   });
 });
 

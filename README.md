@@ -106,7 +106,13 @@ src/
       graph-types.ts            shared types: the node tree and the layout around the focus
       graph-settings.ts         every number that changes how the graph is laid out, grown with the page's text size
       graph-tree.ts             the tree of nodes built from the projects, and the nodes drawn around a focus
-      layout-focus.ts           places the focus, the ring around it and each ring node's satellites, or a stack on phones
+      layout-focus.ts           places the focus with the ring around it, or a stack on phones, and fits the picture to the screen
+      centre-content.ts         a branch or a snippet in the exact middle of the screen, with its cards below the panel
+      place-parent.ts           makes the parent give way to centred content: above it, or bent round to its left
+      place-satellites.ts       fans each ring node's own children out on its far side
+      place-rows.ts             snippet cards or stacked nodes in rows below the panel
+      ring-distance.ts          how far a ring node keeps from the middle of the panel
+      layout-types.ts           the types these layout files share
       node-extent.ts            where each label sits and how far each node reaches with it, from the label's text
       fan-labels.ts             the side for the label of a node with satellites, clear of its fan and the panel
       nudge.ts                  a fixed nudge for each node, worked out from its id, so the graph looks hand placed

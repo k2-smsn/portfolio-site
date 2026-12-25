@@ -19,13 +19,14 @@ type GraphViewProps = {
 
 // The graph across the whole screen, built around the node in focus. The focus sits in the middle as a panel with
 // its content, its parent and children sit in a ring around it, and their own children sit beside them as small
-// satellites. Every node is placed by its id, so a node that is on screen before and after a change of focus glides
-// from its old place to its new one: the chosen node moves into the centre, the old centre moves out to the ring,
-// and satellites of the chosen node move in to become its ring. The graph is drawn once the screen is measured, which
-// happens only in the browser. A fixed element that fills the screen below the navigation bar does the measuring, so
-// the graph area itself can grow taller than the screen on a short one, such as a phone held sideways, and the page
-// scrolls down to the rest. The page text grows with the screen, so the room kept for labels is read again each time
-// the screen is measured.
+// satellites. Snippets are cards in a row below the panel instead, and the parent makes way for them. Every node is
+// placed by its id, so a node that is on screen before and after a change of focus glides from its old place to its
+// new one: the chosen node moves into the centre, the old centre moves out to the ring, and satellites of the
+// chosen node move in to become its ring. The graph is drawn once the screen is measured, which happens only in the
+// browser. A fixed element that fills the screen below the navigation bar does the measuring, so the graph area
+// itself can grow taller than the screen on a short one, such as a phone held sideways, and the page scrolls down
+// to the rest. The page text grows with the screen, so the room kept for labels is read again each time the screen
+// is measured.
 export function GraphView({ tree, focusId, onSelect, moved }: GraphViewProps) {
   const [screenRef, viewport] = useElementSize<HTMLDivElement>();
   const [measurePanel, panel] = useElementSize<HTMLDivElement>();

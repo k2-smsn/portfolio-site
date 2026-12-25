@@ -28,7 +28,9 @@ export const graphSettings = {
   // children in rows below, each column this wide and each row this tall.
   stackColumn: 120,
   stackRow: 96,
-  // The space kept between two cards in the stack, across and down. A card takes its own size as its room.
+  // Cards sit in rows below the panel on every screen: how far the first row's top edge keeps from the panel, and the
+  // space kept between two cards, across and down. A card takes its own size as its room.
+  cardRowGap: 40,
   cardGap: 24,
   // Each node is nudged off its even place by a fixed amount worked out from its id, so the graph looks placed by
   // hand but every node is in the same spot each time. A ring node turns by up to `angleJitter` radians, never

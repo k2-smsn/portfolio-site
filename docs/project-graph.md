@@ -136,7 +136,7 @@ snippet card, which are measured once they are drawn:
   starts at the top margin, and the layout's `height` makes the graph area that tall so the page scrolls down to the
   rest. A fixed element that fills the screen below the navigation bar measures it, so the taller graph area does not
   change the measurement.
-  The background web stays fixed behind the page, and the hint sits below the last node. Moving the focus scrolls the
+  The background web stays in place behind the page, and the hint sits below the last node. Moving the focus scrolls the
   page back to the top, where the graph and the new panel are, at once rather than gliding.
 - **Other sections.** The graph is the first section of a longer page (see `docs/site-sections.md`). Escape
   only goes back up while the graph reaches across the middle of the screen, so it does nothing while a reader is in
@@ -181,14 +181,15 @@ Node hit areas and labels are in rem, so they do grow with the text. Their sizes
 16 pixel text, and `scaleToText` grows them to the page's text size, which `GraphView.tsx` reads each time the screen
 is measured, so a long label such as a two-line project name stays on the screen at every size.
 
-Panel widths are `PANEL_SIZE` in `FocusPanel.tsx`. The owner's panel holds only the name, headline, a
-one-line intro and the résumé, since the about paragraph, skills and contact details are in the about section. Its text comes from `src/lib/site.ts`, and the résumé is
-`public/resume.pdf`. Node shapes and sizes are `SHAPES` in `NodeMarker.tsx`: a
+Panel widths are `PANEL_SIZE` in `FocusPanel.tsx`. The owner's panel holds only the name, headline, a one-line intro
+and the résumé, since the about paragraph, skills and contact details are in the about section. Its text comes from
+`src/lib/site.ts`, and the résumé is `public/resume.pdf`. Node shapes and sizes are `SHAPES` in `NodeMarker.tsx`: a
 project is 48 pixels across, the owner 45, a link 39, a branch 33 and a snippet 30, so every graph node stands out
-from the 8 pixel dots of the background web. Satellites are drawn at 0.62 of that size. The parent's second ring is
-`PARENT_RING`, and the click area of a ring node, `HIT_AREA` in `NeighbourNode.tsx`, is wide enough to hold it.
-The glide is the spring in `GraphView.tsx` and `GraphEdges.tsx`, and pulse speed is at the bottom of `GraphEdges.tsx`.
-To change a node colour, change its `--color-node-*` value in `globals.css`.
+from the small points of the background web, of which only the very nearest reach 14 pixels at rest. Satellites are drawn at
+0.62 of that size, and each marker is drawn after its label, so the patch behind the label does not cover it. The
+parent's second ring is `PARENT_RING`, and the click area of a ring node, `HIT_AREA` in `NeighbourNode.tsx`, is wide
+enough to hold it. The glide is the spring in `GraphView.tsx` and `GraphEdges.tsx`, and pulse speed is at the bottom
+of `GraphEdges.tsx`. To change a node colour, change its `--color-node-*` value in `globals.css`.
 
 ## Tests
 

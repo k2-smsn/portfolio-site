@@ -1,88 +1,101 @@
 # Background network
 
-The web of nodes and lines behind the whole site. It stays quiet until the cursor comes near. It is decoration
-only: screen readers skip it and clicks pass straight through it to the page.
+A wireframe mesh like a hologram that lies behind the whole site. A bright line winds through it from the top left to the
+bottom right, always in the same place. The mesh around the line is put together at random, so every visit has its own, and
+it all moves slowly like a snake. It is decoration only: screen readers skip it and clicks pass straight through it to the
+page.
 
 ## What it does
 
-- Nodes drift very slowly in random directions and turn back before the edges of the screen, so every node stays in
-  view. Each also floats a little around its path, so the web looks nearly still but never frozen.
-- Two nodes closer than the link distance are joined by a line that fades as they move apart.
-- Nodes within 280 pixels of the cursor draw lines to it, and a node within 150 pixels glows: it brightens, grows
-  from 3 to 8 pixels across its radius and gains a wide soft halo, more the closer the cursor is. At rest the dots
-  are small and faint and the lines are thick (2.5 pixels), so the web reads as a mesh of lines.
-- The cursor never moves a node. It only draws lines and lights nodes up, so the web stays calm under it.
-- The web keeps to the left and right sides of the screen. A clear band runs down the middle, so the project graph
-  in front has a calm background. New nodes start on the sides, a node that drifts into the band is
-  pushed back out to the nearer side, and no line joins two nodes on opposite sides.
-- The two sides hold the same number of nodes, give or take one: each new node goes to the side with fewer nodes so
-  far, counting the nodes already on screen, and only its spot within that side is random.
-- The number of nodes follows the area of the sides, so a phone gets a light web and a wide screen a full one.
-  Resizing the window keeps the existing nodes instead of reshuffling the web. A kept node that the smaller screen
-  left outside the edge inset moves back inside it, and one that the resized band now covers moves out to the
-  nearer side.
+- **Shape.** The centre line comes in from the left edge, just below the bar at the top of the page, and leaves through
+  the bottom near the right corner. Every turn of it is a node. Other nodes gather around it, crowded beside the line and
+  with more room further out, and sharp triangles join them all. Some lines are left out, and the triangles are never
+  filled. Away from the line the screen stays black.
+- **Look.** Thin lines and small round points on black, in the smoke white of the text but much fainter, so the white looks
+  flat and muted. Nothing glows: the centre line stands out only because its lines are thicker and a little brighter.
+- **Depth.** Some nodes look close and others far away. Near ones are larger and brighter, and a line gets thinner and
+  fainter on its way to a far one. The centre line winds towards the viewer and away as well.
+- **Movement.** New random bends keep starting at the top left and run down the line, the way the body of a snake
+  follows the turns of its head. Near nodes move further than far ones, as they would seem to in space. The
+  movement never repeats.
+- **Cursor.** Nodes near the cursor grow, brighten up to full white and draw bright lines to it, the more so the
+  nearer they are. They light up slowly and fade as slowly when the cursor moves on or leaves. This is the only bright
+  thing in the mesh, so it is easy to notice. The cursor never moves a node.
 
-## The screen edges
+## Staying in the background
 
-Nodes keep `edgeInset` pixels (48) inside every edge of the screen. That is the calm web's 40 pixel float plus the
-8 pixel radius of a lit node, so even a floating, glowing node is fully in view. The helpers are in
-`src/lib/network/screen-edges.ts`.
+The mesh is kept dim, and everything on the page lies above it and blocks it:
 
-- **Placing.** New nodes start between the inset and the band on a side (`placeOnSide`), and between the top
-  and bottom insets (`placeDown`).
-- **Bouncing.** A drifting node that reaches the inset is set back on it and turned round (`bounceOffEdges`), so it
-  heads back into the screen instead of leaving it.
-- **Resizing.** A kept node outside the new inset moves to the nearest spot inside it (`keepInside`).
-- **Small screens.** The inset is never more than half the room a side has left after the band margin, or a
-  quarter of the height. On a 390 pixel phone each side is 90 pixels, so the inset there is 25. The float shrinks with
-  it: `fitFloat` caps the float at the inset less the glow radius (17 pixels on that phone, the full 40 on a desktop),
-  so a floating node still stays in view. The animation works this out again on every resize.
-
-## The clear band
-
-`clearBand` in `src/lib/network/clear-band.ts` works out the band from the screen width: `clearBandShare` of it,
-in the middle, but always leaving each side at least `minSideWidth`. On a 1440 pixel wide screen the band is 1037
-pixels wide, and on a 390 pixel phone it is 210, leaving 90 on each side.
-
-- **Placing.** New nodes and nodes moved out of the band are kept a margin away from it. The margin is the float
-  distance, so a node of the calm web never floats into the band, but never more than half a side, so a narrow side
-  still has room.
-- **Pushing.** A drifting node inside the band speeds up towards the nearer side by `bandPush` pixels a second,
-  every second. It turns round smoothly instead of bouncing off a hard edge, so the edge of the web looks loose.
-  Once out, it eases back to its cruising speed at `settleRate`.
-- **Lines.** Two nodes on opposite sides are never joined. On a wide screen they are too far apart anyway, but on a
-  phone the sides are closer than the link distance. Lines to the cursor still reach into the middle.
+- Panels, cards, tiles and buttons have a solid background.
+- Text that stands straight on the page has the `halo` class of `globals.css`, a patch of the page colour with soft
+  edges.
+- The canvas is fixed, and a fixed element is painted over content that is not positioned. Every page that shows it
+  therefore has `relative` on its `main` element.
 
 ## Reduced motion
 
-When the visitor's system asks for reduced motion, the web is calm. Nodes do not travel across the screen. Instead
-each node floats gently around its own spot, at most 40 pixels away, on a slow loop of about 21 seconds. Every
-node has its own pace and starting point, so the web looks like it hangs in water rather than moving in step. The
-lines to the cursor and the glow are still drawn, because they follow the visitor's own hand.
-
-The floating is a deliberate choice: it keeps the site alive for visitors with reduced motion turned on, while
-staying small and slow, far from the large or fast movement that setting exists to prevent.
+When the visitor's system asks for reduced motion, the mesh sways at less than half its speed (`calmShare`). It still
+moves, because that keeps the site alive and is far from the large or fast movement that setting exists to prevent.
 
 On Windows, browsers report reduced motion to every site when **Settings, Ease of Access, Display,
-Show animations in Windows** is off. To see the full animation on such a machine, turn that setting on.
+Show animations in Windows** is off. To see the full speed on such a machine, turn that setting on.
+
+## How the mesh is built
+
+`buildMesh` in `src/lib/network/build-mesh.ts` builds a mesh once for each visit.
+
+1. **Centre line.** Its turns are the list in `centre-line.ts`, as shares of the width and the height of the screen. So the
+   line is the same on every visit and is stretched to fit every screen. It was drawn to stay clear of the projects and
+   their names in the opening view of the graph, on a phone and on a desktop.
+2. **Nodes.** `scatterNodes` tries random places and keeps those that are near enough to the line and not too near to
+   another node. The room a node needs grows with its distance from the line.
+3. **Triangles.** `triangulate` joins the nodes into triangles that never cross and are as far from slivers as the nodes
+   allow (a Delaunay triangulation).
+4. **Lines.** `joinTriangles` draws the whole centre line and the edges of the triangles around it. It leaves out edges that
+   would cross the centre line, long ones that would bridge the open space beside the mesh, and some more by chance.
+
+All lengths are shares of the reach, which follows the size of the screen (`reachOn`), so the mesh looks the same on a
+phone and on a large screen.
+
+A resize of up to a fifth of the width or height only stretches the mesh (`stretchMesh`), so it does not change shape when
+the address bar of a phone slides away. A larger one builds a new mesh (`fitMesh`).
+
+## How depth is drawn
+
+Every node has a `depth` from 0, the farthest, to 1, the nearest. `scatterNodes` picks it at random, so near and far nodes
+stand side by side, and the turns of the centre line have theirs in `centre-line.ts`. The mesh itself stays flat: only the
+look of things follows from their depth.
+
+`lookAtDepth` gives the size and the brightness at a depth. Sizes follow the rule of perspective, where something half as
+far away looks twice as large, so most nodes are small and only a few are clearly large. `cutLinks` cuts every line into
+pieces, one for each shade it passes through. Each piece is drawn as a taper with the right width at both ends, so a line
+runs smoothly from far to near.
+
+## How it moves
+
+`swayMesh` moves every node along one random curve, `smoothNoise`. A node reads the curve at a place that depends on how far
+down the line it is and on the time, so each node does what the one above it did a moment earlier.
+The movement follows from the time alone, so nothing has to be updated from frame to frame and a slow frame changes
+nothing.
+
+Only the light of the cursor is remembered. `easeLights` brings the light of each node a step closer to its goal, which
+depends on how near the cursor is. The step grows with the time since the last frame, so lights are as slow on every
+screen. `findLit` picks the nodes that are lit and lets go of the line to a node the cursor has left behind, so no long
+lines trail behind a fast cursor.
 
 ## How one frame is made
 
-`NetworkAnimation` in `src/components/background-network/network-animation.ts` runs the loop. Each frame it:
+`NetworkAnimation` in `src/components/background-network/network-animation.ts` runs the loop. Each frame it moves the
+nodes and the lights on (`swayMesh`, `easeLights`), finds the lit nodes (`findLit`) and draws from back to front with
+`drawNetwork`: the lines from far to near, the lines to the cursor, the nodes, and the lit nodes once more to brighten
+them.
 
-1. works out how many seconds passed since the last frame (at most 0.05, so a hidden tab does not make the web jump),
-2. moves the nodes with `stepNodes`, pushing any node inside the band back out and turning any node at the edge
-   inset back (a calm web gets a frame of zero seconds, so nothing travels),
-3. works out where to draw each node with `floatNodes` (the calm web floats up to `floatDistance`, the drifting web
-   up to `driftFloatDistance`),
-4. finds the lines with `findLinks`, leaving out lines across the band,
-5. finds the nodes near the cursor that glow with `findGlows`,
-6. draws everything with `drawNetwork`, the glowing nodes last so their halo sits on top.
+The number of pieces is what a frame costs most, so a line is only cut where its shade changes. Each piece is filled on
+its own, because one fill for pieces all over the screen is much slower, and so is a gradient for each line. The
+canvas is drawn at up to twice its CSS size on sharp screens, and all drawing code works in CSS pixels.
 
 The pointer is followed on the window, because the canvas lets pointer events pass through. A touch ends when the
 finger lifts or the browser takes the gesture over for scrolling.
-
-The canvas is drawn at up to twice its CSS size on sharp screens, and all drawing code works in CSS pixels.
 
 ## Tuning
 
@@ -90,29 +103,32 @@ Every number that changes the feel is in `src/lib/network/network-settings.ts`.
 
 | Setting | What it changes |
 | --- | --- |
-| `nodesPerMegapixel` | How dense the web is on the sides. The two sides of a 1440 by 900 screen are about 0.36 megapixels. |
-| `minNodes`, `maxNodes` | The fewest nodes a small screen gets and the most a large one gets. |
-| `minSpeed`, `maxSpeed` | The range of cruising speeds, in CSS pixels per second. |
-| `settleRate` | How quickly a node pushed out of the band slows back to cruising speed. Higher settles faster. |
-| `linkDistance` | How close two nodes must be to get a line between them. |
-| `cursorDistance` | How far the cursor's lines reach. |
-| `glowReach` | How close the cursor must come to a node to make it glow. |
-| `floatDistance` | How far a node of the calm web floats from its spot, in CSS pixels. |
-| `driftFloatDistance` | How far a drifting node floats around its path, in CSS pixels. 0 turns it off. |
-| `floatSpeed` | How fast both webs float, in radians a second. 0.3 is one loop about every 21 seconds. |
-| `clearBandShare` | How much of the screen width the clear band down the middle takes. 0 turns it off. |
-| `minSideWidth` | The least width each side keeps, which narrows the band on small screens. |
-| `bandPush` | How hard a node inside the band is pushed back out, in pixels a second, every second. |
-| `edgeInset` | How far nodes keep inside every edge of the screen, in pixels. Keep it at least `floatDistance` plus the glow radius. |
+| `centreLine` | The turns of the centre line, in `centre-line.ts`. Keep the first just outside the left side and below the bar at the top of the page, and the last just below the bottom, so the ends never show. |
+| `reachShare`, `leastReach` | How large the whole mesh is around its line, and how large at least on a small screen. |
+| `fullReach` | Below this reach nodes and lines are drawn smaller. |
+| `spread`, `spreadEdge` | How far from the line nodes go, and how uneven that edge is. |
+| `lineRoom` | How near to the line a node may stand. |
+| `nearRoom`, `farRoom` | How much room nodes have beside the line and at the spread. Less room gives more nodes. |
+| `levels` | In how many steps the mesh fades on the way out. Each needs a look in `networkStyle`. |
+| `dropChance` | How many lines are left out. |
+| `rebuildShare` | How much a resize may change the width or height before a new mesh is built. |
+| `sway`, `bendLength` | How far the nearest nodes swing, and how long each bend is. |
+| `farSway` | How far the farthest nodes swing, as a share of the nearest. Lower gives a stronger sense of depth. |
+| `swaySpeed`, `calmShare` | How fast bends run down the line, and the share of that with reduced motion. |
+| `cursorDistance` | How near the cursor a node must be to light up and draw a line to it. It is a share of the reach, so it catches about as many nodes on a phone as on a desktop. |
+| `lightTime` | How slowly nodes connect to the cursor and let go: the seconds for about two thirds of the way. |
 
-`networkStyle` in the same file sets the colour, the node size and resting opacity, the opacity and width of both
-kinds of line, and the glow: the opacity and radius a fully lit node reaches and the width of its halo.
+`networkStyle` sets how everything looks. `line` and `point` are the colours of the lines and the nodes. `links` and
+`nodes` hold one look for each level, from the centre line outwards: change their `opacity` to make the mesh dimmer or
+brighter, and `width` and `radius` to make it finer or heavier. `lit` is how much a node next to the cursor brightens
+and grows, and `cursorLink` is the look of the lines to the cursor. `depth` is how much larger and brighter than that
+the farthest and the nearest things are drawn: move `far` and `near` further apart for more depth.
 
 ## Tests
 
-`tests/network/` checks the maths with fixed numbers that can be worked out by hand: node counts for an area,
-keeping nodes on resize, splitting nodes evenly between the sides, the clear band (its width, the margin, placing nodes on the sides, moving a node out,
-pushing a drifting node out and leaving out lines across it), the screen edges (the inset and how it shrinks, the float capped to fit it,
-placing between the insets, moving a kept node back inside, turning a drifting node back), movement, easing back to
-cruising speed, which nodes get lines, which nodes glow and how strongly, and floating that stays within its distance,
-changes over time and does not move neighbouring nodes in step. Run them with `npm test`.
+`tests/network/` checks the maths. What must hold for every visit is checked on 36 random meshes over three screen
+sizes: the centre line is always the same and stays clear of the bar at the top of the page, the mesh around it has no
+holes and goes no further than the spread, nodes are crowded beside the line, and there are some at every depth. That
+the centre line is whole and that no lines cross is also checked on screens of unusual shapes. The movement is checked
+for running down the line, staying in its bounds and never jumping, and the lights of the cursor for being as slow at
+every frame rate. Run them with `npm test`.

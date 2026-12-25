@@ -9,11 +9,11 @@ type SatelliteProps = {
 
 // A child of a ring node, drawn small and faint beside it so the graph shows one level more than the ring. Its
 // name is small too and brightens on hover. Choosing it moves the focus straight to it, and a link opens its page
-// in a new tab. The name sits just beyond the satellite, straight out along the spoke from its ring node.
+// in a new tab. The name sits just beyond the satellite, straight out along the spoke from its ring node. The
+// marker comes after the name, so the patch behind the name does not cover it.
 export function SatelliteNode({ node, placed, onSelect }: SatelliteProps) {
   const content = (
     <>
-      <NodeMarker node={node} small grow />
       <span
         className={`halo absolute w-max max-w-28 px-1 text-xs leading-tight text-smoke/60 transition-colors group-hover:text-smoke group-focus-visible:text-smoke ${textAlign(placed.labelAngle)}`}
         style={onSpoke(placed.labelAngle)}
@@ -22,6 +22,7 @@ export function SatelliteNode({ node, placed, onSelect }: SatelliteProps) {
         {node.label}
         {node.kind === "link" && <span className="sr-only"> (opens in a new tab)</span>}
       </span>
+      <NodeMarker node={node} small grow />
     </>
   );
 

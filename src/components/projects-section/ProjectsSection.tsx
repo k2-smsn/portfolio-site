@@ -12,7 +12,7 @@ import { ExploreButton } from "./ExploreButton";
 export function ProjectsSection({ projects }: { projects: ProjectView[] }) {
   return (
     <section id="projects" aria-labelledby="projects-title" className="mx-auto w-[min(56rem,calc(100vw-2rem))] pt-16 pb-28">
-      <h2 id="projects-title" className="halo mb-6 text-3xl font-semibold tracking-tight">
+      <h2 id="projects-title" className="halo mb-6 w-fit text-3xl font-semibold tracking-tight">
         Projects
       </h2>
       <ul className="flex flex-col gap-8">

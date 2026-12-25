@@ -4,9 +4,9 @@
    Smoke white text on black. Panels, cards and the bar sit on a slightly raised black so they stand apart from the
    page, and code and tags on a deeper grey inside them. Text, lines and panels are told apart by opacity, not by hue.
    The graph's nodes and the code in snippets are the only colour, in retro arcade hues toned down to a dry, faded
-   look so they sit quietly on the black: the owner yellow, a project blue, a link pink and a snippet the peach of a small pellet. Each branch has
-   its own colour: security red, performance orange and system design cyan. The pulses travelling to a node and a
-   parent's second ring take its colour. */
+   look so they sit quietly on the black: the owner yellow, a project blue, a link pink and a snippet the peach of a
+   small pellet. Each branch has its own colour: security red, performance orange and system design cyan. The pulses
+   travelling to a node and a parent's second ring take its colour. */
 @theme {
   --color-ink: #000000;
   --color-ink-raised: #111216;
@@ -68,11 +68,11 @@ body {
   color: var(--color-smoke);
 }
 
-/* A soft glow of the background colour around text, so lines of the web passing behind a label do not cut it. */
+/* A patch of the page colour behind text that stands straight on the page, with soft edges. It blocks the background
+   web, so no line shows between the letters. It covers the whole box of its element, so the box has to fit the text. */
 .halo {
-  text-shadow:
-    0 0 3px var(--color-ink),
-    0 0 8px var(--color-ink);
+  background: var(--color-ink);
+  box-shadow: 0 0 6px 4px var(--color-ink);
 }
 
 /* CODE

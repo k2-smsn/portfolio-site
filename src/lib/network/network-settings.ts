@@ -1,46 +1,67 @@
+import { centreLine } from "./centre-line";
 import type { NetworkSettings, NetworkStyle } from "./network-types";
 
-// HOW THE NETWORK BEHAVES
-// The node count follows the screen area, so a phone gets a light web and a wide screen a full one. Speeds are in
-// CSS pixels per second, and kept slow so the web looks nearly still. The cursor never moves a node. On top of the
-// drift each node floats up to `driftFloatDistance` pixels around its path, so it never looks frozen.
-// With reduced motion the nodes do not drift and only float in place: up to `floatDistance` pixels from their
-// spot. Both floats turn at `floatSpeed` radians a second, which is one loop about every 21 seconds.
-// The nodes keep to the left and right sides. A clear band of `clearBandShare` of the screen width runs down the
-// middle for the project graph, always leaving each side at least `minSideWidth`. A node that drifts into the band
-// is pushed back out by `bandPush` pixels a second, every second, then eases back under `maxSpeed` at `settleRate`.
-// The node count follows the area of the sides only. Nodes stay `edgeInset` pixels inside every edge of the screen,
-// which is the calm float plus the glow's radius, so no node leaves the view. A drifting node turns back there.
-// A node within `glowReach` of the cursor glows, brighter the closer the cursor is.
+// HOW THE MESH IS BUILT AND HOW IT MOVES
+// Everything is built around the `centreLine`, which is always the same.
+// The reach is `reachShare` of the shorter side of the screen and at least `leastReach` pixels. All other lengths are
+// shares of the reach, and nodes and lines are drawn smaller when it is below `fullReach` pixels, so the mesh keeps its
+// look on every screen.
+// The other nodes stand at least `lineRoom` from the line and go as far as the `spread`, give or take a share of
+// `spreadEdge`. They keep `nearRoom` between them beside the line and `farRoom` at the spread, so the triangles get
+// larger on the way out. That way is split into `levels`.
+// A line is left out with a chance of `dropChance`.
+// Bends of up to about `sway` run down the line at `swaySpeed` bends a second, or at `calmShare` of that for a visitor
+// who asks for reduced motion. Each is about `bendLength` long. The farthest nodes move only `farSway` of what the
+// nearest ones do.
+// Nodes within `cursorDistance` of the cursor light up and draw a line to it. They do so slowly and let go as slowly:
+// `lightTime` is the seconds for about two thirds of the way.
 export const networkSettings: NetworkSettings = {
-  nodesPerMegapixel: 60,
-  minNodes: 18,
-  maxNodes: 80,
-  minSpeed: 2,
-  maxSpeed: 6,
-  settleRate: 1.2,
-  linkDistance: 240,
-  cursorDistance: 280,
-  floatDistance: 40,
-  driftFloatDistance: 12,
-  floatSpeed: 0.3,
-  clearBandShare: 0.72,
-  minSideWidth: 90,
-  edgeInset: 48,
-  bandPush: 80,
-  glowReach: 150,
+  centreLine,
+  reachShare: 0.25,
+  leastReach: 85,
+  fullReach: 200,
+  lineRoom: 0.12,
+  nearRoom: 0.17,
+  farRoom: 0.62,
+  spread: 1,
+  spreadEdge: 0.15,
+  levels: 4,
+  dropChance: 0.14,
+  rebuildShare: 0.2,
+  sway: 0.08,
+  farSway: 0.3,
+  bendLength: 0.9,
+  swaySpeed: 0.2,
+  calmShare: 0.45,
+  cursorDistance: 0.95,
+  lightTime: 0.5,
 };
 
-// HOW THE NETWORK LOOKS
-// One colour, the smoke white of the text, written as RGB so opacity can be added per line. The web stays smoke on
-// the black page, so only the graph's nodes carry colour. The dots are small and faint and the lines are thick, so
-// the web reads as a mesh of lines. Only a node near the cursor stands out: it brightens towards `glow.opacity`,
-// grows up to `glow.radius` pixels and gains a soft halo up to `glow.blur` pixels wide.
+// HOW THE MESH LOOKS
+// The mesh looks like a wireframe hologram in space: thin smoke white lines on black and small round points. It is a
+// background, so it is dim enough for everything on the page to stand out from it. The centre line is the brightest,
+// and each level out from it is fainter. `lit` is how much a node next to the cursor brightens and grows.
+// All opacities are low, so that even the nearest lines and nodes stay well below full white and the white looks flat
+// and muted. Only a node next to the cursor comes close to it.
+// `depth` is what distance does: how much larger and brighter than usual the farthest and the nearest things are drawn.
 export const networkStyle: NetworkStyle = {
-  colour: "242, 242, 239",
-  nodeRadius: 3,
-  nodeOpacity: 0.3,
-  link: { opacity: 0.22, width: 2.5 },
-  cursorLink: { opacity: 0.7, width: 2.5 },
-  glow: { opacity: 1, blur: 66, radius: 8 },
+  line: "242, 242, 239",
+  point: "242, 242, 239",
+  depth: { far: { size: 0.5, light: 0.55 }, near: { size: 3, light: 1.4 } },
+  links: [
+    { opacity: 0.26, width: 2 },
+    { opacity: 0.17, width: 1.35 },
+    { opacity: 0.15, width: 1.3 },
+    { opacity: 0.13, width: 1.15 },
+    { opacity: 0.11, width: 1.1 },
+  ],
+  nodes: [
+    { opacity: 0.42, radius: 2.8 },
+    { opacity: 0.34, radius: 2.25 },
+    { opacity: 0.3, radius: 2 },
+    { opacity: 0.27, radius: 1.7 },
+    { opacity: 0.25, radius: 1.7 },
+  ],
+  cursorLink: { opacity: 0.7, width: 1.75 },
+  lit: { opacity: 1, growth: 3.5 },
 };

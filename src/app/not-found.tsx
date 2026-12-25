@@ -13,7 +13,7 @@ export default function NotFound() {
   return (
     <>
       <BackgroundNetwork />
-      <main className="grid min-h-dvh place-items-center px-6">
+      <main className="relative grid min-h-dvh place-items-center px-6">
         <div className="flex flex-col items-center gap-6 text-center">
           <p className="halo text-xs font-semibold tracking-[0.18em] text-smoke/60 uppercase">404</p>
           <h1 className="halo text-4xl font-semibold tracking-tight">Page not found</h1>
@@ -22,7 +22,7 @@ export default function NotFound() {
           </p>
           <Link
             href="/"
-            className="rounded-full border border-smoke/30 bg-ink-raised/90 px-5 py-2.5 text-sm font-medium hover:border-smoke/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-smoke"
+            className="rounded-full border border-smoke/30 bg-ink-raised px-5 py-2.5 text-sm font-medium hover:border-smoke/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-smoke"
           >
             Back to the home page
           </Link>

@@ -73,7 +73,7 @@ function MarkerContent({ node, placed }: { node: TreeNode; placed: PlacedNeighbo
     <>
       <NodeMarker node={node} isParent={placed.isParent} grow />
       <Label side={labelSide(placed.labelAngle)} lift={placed.labelLift ?? 0}>
-        <span className={`text-sm leading-snug ${placed.isParent ? "text-smoke/70" : "font-medium"}`}>
+        <span className={`halo text-sm leading-snug ${placed.isParent ? "text-smoke/70" : "font-medium"}`}>
           <span className="sr-only">{actionWord(node, placed.isParent)}</span>
           {node.label}
         </span>
@@ -104,7 +104,7 @@ const LABEL_PLACE: Record<LabelSide, string> = {
 function Label({ side, lift, children }: { side: LabelSide; lift: number; children: React.ReactNode }) {
   return (
     <span
-      className={`halo absolute flex w-44 flex-col gap-1 ${LABEL_PLACE[side]}`}
+      className={`absolute flex w-44 flex-col gap-1 ${LABEL_PLACE[side]}`}
       style={lift > 0 ? { top: `calc(50% - ${lift}px)` } : undefined}
     >
       {children}

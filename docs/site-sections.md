@@ -8,7 +8,7 @@ The home page is one scrolling page under a fixed navigation bar. From the top:
 | About | `about` | A paragraph about the owner, the skills with their logos, and contact icon links |
 | Projects | `projects` | One panel per project: screenshot, summary, tools, GitHub, live site and "Explore in graph", then a link to all projects |
 
-`src/app/page.tsx` puts them together. The background web stays fixed behind the whole page. The site's other page
+`src/app/page.tsx` puts them together. The background web stays in place behind the whole page. The site's other page
 lists every project (see "Page of all projects" below).
 
 The page is black (`--color-ink`). The bar, the project panels and the snippet panels sit on a slightly raised black
@@ -39,7 +39,8 @@ row.
 
 The section sits straight on the page, with no panel around it, 64rem wide at most. The paragraph and the contact
 links are on the left, the skills on the right, and on a narrow screen the skills go below. The paragraph is large
-text (`text-lg`), and every piece of text carries the `halo` glow so lines of the web passing behind do not cut it.
+text (`text-lg`), and every piece of text carries the `halo` class, a soft-edged patch of the page colour that blocks the background web.
+It covers the whole box of its element, so a heading with it also needs `w-fit`.
 
 - **Skills.** Each skill shows with its logo from `skill-icons.ts`. Logos come from react-icons: the Simple Icons set
   for most, Font Awesome for AWS, which Simple Icons does not have, and a plain code icon for any skill with no logo,

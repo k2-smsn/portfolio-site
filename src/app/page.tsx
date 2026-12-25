@@ -15,7 +15,7 @@ export default async function HomePage() {
     <>
       <BackgroundNetwork />
       <SiteNav />
-      <main>
+      <main className="relative">
         <section id="home" aria-label="Project graph" className="pt-(--nav-height)">
           <ProjectGraph projects={projects} />
         </section>

@@ -4,58 +4,58 @@ export interface Point {
   y: number;
 }
 
-// A node of the background network. Velocity is in CSS pixels per second.
-export interface NetworkNode extends Point {
-  vx: number;
-  vy: number;
-}
-
 export interface Area {
   width: number;
   height: number;
 }
 
-// The clear band down the middle of the screen, from its left edge to its right edge, in CSS pixels.
-export interface Band {
-  left: number;
-  right: number;
+// A turn of the centre line, at a share of the width and the height of the screen.
+export interface LineTurn extends Point {
+  depth: number;
 }
 
-// A line between two points. Strength is 1 when the points touch and falls to 0 at the reach, and it sets the opacity.
-export interface Link {
-  from: Point;
-  to: Point;
-  strength: number;
+// A node of the mesh. Its level is 0 on the centre line and rises with the distance from it. Its depth is 0 for the
+// farthest nodes and 1 for those nearest to the viewer.
+export interface MeshNode extends Point {
+  level: number;
+  depth: number;
 }
 
-export interface NetworkLinks {
-  between: Link[];
-  toCursor: Link[];
+// A line between two nodes, each named by its place in the mesh's list of nodes. Its level says how it is drawn.
+export interface MeshLink {
+  from: number;
+  to: number;
+  level: number;
+}
+
+// The places of a triangle's three corners in the list of nodes.
+export type Triangle = [number, number, number];
+
+export interface Mesh {
+  nodes: MeshNode[];
+  links: MeshLink[];
 }
 
 export interface NetworkSettings {
-  nodesPerMegapixel: number;
-  minNodes: number;
-  maxNodes: number;
-  minSpeed: number;
-  maxSpeed: number;
-  settleRate: number;
-  linkDistance: number;
+  centreLine: LineTurn[];
+  reachShare: number;
+  leastReach: number;
+  fullReach: number;
+  lineRoom: number;
+  nearRoom: number;
+  farRoom: number;
+  spread: number;
+  spreadEdge: number;
+  levels: number;
+  dropChance: number;
+  rebuildShare: number;
+  sway: number;
+  farSway: number;
+  bendLength: number;
+  swaySpeed: number;
+  calmShare: number;
   cursorDistance: number;
-  floatDistance: number;
-  driftFloatDistance: number;
-  floatSpeed: number;
-  clearBandShare: number;
-  minSideWidth: number;
-  edgeInset: number;
-  bandPush: number;
-  glowReach: number;
-}
-
-// A node lit by the cursor. Strength is 1 when the cursor is on the node and falls to 0 at the glow reach.
-export interface Glow {
-  at: Point;
-  strength: number;
+  lightTime: number;
 }
 
 export interface LineStyle {
@@ -63,21 +63,28 @@ export interface LineStyle {
   width: number;
 }
 
-// How a fully lit node looks: its opacity, the width of its halo and its radius, both in CSS pixels.
-export interface GlowStyle {
+export interface DotStyle {
   opacity: number;
-  blur: number;
   radius: number;
 }
 
-export interface NetworkStyle {
-  colour: string;
-  nodeRadius: number;
-  nodeOpacity: number;
-  link: LineStyle;
-  cursorLink: LineStyle;
-  glow: GlowStyle;
+// How much larger and brighter than usual something is drawn, where 1 is as usual.
+export interface DepthLook {
+  size: number;
+  light: number;
 }
 
-// A source of numbers from 0 up to 1. Tests pass a fixed sequence so node placement is repeatable.
+// Colours are the red, green and blue parts as text, so each use can add its own opacity. Lengths are in CSS pixels.
+// `links` and `nodes` hold one look for each level.
+export interface NetworkStyle {
+  line: string;
+  point: string;
+  depth: { far: DepthLook; near: DepthLook };
+  links: LineStyle[];
+  nodes: DotStyle[];
+  cursorLink: LineStyle;
+  lit: { opacity: number; growth: number };
+}
+
+// A source of numbers from 0 up to 1.
 export type Random = () => number;

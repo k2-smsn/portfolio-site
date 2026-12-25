@@ -1,7 +1,9 @@
 # Portfolio site
 
-Developer portfolio: one scrolling page under a fixed navigation bar. A faint web of nodes drifts
-behind the page and lights up near the cursor. The top section is a graph: the centre node introduces the owner, and
+Developer portfolio: one scrolling page under a fixed navigation bar. Behind the whole page lies
+a wireframe mesh like a hologram, put together at random for every visit. It winds slowly like a snake and lights up near
+the cursor.
+The top section is a graph: the centre node introduces the owner, and
 each project is a node that opens into branches for its code, its live site, and the security, performance and
 system design work inside it, with the real code shown on each branch. Below it, the about section has a paragraph about the owner,
 the skills with their logos and the contact links, and the projects section shows each project with a screenshot,
@@ -57,10 +59,11 @@ src/
       StackTags.tsx             the tools a project is built with, as tags
       ProjectLinks.tsx          the GitHub and live site links, leaving out one a project does not have
       pill-button.ts            the look of the round-ended buttons
-    background-network/         the moving web behind the site (browser code)
+    background-network/         the moving mesh behind the site (browser code)
       BackgroundNetwork.tsx     React component: a canvas that starts and stops the animation
-      network-animation.ts      the frame loop: sizing, pointer tracking, reduced motion
-      draw-network.ts           draws one frame of lines and nodes onto the canvas
+      network-animation.ts      the frame loop: sizing, pointer tracking, movement
+      draw-network.ts           draws one frame from back to front, from the lines to the nodes near the cursor
+      canvas-shapes.ts          line, taper and dot helpers shared by the drawing files
     project-graph/              the projects as a graph to explore, one node at a time (browser code)
       ProjectGraph.tsx          builds the node tree, holds the node in focus, Escape goes to the parent while on screen
       graph-focus-request.ts    lets another part of the page ask the graph to open a node
@@ -79,18 +82,25 @@ src/
     page-metadata.ts            a page's title, description and link preview tags
     brand-mark.ts               reads the tab icon for the home screen icon and the link preview picture
     sections.ts                 the page's sections in order, and which one is being read
-    network/                    the web's maths, free of browser code so it can be unit tested
-      network-types.ts          shared types: points, nodes, links, settings
-      network-settings.ts       every number that changes how the web looks and feels
-      network-math.ts           distance and closeness, shared by the files below
-      clear-band.ts             the clear strip down the middle that keeps the web on the sides, shared by the files below
-      screen-edges.ts           the inset that keeps every node inside the screen, shared by the files below
-      fit-nodes.ts              how many nodes a screen gets, keeping existing ones on resize
-      create-nodes.ts           places new nodes with a random position and drift
-      step-nodes.ts             moves every node one frame: band push, speed easing, movement, turning back at the edges
-      find-links.ts             which lines to draw: node to node, and node to cursor
-      find-glows.ts             which nodes near the cursor glow, and how brightly
-      float-nodes.ts            the gentle floating of the calm web shown with reduced motion
+    network/                    the mesh's maths, free of browser code so it can be unit tested
+      network-types.ts          shared types: points, nodes, links, triangles, settings
+      network-settings.ts       every number that changes how the mesh is built, moves and looks
+      network-math.ts           distances and directions, shared by the files below
+      build-mesh.ts             builds a mesh: the centre line, the nodes around it, and the triangles between them
+      on-screen.ts              places and lengths that follow the size of the screen
+      centre-line.ts            the turns of the centre line, which is the same on every visit and screen
+      scatter-nodes.ts          nodes at random places around the line, crowded beside it and wider apart further out
+      triangulate.ts            triangles between the nodes that never cross
+      join-triangles.ts         the lines of the mesh: the centre line and the edges of the triangles
+      fit-mesh.ts               keeps the mesh on a small resize and builds a new one on a large one
+      stretch-mesh.ts           moves a kept mesh onto the resized screen
+      sway-mesh.ts              random bends running through the mesh
+      smooth-noise.ts           the random curve the mesh sways along
+      seeded-random.ts          random numbers that are the same every time for the same seed
+      cut-links.ts              the lines cut into pieces that fade into the distance
+      look-at-depth.ts          how large and bright something is drawn at a distance
+      ease-lights.ts            how brightly the cursor lights each node, rising and fading slowly
+      find-lit.ts               the nodes that are lit, and how strong their lines to the cursor are
     graph/                      the graph's maths, free of browser code so it can be unit tested
       graph-types.ts            shared types: the node tree and the layout around the focus
       graph-settings.ts         every number that changes how the graph is laid out, grown with the page's text size
@@ -136,16 +146,16 @@ docs/                           how each part works in more detail
 ## How the code is written
 
 Each operation is its own small function. A composing function at the top of each file only calls those parts
-in order, so it reads like a table of contents. For example, `stepNodes` in `src/lib/network/step-nodes.ts` reads
-as: push out of the band, settle the speed, move, turn back at the edges. A function gets its own file when it has parts
-of its own that its caller does not use.
+in order, so it reads like a table of contents. For example, `buildMesh` in `src/lib/network/build-mesh.ts`
+reads as: place the centre line, scatter nodes around it, join them into triangles. A function gets its own file when it has
+parts of its own that its caller does not use.
 
 Code that needs the browser, such as the canvas and pointer events, is kept apart from the maths, so the maths
 runs in plain unit tests.
 
 ## Further reading
 
-- [docs/background-network.md](docs/background-network.md): how the moving web works and how to tune it.
+- [docs/background-network.md](docs/background-network.md): how the mesh behind the page works and how to tune it.
 - [docs/projects.md](docs/projects.md): the project data, how to add a project or a snippet, and the code colours.
 - [docs/project-graph.md](docs/project-graph.md): how the graph moves its focus, how it is laid out, and how to tune it.
 - [docs/site-sections.md](docs/site-sections.md): the navigation bar, the about section, the projects section and the page of all projects.

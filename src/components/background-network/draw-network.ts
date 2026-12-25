@@ -1,62 +1,52 @@
-import type { Area, Glow, GlowStyle, LineStyle, Link, NetworkLinks, NetworkNode, NetworkStyle } from "@/lib/network/network-types";
+import { cutLinks } from "@/lib/network/cut-links";
+import type { LitNode } from "@/lib/network/find-lit";
+import { lookAtDepth } from "@/lib/network/look-at-depth";
+import type { Area, Mesh, NetworkStyle, Point } from "@/lib/network/network-types";
+import { fillDot, fillTapers, paint, strokeLine } from "./canvas-shapes";
 
-// Draws one frame. Lines go first so the nodes sit on top of them, and the glowing nodes go last, over their faint
-// selves, so their halo is not covered by a neighbour.
-export function drawNetwork(context: CanvasRenderingContext2D, area: Area, nodes: NetworkNode[], links: NetworkLinks, glows: Glow[], style: NetworkStyle): void {
-  clearCanvas(context, area);
-  drawLinks(context, links.between, style.colour, style.link);
-  drawLinks(context, links.toCursor, style.colour, style.cursorLink);
-  drawNodes(context, nodes, style);
-  drawGlows(context, glows, style);
+// What one frame shows: the mesh with its nodes where they are now, how large to draw nodes and lines, where the
+// cursor is or was last, and the nodes it lights.
+export interface Scene {
+  mesh: Mesh;
+  scale: number;
+  cursor: Point | null;
+  lit: LitNode[];
 }
 
-function clearCanvas(context: CanvasRenderingContext2D, area: Area): void {
+// Draws one frame from back to front: the lines, and then the points where they meet.
+export function drawNetwork(context: CanvasRenderingContext2D, area: Area, scene: Scene, style: NetworkStyle): void {
   context.clearRect(0, 0, area.width, area.height);
+  drawLinks(context, scene, style);
+  drawCursorLines(context, scene, style);
+  drawNodes(context, scene, style);
+  drawLitNodes(context, scene, style);
 }
 
-// Each line has its own opacity, so each is stroked on its own.
-function drawLinks(context: CanvasRenderingContext2D, links: Link[], colour: string, line: LineStyle): void {
-  context.lineWidth = line.width;
-  for (const link of links) {
-    context.strokeStyle = `rgba(${colour}, ${link.strength * line.opacity})`;
-    context.beginPath();
-    context.moveTo(link.from.x, link.from.y);
-    context.lineTo(link.to.x, link.to.y);
-    context.stroke();
+function drawLinks(context: CanvasRenderingContext2D, { mesh: { nodes, links }, scale }: Scene, style: NetworkStyle): void {
+  for (const { opacity, tapers } of cutLinks(nodes, links, style.links, style)) {
+    fillTapers(context, tapers, scale, paint(style.line, opacity));
   }
 }
 
-// All nodes share one colour, so they are filled as a single path in one call.
-function drawNodes(context: CanvasRenderingContext2D, nodes: NetworkNode[], style: NetworkStyle): void {
-  context.fillStyle = `rgba(${style.colour}, ${style.nodeOpacity})`;
-  context.beginPath();
-  for (const node of nodes) {
-    context.moveTo(node.x + style.nodeRadius, node.y);
-    context.arc(node.x, node.y, style.nodeRadius, 0, 2 * Math.PI);
+function drawCursorLines(context: CanvasRenderingContext2D, { cursor, lit, scale }: Scene, { line, cursorLink }: NetworkStyle): void {
+  if (!cursor) return;
+  for (const { node, link } of lit) {
+    strokeLine(context, node, cursor, cursorLink.width * scale, paint(line, cursorLink.opacity * link));
   }
-  context.fill();
 }
 
-// Each glowing node has its own brightness and halo, so each is filled on its own. Only the few nodes near the
-// cursor glow, so this stays cheap. The halo is reset afterwards, so the next frame's lines draw without it.
-function drawGlows(context: CanvasRenderingContext2D, glows: Glow[], style: NetworkStyle): void {
-  context.shadowColor = `rgb(${style.colour})`;
-  for (const glow of glows) {
-    context.fillStyle = `rgba(${style.colour}, ${glowOpacity(glow.strength, style.nodeOpacity, style.glow)})`;
-    context.shadowBlur = glow.strength * style.glow.blur;
-    context.beginPath();
-    context.arc(glow.at.x, glow.at.y, glowRadius(glow.strength, style.nodeRadius, style.glow), 0, 2 * Math.PI);
-    context.fill();
+function drawNodes(context: CanvasRenderingContext2D, { mesh, scale }: Scene, style: NetworkStyle): void {
+  for (const node of mesh.nodes) {
+    const { radius, opacity } = style.nodes[node.level]!;
+    const { size, light } = lookAtDepth(node.depth, style);
+    fillDot(context, node, radius * size * scale, paint(style.point, Math.min(1, opacity * light)));
   }
-  context.shadowBlur = 0;
 }
 
-// Rises from the faint opacity of a resting node to the full glow as the cursor comes closer.
-function glowOpacity(strength: number, restingOpacity: number, glow: GlowStyle): number {
-  return restingOpacity + strength * (glow.opacity - restingOpacity);
-}
-
-// Grows from the size of a resting node to the full glow radius as the cursor comes closer.
-function glowRadius(strength: number, restingRadius: number, glow: GlowStyle): number {
-  return restingRadius + strength * (glow.radius - restingRadius);
+// A node grows and brightens with its light.
+function drawLitNodes(context: CanvasRenderingContext2D, { lit, scale }: Scene, style: NetworkStyle): void {
+  for (const { node, light } of lit) {
+    const radius = style.nodes[node.level]!.radius * lookAtDepth(node.depth, style).size;
+    fillDot(context, node, (radius + style.lit.growth * light) * scale, paint(style.point, style.lit.opacity * light));
+  }
 }

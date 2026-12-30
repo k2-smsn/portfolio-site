@@ -10,6 +10,11 @@ export function headingTo(from: SpacePoint, to: SpacePoint): SpacePoint {
   return toLengthOne({ x: to.x - from.x, y: to.y - from.y, z: to.z - from.z });
 }
 
+// The way from one point to another, as a point seen from the first one.
+export function wayBetween(from: SpacePoint, to: SpacePoint): SpacePoint {
+  return add(to, from, -1);
+}
+
 // The point that lies this far from another along a heading.
 export function pointAlong(from: SpacePoint, heading: SpacePoint, distance: number): SpacePoint {
   return add(from, heading, distance);
@@ -35,6 +40,13 @@ export function turnAround(point: SpacePoint, centre: SpacePoint, heading: Space
 export function turnsAround(point: SpacePoint, centre: SpacePoint, heading: SpacePoint): { centre: SpacePoint; radius: number } {
   const { along, aside } = placeAround(point, centre, heading);
   return { centre: add(centre, along, 1), radius: lengthOf(aside) };
+}
+
+// Where a point stands beside a straight line through `centre` along a heading: how far along the line, how far out from it,
+// and the heading from the line to the point.
+export function placeBeside(point: SpacePoint, centre: SpacePoint, heading: SpacePoint): { along: number; radius: number; side: SpacePoint } {
+  const { along, aside } = placeAround(point, centre, heading);
+  return { along: dotProduct(along, heading), radius: lengthOf(aside), side: toLengthOne(aside) };
 }
 
 // How far a point must turn around a straight line, as in `turnAround`, to stand on the same side of it as another point.
@@ -75,7 +87,7 @@ function crossProduct(a: SpacePoint, b: SpacePoint): SpacePoint {
   return { x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x };
 }
 
-function dotProduct(a: SpacePoint, b: SpacePoint): number {
+export function dotProduct(a: SpacePoint, b: SpacePoint): number {
   return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 

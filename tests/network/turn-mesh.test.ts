@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildMesh } from "../../src/lib/network/build-mesh";
+import { lookAtDepth } from "../../src/lib/network/look-at-depth";
 import { networkSettings } from "../../src/lib/network/network-settings";
 import type { MeshNode } from "../../src/lib/network/network-types";
 import { reachOn } from "../../src/lib/network/on-screen";
@@ -71,7 +72,7 @@ describe("turnMesh", () => {
     for (const { level, out } of still) expect(out === 0).toBe(level === 0);
     mesh.branches.flatMap(({ growths }) => growths).forEach(({ to }, index) => {
       const { depth, out } = still[mesh.line.length + index]!;
-      expect(out > to.out).toBe(depth > 0.6);
+      expect(out > to.out).toBe(lookAtDepth(depth, networkSettings).size > 1);
     });
   });
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SpacePoint } from "../../src/lib/network/network-types";
-import { angleBetween, distanceInSpace, headingTo, leanFrom, middleOf, pointAlong, shareBeside, turnAround, turnsAround } from "../../src/lib/network/space-math";
+import { angleBetween, distanceInSpace, headingTo, leanFrom, middleOf, placeBeside, pointAlong, shareBeside, turnAround, turnsAround, wayBetween } from "../../src/lib/network/space-math";
 
 const dot = (a: SpacePoint, b: SpacePoint) => a.x * b.x + a.y * b.y + a.z * b.z;
 const start = { x: 1, y: 2, z: 3 };
@@ -16,6 +16,24 @@ describe("headingTo", () => {
 
   it("gives a usable number for two places that are the same", () => {
     expect(headingTo(start, start)).toEqual({ x: 0, y: 0, z: 0 });
+  });
+});
+
+describe("wayBetween", () => {
+  it("is the way from the first place to the second", () => {
+    expect(wayBetween(start, { x: 3, y: 5, z: 1 })).toEqual({ x: 2, y: 3, z: -2 });
+  });
+});
+
+describe("placeBeside", () => {
+  it("says how far along a line and how far out a point stands, which leads back to the point", () => {
+    const heading = headingTo({ x: 0, y: 0, z: 0 }, { x: 2, y: 1, z: 0 });
+    const centre = { x: 5, y: 5, z: 5 };
+    const { along, radius, side } = placeBeside(start, centre, heading);
+    const back = pointAlong(pointAlong(centre, heading, along), side, radius);
+    expect(dot(side, heading)).toBeCloseTo(0);
+    expect(radius).toBeGreaterThan(0);
+    for (const axis of ["x", "y", "z"] as const) expect(back[axis]).toBeCloseTo(start[axis]);
   });
 });
 

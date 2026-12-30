@@ -4,7 +4,7 @@ import type { DepthRange, NetworkSettings, NetworkStyle } from "./network-types"
 // WHAT DISTANCE DOES
 // How much larger and brighter than usual the farthest and the nearest things are drawn. The mesh is built with the same
 // numbers, so the branches are seen from the same place as the nodes and lines on them.
-const depth: DepthRange = { far: { size: 0.5, light: 0.55 }, near: { size: 3, light: 1.4 } };
+const depth: DepthRange = { far: { size: 0.62, light: 0.7 }, near: { size: 2.1, light: 1.4 } };
 
 // HOW THE MESH IS BUILT AND HOW IT MOVES
 // Everything is built around the `centreLine`, which is always the same.
@@ -13,14 +13,18 @@ const depth: DepthRange = { far: { size: 0.5, light: 0.55 }, near: { size: 3, li
 // look on every screen.
 // The mesh is seen from `eyeDistance` away. A shorter distance makes near branches larger against far ones.
 // The centre line gets thinner from the start to the end of its `lineTaper`, and every branch thins down to a share of
-// `branchTaper` at its tip.
-// Branches on the centre line are about `branchLength` long where the line has its usual thickness, and a fork is
+// `branchTaper` at its tip. Nodes get smaller with it.
+// Far branches are built larger than near ones, which makes up for a part of how small they look: `evenness` is 0 for none
+// of it and 1 for all.
+// Branches on the centre line are about `branchLength` long at the usual size, and a fork is
 // `forkLength` of what is left of its branch, each give or take a share of `lengthEdge`. `branchJoints` is how many
 // joints a branch on the line has, and then a fork of it. At each joint but the last a fork leaves with a chance of
 // `forkChance`. Branches lean `lean` radians off the one they grow from, give or take `leanEdge`, and bend by `crook`
-// at every joint.
-// Threads join nodes of different branches while they are less than `threadLength` apart in space. A node has
-// `threadsPerNode` of them at most.
+// at every joint. After they have grown, their nodes push each other away until each has about `nodeRoom` around it.
+// On the screen nodes still pass in front of each other. There they make room for each other once they are less than
+// `nodeGap` apart.
+// Threads join neighbouring nodes of different branches while they are less than `threadLength` apart in space. A node
+// has `threadsPerNode` of them at most.
 // The branches turn around the centre line at `turnSpeed` turns a second, each the other way than the one before it. A node
 // one reach out on a branch follows about `tipTime` seconds later than the start of the branch, so branches bend as they
 // turn.
@@ -45,18 +49,21 @@ export const networkSettings: NetworkSettings = {
   leastReach: 85,
   fullReach: 200,
   depth,
-  eyeDistance: 2.7,
+  eyeDistance: 3.3,
   lineTaper: { start: 1.25, end: 0.75 },
   branchTaper: 0.65,
-  branchLength: 0.86,
-  forkLength: 1.25,
-  lengthEdge: 0.25,
+  branchLength: 1.22,
+  forkLength: 0.6,
+  lengthEdge: 0.2,
   branchJoints: [3, 1],
-  forkChance: 0.75,
-  lean: 1.05,
+  forkChance: 0.6,
+  lean: 0.8,
   leanEdge: 0.2,
   crook: 0.2,
-  threadLength: 1,
+  evenness: 0.6,
+  nodeRoom: 0.33,
+  nodeGap: 0.24,
+  threadLength: 0.8,
   threadsPerNode: 3,
   rebuildShare: 0.2,
   turnSpeed: 0.03,
@@ -73,7 +80,7 @@ export const networkSettings: NetworkSettings = {
   faceSpeed: 0.15,
   faceTime: 1.5,
   pullDistance: 3.5,
-  pullLength: 0.36,
+  pullLength: 0.33,
   pullGrip: 0.3,
   pullHold: 0.12,
   lineHold: 0.55,
@@ -98,9 +105,9 @@ export const networkStyle: NetworkStyle = {
     { opacity: 0.15, width: 1.3 },
   ],
   nodes: [
-    { opacity: 0.42, radius: 3.5 },
-    { opacity: 0.34, radius: 2.6 },
-    { opacity: 0.3, radius: 2.1 },
+    { opacity: 0.42, radius: 3.6 },
+    { opacity: 0.34, radius: 3.5 },
+    { opacity: 0.3, radius: 3.5 },
   ],
   lit: { opacity: 1, growth: 0.8 },
 };

@@ -10,30 +10,32 @@ The code calls all the nodes and lines together the mesh.
 ## What it does
 
 - **Shape.** The centre line comes in from the left edge, just below the bar at the top of the page, and leaves through
-  the bottom near the right corner. It is the main branch, and it gets thinner on the way. A branch grows from every turn
-  of it, leans forward and forks into smaller ones. Every bend, fork and tip is a node. Lines are straight and joints are
-  sharp. Away from the branches the screen stays black.
-- **Threads.** Fine lines join some nodes of different branches while those are near each other, so triangles form here
-  and there. They fade in and out as the branches turn past each other. A node has three at most, and at any moment
-  about half of the nodes have none, so the mesh stays open and still looks like a branch of a tree.
-- **Look.** Thin lines and small round points on black, in the smoke white of the text but much fainter, so the white looks
-  flat and muted. Nothing glows: the centre line stands out only because it is thicker and a little brighter.
+  the bottom near the right corner. It is the main branch, and it gets thinner on the way. A branch grows from every
+  turn of it, leans forward and forks into smaller ones. Every bend, fork and tip is a node. The nodes stand evenly
+  around the line, and they get smaller towards the tips. Lines are straight and joints are sharp. Away from the
+  branches the screen stays black.
+- **Threads.** Fine lines join neighbouring nodes of different branches while those are near each other, so clean
+  triangles form here and there. They fade in and out as the branches turn past each other. A node has three at most,
+  and at any moment about half of the nodes have none, so the mesh stays open and still looks like a branch of a tree.
+- **Look.** Thin lines and small round points on black, in the smoke white of the text but much fainter, so the white
+  looks flat and muted. Nothing glows: the centre line stands out only because it is thicker and a little brighter.
 - **Depth.** The branches stand all the way round the line, as on a real tree. One that comes towards the viewer gets
   larger and brighter, one that goes away gets smaller and fainter, and both look shorter than one that lies across. The
-  centre line winds towards the viewer and away as well, so its branches are large in some places and small in others.
+  centre line winds towards the viewer and away as well, so its branches are somewhat larger in some places than in
+  others.
 - **Movement.** The branches turn around the centre line, about once in half a minute, and each turns the other way than
-  the ones next to it. So at any moment some come forward while others go behind. Slow bends run down the line. They move
-  the line a little and carry the branches along, which sway more towards their tips. The branches are not stiff: their
-  tips follow later than the rest, so they bend as they move. Near ones move further than far ones, as they would seem to
-  in space.
+  the ones next to it. So at any moment some come forward while others go behind. Slow bends run down the line. They
+  move the line a little and carry the branches along, which sway more towards their tips. The branches are not stiff:
+  their tips follow later than the rest, so they bend as they move. Near ones move further than far ones, as they would
+  seem to in space. Nodes that pass in front of each other swerve a little, so two never look like one.
 - **Cursor.** Nodes near the cursor grow and brighten up to full white, the more so the nearer they are. They light up
   slowly and fade as slowly when the cursor moves on or leaves. This is the only bright thing in the mesh.
 - **Facing the cursor.** Branches in a wide area around the cursor turn around the line until they face it, and stay
   there while it does. Half a turn takes about five seconds, and the tips trail in after one or two more. They stop
   without a bounce. When the cursor moves on they go back to turning as before, from where they are.
 - **Leaning to the cursor.** The same branches also lean towards the cursor a little, like soft rubber. The centre line
-  holds them back, so the tips move the most: usually up to about 50 pixels on a desktop. The line itself is dragged along
-  by about 10. The lean builds up softly and settles as softly, in a little over two seconds.
+  holds them back, so the tips move the most: usually up to about 50 pixels on a desktop. The line itself is dragged
+  along by about 10. The lean builds up softly and settles as softly, in a little over two seconds.
 
 ## Staying in the background
 
@@ -59,21 +61,28 @@ Show animations in Windows** is off. To see the full speed on such a machine, tu
 
 `buildMesh` in `src/lib/network/build-mesh.ts` builds a mesh in space once for each visit.
 
-1. **Centre line.** Its turns are the list in `centre-line.ts`, as shares of the width and the height of the screen. So the
-   line is the same on every visit and is stretched to fit every screen. It was drawn to stay clear of the project nodes
-   in the opening view of the graph, on a phone and on a desktop. It can pass behind the name of a project, where the
-   mesh fades out.
-2. **Into space.** `intoSpace` finds the place in space where each turn of the line is seen at its spot on the screen and
-   at its depth.
+1. **Centre line.** Its turns are the list in `centre-line.ts`, as shares of the width and the height of the screen. So
+   the line is the same on every visit and is stretched to fit every screen. It was drawn to stay clear of the project
+   nodes in the opening view of the graph, on a phone and on a desktop. It can pass behind the name of a project, where
+   the mesh fades out.
+2. **Into space.** `intoSpace` finds the place in space where each turn of the line is seen at its spot on the screen
+   and at its depth.
 3. **Branches.** `growBranches` grows a branch from every turn except the two ends. It leans forward off the line, and
    each one leaves on another side than the one before it, 2.4 radians further round. That is the angle between the
    leaves of most plants, and it never comes back to the same side. A branch bends a little at every joint, away from
-   the fork that leaves it there. Forks grow by the same rules as the branches on the line. Pieces and forks get shorter
-   and thinner on the way to the tip, and thick parts of the line carry longer branches than thin ones.
-4. **Lines.** Every piece of the line and of the branches becomes a line between two nodes. These are always there.
-5. **Threads.** `pickThreads` picks which nodes a thread may ever join. It takes the pairs of nodes whose ways around
-   the line come near each other, goes through them in random order, and keeps a pair while both nodes have fewer than
-   `threadsPerNode`. Because the pick is made once, no thread jumps from one node to another.
+   the fork that leaves it there. Forks grow by the same rules as the branches on the line. Forks get shorter and all
+   parts thinner on the way to the tip. Branches far from the viewer are built larger than near ones, which makes up for
+   a part of how small they look (`evenness`).
+4. **Spreading out.** `spreadBranches` moves the nodes of the branches until they stand evenly. In each of 40 rounds,
+   nodes that are nearer to each other than `nodeRoom` push each other away, and every piece of a branch pulls its two
+   ends back to the length it grew with. Each node goes round the line on a circle, so what counts is how near two
+   circles are. That keeps nodes apart all the way round. They only move along the line and towards it or away from it,
+   so the branches still stand on all sides.
+5. **Lines.** Every piece of the line and of the branches becomes a line between two nodes. These are always there.
+6. **Threads.** `pickThreads` picks which nodes a thread may ever join. It takes the pairs of nodes whose ways around
+   the line come near each other and leaves out those with another node between them, so threads hardly ever cross. Then
+   it goes through them from the nearest on and keeps a pair while both nodes have fewer than `threadsPerNode`. Because
+   the pick is made once, no thread jumps from one node to another.
 
 All lengths are shares of the reach, which follows the size of the screen (`reachOn`), so the mesh looks the same on a
 phone and on a large screen.
@@ -89,7 +98,7 @@ near things also move away from the middle and far ones towards it (`perspective
 `depth` numbers as it is drawn with, so places and sizes always agree.
 
 Each node also has a `thickness`, which is how thick its branch is there. A line runs from the thickness of one node to
-that of the next.
+that of the next, and a node is drawn as much smaller as its branch is thinner.
 
 `lookAtDepth` gives the size and the brightness at a depth. Sizes follow the rule of perspective, where something half as
 far away looks twice as large, so most nodes are small and only a few are clearly large. `cutLinks` cuts every line into
@@ -98,7 +107,7 @@ runs smoothly from far to near.
 
 ## How it moves
 
-Each frame moves the mesh in five steps.
+Each frame moves the mesh in six steps.
 
 1. **How far to turn.** `turnBranches` keeps the angle and the speed of each branch where it leaves the line, and the
    angle of its tip, which follows about `tipTime` later. Left alone, a branch roams around the line at `turnSpeed`, the
@@ -108,17 +117,21 @@ Each frame moves the mesh in five steps.
    cursor is. The hold is also weak on branches with the cursor straight ahead or behind along the line, because no side
    of the line is nearer to it there.
 2. **Turning.** `turnMesh` turns every branch around the part of the line it grows from. The further out a node is, the
-   nearer its angle is to that of the tip, so the branch bends while it turns and straightens when it stops. `ontoScreen`
-   works out where the viewer sees each node and how near it is. From there on the mesh is flat, and every node keeps its
-   `depth` and how far `out` on its branches it is.
+   nearer its angle is to that of the tip, so the branch bends while it turns and straightens when it stops.
+   `ontoScreen` works out where the viewer sees each node and how near it is. From there on the mesh is flat, and every
+   node keeps its `depth` and how far `out` on its branches it is.
 3. **Threads.** `showThreads` finds the picked pairs that are near each other at this moment. A thread shows fully up to
    half of `threadLength` and fades to nothing over the other half. The distance is measured in space, so two nodes that
    only look near each other, with one far behind the other, are not joined.
 4. **Sway.** `swayMesh` moves all nodes along one random curve, `smoothNoise`. A node reads the curve at a place that
-   depends on how far down the line and how far out on its branch it is, and on the time. So each part of the mesh does what
-   the one before it did a moment earlier. The line swings by up to `lineSway`, and nodes swing more the further out they
-   are. The curve has no corners and never halts, which keeps the movement even.
-5. **Pull.** `pullMesh` leans the branches towards the cursor. Three things pull on every node: the cursor, the nodes
+   depends on how far down the line and how far out on its branch it is, and on the time. So each part of the mesh does
+   what the one before it did a moment earlier. The line swings by up to `lineSway`, and nodes swing more the further
+   out they are. The curve has no corners and never halts, which keeps the movement even.
+5. **Making room.** `keepApart` moves nodes apart that are nearer to each other on the screen than `nodeGap`. The
+   branches turn in space, so nodes keep passing in front of each other, and without this two would often look like one.
+   The push grows softly and is gone when two nodes are in the same spot, so they swerve around each other without a
+   jump. The line keeps its place.
+6. **Pull.** `pullMesh` leans the branches towards the cursor. Three things pull on every node: the cursor, the nodes
    that its branch joins it to, and its own place. The hold of the cursor is strongest on the nodes next to it and fades
    out towards `pullDistance`, so nothing leaps at a cursor that comes near. How far a node can go grows with how far
    out it is, so short branches are not torn out of shape. Threads do not pull, because they come and go. The cursor
@@ -145,9 +158,9 @@ enough to see.
 ## How one frame is made
 
 `NetworkAnimation` in `src/components/background-network/network-animation.ts` runs the loop. Each frame it moves the
-nodes and the lights on (`turnBranches`, `turnMesh`, `showThreads`, `swayMesh`, `pullMesh`, `easePulls`, `easeLights`),
-finds the lit nodes (`findLit`) and draws from back to front with `drawNetwork`: the lines from far to near, the nodes,
-and the lit nodes once more to brighten them.
+nodes and the lights on (`turnBranches`, `turnMesh`, `showThreads`, `swayMesh`, `keepApart`, `pullMesh`, `easePulls`,
+`easeLights`), finds the lit nodes (`findLit`) and draws from back to front with `drawNetwork`: the lines from far to
+near, the nodes, and the lit nodes once more to brighten them.
 
 The number of pieces is what a frame costs most, so a line is only cut where its shade changes. Each piece is filled on
 its own, because one fill for pieces all over the screen is much slower, and so is a gradient for each line. The
@@ -166,8 +179,8 @@ Every number that changes the feel is in `src/lib/network/network-settings.ts`.
 | `reachShare`, `leastReach` | How large the whole mesh is around its line, and how large at least on a small screen. |
 | `fullReach` | Below this reach nodes and lines are drawn smaller. |
 | `eyeDistance` | How far away the viewer is. Less makes near branches larger against far ones, but the nearest ones soon reach far across the screen. |
-| `lineTaper` | How thick the centre line is at its start and its end. It also sets how long the branches are there. |
-| `branchTaper` | How much of its thickness a branch has left at its tip. |
+| `lineTaper` | How thick the centre line is at its start and its end, and the branches and nodes there with it. |
+| `branchTaper` | How much of its thickness a branch has left at its tip. The nodes get smaller with it. |
 | `branchLength` | How long the branches on the centre line are. |
 | `forkLength` | How long a fork is against what is left of its branch. |
 | `lengthEdge` | How uneven the lengths are. |
@@ -175,6 +188,9 @@ Every number that changes the feel is in `src/lib/network/network-settings.ts`.
 | `forkChance` | How often a joint has a fork. |
 | `lean`, `leanEdge` | How far branches lean off the one they grow from, in radians, and how uneven that is. Less makes them hug it. |
 | `crook` | How much a branch bends at every joint. |
+| `evenness` | How much larger far branches are built, so that they do not look like tiny twigs. At 1 they look as long as near ones, at 0 as short as distance makes them. |
+| `nodeRoom` | How much room every node keeps around it in space. More spreads the nodes more evenly, until there is no room left for it. |
+| `nodeGap` | How near two nodes must be on the screen to make room for each other. At 0 they pass right in front of each other. |
 | `threadLength` | How near each other two nodes must be for a thread to join them. More gives longer and more threads. |
 | `threadsPerNode` | How many threads a node can have at most. At 0 there are none. |
 | `rebuildShare` | How much a resize may change the width or height before a new mesh is built. |
@@ -210,13 +226,16 @@ farthest and the nearest things are drawn: move `far` and `near` further apart f
 some of unusual shapes: the centre line is always the same, whole and clear of the bar at the top of the page, every
 branch leads back to it, there are branches nearer and farther than the line, and they stay around it. The growth is
 checked in space: branches lean forward, stand on all sides of the line, and get thinner and shorter towards the tips.
-The threads are checked for joining only nodes that no branch joins, for keeping to their number for each node, for
-leaving many nodes without one at any moment, and for coming and going without jumps. The perspective is checked for
-making near things large and for leaving the centre line where it was drawn. The turning is checked for leaving the line
-in its place, for coming round to the start, and for having branches that come and others that go at any moment. The branches are checked for roaming opposite ways, for
-facing the cursor wherever it is near, for never turning past it and back, for keeping to their top speed without jumps,
-for roaming on when it is gone, for tips that follow later and never the wrong way, and for being about as fast at every
-frame rate. The sway is checked for running down the line, for moving the line less than the branches and never apart
-from them, for staying in its bounds and never jumping. The pull is checked for moving tips the most and the line only a
+The spreading is checked for leaving hardly any nodes close together, for keeping the length of the pieces and the side
+on which each node stands, and for settling. The threads are checked for joining only neighbours that no branch joins,
+for keeping to their number for each node, for leaving many nodes without one at any moment, and for coming and going
+without jumps. The perspective is checked for making near things large and for leaving the centre line where it was
+drawn. The turning is checked for leaving the line in its place, for coming round to the start, and for having branches
+that come and others that go at any moment. The branches are checked for roaming opposite ways, for facing the cursor
+wherever it is near, for never turning past it and back, for keeping to their top speed without jumps, for roaming on
+when it is gone, for tips that follow later and never the wrong way, and for being about as fast at every frame rate.
+The sway is checked for running down the line, for moving the line less than the branches and never apart from them, for
+staying in its bounds and never jumping. The room that nodes make is checked for leaving the line and far nodes alone
+and for never jumping while one node passes another. The pull is checked for moving tips the most and the line only a
 little, for never bouncing or going past its limit, for coming home, and for bending branches without pulling them out
 of shape. The lights of the cursor are checked for being as slow at every frame rate. Run them with `npm test`.

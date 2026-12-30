@@ -90,15 +90,18 @@ src/
       on-screen.ts              places and lengths that follow the size of the screen
       centre-line.ts            the turns of the centre line, which is the same on every visit and screen
       grow-branches.ts          branches that grow from the line in space, with their forks
+      spread-branches.ts        moves the nodes of the branches apart until they stand evenly around the line
       perspective.ts            where something in space is seen on the screen, and the other way round
       space-math.ts             directions and points in space
       fit-mesh.ts               keeps the mesh on a small resize and builds a new one on a large one
       stretch-mesh.ts           moves a kept mesh onto the resized screen
       turn-branches.ts          how far each branch has turned: roaming round the line, or facing the cursor near it
       turn-mesh.ts              the branches turned around the line, as seen on the screen
-      pick-threads.ts           which nodes of different branches a thread may join, a few for each node
+      turn-paths.ts             the circle each node goes round on, and how near two of them come
+      pick-threads.ts           which neighbouring nodes of different branches a thread may join, a few for each node
       show-threads.ts           the threads that show at a moment, between nodes that are near each other
       sway-mesh.ts              random bends running through the line and the branches
+      keep-apart.ts             nodes that make room for each other where they pass on the screen
       pull-mesh.ts              the pull of the cursor: soft rubber, held back by the centre line
       ease-pulls.ts             the lean that follows the pull a little later, so it starts softly
       smooth-noise.ts           the random curve the mesh sways along
@@ -159,8 +162,8 @@ docs/                           how each part works in more detail
 
 Each operation is its own small function. A composing function at the top of each file only calls those parts
 in order, so it reads like a table of contents. For example, `buildMesh` in `src/lib/network/build-mesh.ts`
-reads as: place the centre line, grow branches from it, join them with lines. A function gets its own file when it has
-parts of its own that its caller does not use.
+reads as: place the centre line, grow branches from it, spread them out, join them with lines. A function gets its
+own file when it has parts of its own that its caller does not use.
 
 Code that needs the browser, such as the canvas and pointer events, is kept apart from the maths, so the maths
 runs in plain unit tests.

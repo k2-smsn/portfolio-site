@@ -2,6 +2,7 @@ import { easeLights } from "@/lib/network/ease-lights";
 import { easePulls } from "@/lib/network/ease-pulls";
 import { findLit } from "@/lib/network/find-lit";
 import { fitMesh, type BuiltMesh } from "@/lib/network/fit-mesh";
+import { keepApart } from "@/lib/network/keep-apart";
 import { networkSettings, networkStyle } from "@/lib/network/network-settings";
 import type { Area, Mesh, MeshNode, Point } from "@/lib/network/network-types";
 import { reachOn, scaleOn } from "@/lib/network/on-screen";
@@ -17,8 +18,8 @@ import { drawNetwork, type Scene } from "./draw-network";
 // Runs the background mesh on one canvas. A class fits here because the loop has to remember the mesh, the pointer, the
 // lights, the turns and the pulls between frames, and `stop` has to undo everything `start` set up.
 // Every visit gets a mesh of its own. Its branches turn around the centre line and all of it sways, and the branches near
-// the cursor light up, turn to face it and lean towards it a little. When the visitor asks for reduced motion the branches turn and
-// sway much slower. Windows asks every site for reduced motion when "Show animations in Windows" is off.
+// the cursor light up, turn to face it and lean towards it a little. When the visitor asks for reduced motion the
+// branches turn and sway much slower. Windows asks every site for reduced motion when "Show animations in Windows" is off.
 // The browser already pauses animation frames in a hidden tab, so the loop needs no check of its own for that.
 export class NetworkAnimation {
   private readonly context: CanvasRenderingContext2D;
@@ -84,6 +85,7 @@ export class NetworkAnimation {
 
   // The branches turn first and then sway along the random curve that the seed picks. They turn on the screen that the mesh
   // was built for, so the pointer is moved there as well. Threads show between nodes that the turning brings together.
+  // Nodes that pass in front of each other make room, before the cursor pulls on them.
   private moveMesh({ mesh, area }: BuiltMesh, seconds: number): Mesh {
     const [eye, reach] = [eyeOn(area, networkSettings), reachOn(area, networkSettings)];
     const pointer = this.pointer && stretchPoint(this.pointer, this.area, area);
@@ -91,7 +93,8 @@ export class NetworkAnimation {
     const turned = turnMesh(mesh, this.turns, eye, reach);
     const threads = showThreads(mesh.threads, turned, eye, networkSettings.threadLength * reach);
     const swayed = swayMesh(stretchMesh(turned, area, this.area), this.area, seconds * this.pace, this.seed, networkSettings);
-    return { nodes: this.pullNodes({ nodes: swayed, links: mesh.links }, seconds), links: [...mesh.links, ...threads] };
+    const nodes = keepApart(swayed, networkSettings.nodeGap * reachOn(this.area, networkSettings));
+    return { nodes: this.pullNodes({ nodes, links: mesh.links }, seconds), links: [...mesh.links, ...threads] };
   }
 
   // The pull is worked out from places without a pull in them, or it would chase itself.

@@ -62,6 +62,9 @@ export interface NetworkSettings {
   lean: number;
   leanEdge: number;
   crook: number;
+  evenness: number;
+  nodeRoom: number;
+  nodeGap: number;
   threadLength: number;
   threadsPerNode: number;
   rebuildShare: number;

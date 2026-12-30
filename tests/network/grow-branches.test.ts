@@ -5,7 +5,7 @@ import type { NetworkSettings, SpacePoint } from "../../src/lib/network/network-
 import { seededRandom } from "../../src/lib/network/seeded-random";
 
 // A straight line to the right through space, and what grows from it on many visits.
-const line: Joint[] = Array.from({ length: 22 }, (_, index) => ({ at: { x: index * 50, y: 0, z: 0 }, level: 0, thickness: 1, out: 0 }));
+const line: Joint[] = Array.from({ length: 22 }, (_, index) => ({ at: { x: index * 50, y: 0, z: 0 }, level: 0, thickness: 1, out: 0, scale: 1 }));
 const branchesOf = (change: Partial<NetworkSettings> = {}, seed = 1) => growBranches(line, 100, { ...networkSettings, ...change }, seededRandom(seed));
 const grow = (change: Partial<NetworkSettings> = {}, seed = 1) => branchesOf(change, seed).flatMap(({ growths }) => growths);
 const visits = Array.from({ length: 20 }, (_, seed) => grow({}, seed));
@@ -80,8 +80,11 @@ describe("growBranches", () => {
     expect(grow({ branchJoints, forkChance: 0 })).toHaveLength(20 * 3);
   });
 
-  it("carries longer branches where the line is thick", () => {
-    const thick = growBranches(line.map((joint) => ({ ...joint, thickness: 2 })), 100, networkSettings, seededRandom(1))[0]!.growths;
-    expect(lengthOf(thick[0]!)).toBeCloseTo(2 * lengthOf(grow()[0]!));
+  it("grows a whole branch larger where the scale of the line is larger", () => {
+    const large = growBranches(line.map((joint) => ({ ...joint, scale: 2 })), 100, networkSettings, seededRandom(1))[0]!.growths;
+    large.forEach((piece, index) => {
+      expect(lengthOf(piece)).toBeCloseTo(2 * lengthOf(grow()[index]!));
+      expect(piece.to.scale).toBe(2);
+    });
   });
 });

@@ -3,11 +3,13 @@ import type { NetworkSettings, Random, SpacePoint } from "./network-types";
 import { headingTo, leanFrom, middleOf, pointAlong } from "./space-math";
 
 // A place in space where a branch bends, forks or ends. `out` is how far along the branches it is from the centre line.
+// `scale` is how large the branches are built there, where 1 is as usual.
 export interface Joint {
   at: SpacePoint;
   level: number;
   thickness: number;
   out: number;
+  scale: number;
 }
 
 // A straight piece of a branch.
@@ -27,12 +29,12 @@ export interface Branch {
 
 // Grows branches from every turn of the centre line except its ends, the way they grow on a tree. Each leans forward
 // and leaves the line on another side than the one before it, so they stand all the way round it: some rise, some hang,
-// some come towards the viewer and some go away. Thick parts of the line carry longer branches than thin ones.
+// some come towards the viewer and some go away.
 export function growBranches(line: Joint[], reach: number, settings: NetworkSettings, random: Random): Branch[] {
   const firstRound = random() * 2 * Math.PI;
   return line.slice(1, -1).map((from, index) => {
     const heading = headingTo(line[index]!.at, line[index + 2]!.at);
-    const length = settings.branchLength * reach * from.thickness;
+    const length = settings.branchLength * reach * from.scale;
     const sprout = sproutFrom(from, heading, length, firstRound + index * NEXT_ROUND, settings, random);
     const growths = growBranch(sprout, settings, random);
     return { foot: from.at, heading, middle: middleOf(growths.map(({ to }) => to.at)), growths };
@@ -77,20 +79,15 @@ function growBranch(sprout: Sprout, settings: NetworkSettings, random: Random): 
 
 function nextJoint({ from, level, heading, length, joints }: Sprout, { branchJoints, branchTaper }: NetworkSettings): Joint {
   const thickness = from.thickness * branchTaper ** (1 / branchJoints[level - 1]!);
-  const piece = length * shareOfNext(joints);
-  return { at: pointAlong(from.at, heading, piece), level, thickness, out: from.out + piece };
-}
-
-// How much of the length that is left goes to the next piece. Pieces get shorter on the way to the tip.
-function shareOfNext(joints: number): number {
-  return Math.min(1, 1.2 / joints);
+  const piece = length / joints;
+  return { at: pointAlong(from.at, heading, piece), level, thickness, out: from.out + piece, scale: from.scale };
 }
 
 // What is left of a branch after its next joint. It bends away from the side where the fork leaves it.
 function restOf(sprout: Sprout, from: Joint, { crook }: NetworkSettings): Sprout {
   const round = sprout.round + NEXT_ROUND;
   const heading = leanFrom(sprout.heading, crook, round + Math.PI);
-  return { ...sprout, from, heading, round, length: sprout.length * (1 - shareOfNext(sprout.joints)), joints: sprout.joints - 1 };
+  return { ...sprout, from, heading, round, length: sprout.length * (1 - 1 / sprout.joints), joints: sprout.joints - 1 };
 }
 
 // The fork at the start of the rest of a branch, if there is one. Its length follows that of the rest, so forks get shorter

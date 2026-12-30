@@ -1,8 +1,9 @@
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import { nodeOf } from "@/lib/graph/graph-tree";
 import type { FocusLayout, GraphTree, Point } from "@/lib/graph/graph-types";
-import { distanceBetween } from "@/lib/network/network-math";
-import { colourOf, NODE_COLOUR, type ColourKey } from "./node-colours";
+import { colourOf, type ColourKey } from "./node-colours";
+import { Pulse } from "./Pulse";
 
 type EdgesProps = {
   tree: GraphTree;
@@ -24,14 +25,16 @@ export function GraphEdges({ tree, focusId, layout, calm }: EdgesProps) {
   const colourAt = (id: string) => colourOf(nodeOf(tree, id));
   const ring = ringLines(focusId, layout, colourAt);
   return (
-    <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible">
-      <AnimatePresence>
-        {[...ring, ...satelliteLines(layout, colourAt)].map((line) => (
-          <EdgeLine key={line.key} line={line} calm={calm} />
-        ))}
-      </AnimatePresence>
-      {!calm && ring.map((line, index) => <Pulse key={pulseKey(line)} line={line} order={index} />)}
-    </svg>
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+      <svg className="absolute inset-0 h-full w-full overflow-visible">
+        <AnimatePresence>
+          {[...ring, ...satelliteLines(layout, colourAt)].map((line) => (
+            <EdgeLine key={line.key} line={line} calm={calm} />
+          ))}
+        </AnimatePresence>
+      </svg>
+      {!calm && ring.map((line, index) => <Pulse key={pulseKey(line)} from={line.from} to={line.to} colour={line.toColour} order={index} />)}
+    </div>
   );
 }
 
@@ -79,7 +82,7 @@ function EdgeLine({ line, calm }: { line: Line; calm: boolean }) {
   const look = LOOKS[line.look];
   const collapsed = { x1: line.from.x, y1: line.from.y, x2: line.from.x, y2: line.from.y, opacity: 0 };
   return (
-    <motion.line
+    <m.line
       className="stroke-smoke"
       strokeDasharray={look.dash}
       initial={collapsed}
@@ -87,41 +90,5 @@ function EdgeLine({ line, calm }: { line: Line; calm: boolean }) {
       exit={{ ...collapsed, transition: { duration: calm ? 0 : 0.25 } }}
       transition={calm ? { duration: 0 } : GLIDE}
     />
-  );
-}
-
-// PULSES
-// A pulse runs the length of its line, then rests out of sight before the next run. The browser animates it on its
-// own with SVG animation, so it costs no script on any frame. Every line has the same pulse speed, and each line
-// starts at a different point of the cycle so the pulses do not march in step.
-const PULSE_SPEED = 110;
-const PULSE_REST = 1.4;
-
-function Pulse({ line, order }: { line: Line; order: number }) {
-  const { from, to } = line;
-  const travel = Math.max(0.5, distanceBetween(from, to) / PULSE_SPEED);
-  const cycle = travel + PULSE_REST;
-  const moving = (travel / cycle).toFixed(3);
-  const begin = `${-((order * 0.61) % cycle).toFixed(2)}s`;
-  return (
-    <circle r={3.5} className={NODE_COLOUR[line.toColour].pulse} opacity={0}>
-      <animateMotion
-        path={`M ${from.x} ${from.y} L ${to.x} ${to.y}`}
-        dur={`${cycle}s`}
-        begin={begin}
-        repeatCount="indefinite"
-        keyPoints="0;1;1"
-        keyTimes={`0;${moving};1`}
-        calcMode="linear"
-      />
-      <animate
-        attributeName="opacity"
-        values="0;0.9;0.9;0;0"
-        keyTimes={`0;0.08;${(Number(moving) * 0.85).toFixed(3)};${moving};1`}
-        dur={`${cycle}s`}
-        begin={begin}
-        repeatCount="indefinite"
-      />
-    </circle>
   );
 }

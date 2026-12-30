@@ -37,6 +37,7 @@ src/
     globals.css                 the colours (black page, smoke text, one hue per kind of node), the fonts, the root size that scales the text, and the navigation bar height
     layout.tsx                  fonts, page title, description and link preview tags
     page.tsx                    the home page: checks and loads the projects while the site is built, then the bar and the 3 sections
+    snippets/[file]/route.ts    one file for each project with its highlighted code, such as `/snippets/org-events.json`, made while the site is built
     projects/page.tsx           the page of all projects: a card for each one, with a link home
     not-found.tsx               the 404 page, with the background web and a link home
     icon.svg                    the browser tab icon: the owner's node joined to the three branch colours
@@ -68,14 +69,19 @@ src/
       ProjectGraph.tsx          builds the node tree, holds the node in focus, Escape goes to the parent while on screen
       graph-focus-request.ts    lets another part of the page ask the graph to open a node
       GraphView.tsx             the focus in the middle and its neighbours around it, gliding as the focus moves
-      FocusPanel.tsx            the node in focus opened up to show its content
+      FirstPanel.tsx            the owner's panel as part of the page itself, so it shows before any script has run
+      FocusPanel.tsx            the node in focus opened up to show its content, once the focus has moved
+      panel-look.ts             the classes every centre panel shares, and the width of each kind
       RootContent.tsx           the inside of the owner's panel: name, headline, intro and résumé
       NeighbourNode.tsx         a parent, child or link node in the ring with its label, or a snippet card
       SatelliteNode.tsx         a ring node's own child, drawn small beside it
       NodeMarker.tsx            the shape of each kind of node, with a second ring for the parent
-      node-colours.ts           the colour classes for each kind of node and each branch topic: marker, ring and pulse
+      node-colours.ts           the colour classes for each kind of node and each branch topic: marker and ring
       GraphEdges.tsx            the lines from the focus to its neighbours, with pulses travelling along them
+      Pulse.tsx                 a small dot that runs along a line, moved by the browser without any script
       SnippetBody.tsx           the inside of a snippet's panel: title, explanation, code and GitHub link
+      use-snippet-code.ts       the code of one snippet, or that it is still loading or could not be loaded
+      snippet-code-files.ts     fetches each project's code file once and keeps it
       use-element-size.ts       an element's measured size, kept up to date
   lib/
     site.ts                     the owner's name, headline, intro, about paragraph, skills, email, GitHub and résumé
@@ -114,6 +120,7 @@ src/
       graph-types.ts            shared types: the node tree and the layout around the focus
       graph-settings.ts         every number that changes how the graph is laid out, grown with the page's text size
       graph-tree.ts             the tree of nodes built from the projects, and the nodes drawn around a focus
+      first-place.ts            the style sheet that puts the owner's panel where the layout will, before any script has run
       layout-focus.ts           places the focus with the ring around it, or a stack on phones, and fits the picture to the screen
       centre-content.ts         a branch or a snippet in the exact middle of the screen, with its cards below the panel
       place-parent.ts           makes the parent give way to centred content: above it, or bent round to its left
@@ -125,13 +132,15 @@ src/
       fan-labels.ts             the side for the label of a node with satellites, clear of its fan and the panel
       nudge.ts                  a fixed nudge for each node, worked out from its id, so the graph looks hand placed
       graph-math.ts             which side of a node its label goes on
-    projects/                   project data: checked, linked and highlighted while the site is built
+    projects/                   project data: checked, linked and its code highlighted while the site is built
       project-schema.ts         the Zod rules every project and snippet must pass, and the shorter ones for a project without snippets
       project-types.ts          the prepared shape the page draws, and the branch names and order
       load-projects.ts          checks every project, then prepares each one; bad data fails the build
       load-catalogue.ts         every project for the page of all projects, the ones in the graph last
       prepare-project.ts        a project's links and its branches in drawing order
-      prepare-snippet.ts        a snippet's GitHub permalink, its indent removed and its code highlighted
+      prepare-snippet.ts        what the page shows of a snippet, with its GitHub permalink and without its code
+      snippet-code.ts           the address of a project's code file and the names inside it, for the build and the browser
+      load-snippet-code.ts      the code of a project's snippets, its indent removed and highlighted
       highlight-code.ts         Shiki, run at build time, so no highlighting code reaches the browser
       code-theme.ts             the code colours: the node hues on the deep grey
 content/

@@ -19,8 +19,8 @@ export async function generateMetadata(_props: unknown, parent: ResolvingMetadat
 
 // The page of all projects: plain cards, with no graph and no background web. The navigation bar is left out too,
 // since its links lead to sections that are only on the home page. A link back to it stands at the top instead.
-export default async function AllProjectsPage() {
-  const entries = await loadCatalogue();
+export default function AllProjectsPage() {
+  const entries = loadCatalogue();
 
   return (
     <main className="fixed-size mx-auto max-w-[84rem] px-4 pt-12 pb-24 lg:px-8">

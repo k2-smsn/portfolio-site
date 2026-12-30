@@ -15,10 +15,13 @@ export type Size = { width: number; height: number };
 type NodeBase = { id: string; label: string; parentId: string | null; childIds: string[] };
 
 export type RootNode = NodeBase & { kind: "root" };
-export type ProjectNode = NodeBase & { kind: "project"; summary: string };
+export type ProjectNode = NodeBase & { kind: "project"; projectId: string; summary: string };
 export type LinkNode = NodeBase & { kind: "link"; href: string };
 export type BranchNode = NodeBase & { kind: "branch"; branchKey: BranchKey; projectTitle: string };
-export type SnippetNode = NodeBase & { kind: "snippet"; branchLabel: string; snippet: SnippetView };
+export type SnippetNode = NodeBase & { kind: "snippet"; branchLabel: string; snippet: SnippetView; code: CodePlace };
+
+// Where a snippet's highlighted code is: the project whose file holds it, and its name in that file.
+export type CodePlace = { projectId: string; key: string };
 
 export type TreeNode = RootNode | ProjectNode | LinkNode | BranchNode | SnippetNode;
 

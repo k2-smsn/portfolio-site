@@ -8,11 +8,15 @@ import { prepareProject } from "./prepare-project";
 
 // Checks every project file and prepares it for the page. It runs only while the site is built, so a project with bad
 // data, or a screenshot that is not in `public/`, fails the build with a message that names the project and the field.
-export async function loadProjects(rawProjects: readonly unknown[] = projects): Promise<ProjectView[]> {
+export function loadProjects(rawProjects: readonly unknown[] = projects): ProjectView[] {
+  return checkProjects(rawProjects).map(prepareProject);
+}
+
+export function checkProjects(rawProjects: readonly unknown[]): Project[] {
   const checked = rawProjects.map(parseProject);
   assertUniqueProjectIds(checked);
   checked.forEach((project) => assertPictureExists(project.id, project.screenshot));
-  return Promise.all(checked.map(prepareProject));
+  return checked;
 }
 
 function parseProject(raw: unknown, index: number): Project {

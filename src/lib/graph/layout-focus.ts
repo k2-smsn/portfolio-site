@@ -2,7 +2,7 @@ import { centreContent } from "./centre-content";
 import { labelBesideFans } from "./fan-labels";
 import { graphSettings, type GraphSettings } from "./graph-settings";
 import type { FocusLayout, Neighbours, PlacedNeighbour, Point, Size } from "./graph-types";
-import type { Cards, Frame, LayoutOption, Placed } from "./layout-types";
+import type { Cards, Frame, LayoutOption, Placed, Room } from "./layout-types";
 import { neighbourExtent, satelliteExtent, type Extent } from "./node-extent";
 import { nudge } from "./nudge";
 import { placeCardRows, placeMarkerRows } from "./place-rows";
@@ -26,11 +26,22 @@ export function layoutFocus(
   settings: GraphSettings = graphSettings,
   card: Size = NO_CARD,
 ): FocusLayout {
-  const frame = { panel, viewport, cards: { ids: new Set(neighbours.cardIds), size: card }, settings, labels: neighbours.labels };
+  const frame = frameOf(neighbours, viewport, panel, settings, card);
   return centreContent(neighbours, frame) ?? fitOnScreen(placeAround(neighbours, frame), frame);
 }
 
+// The room that the nodes around the panel need on a screen of this size, from each edge of the panel to the edge of the
+// screen. It leaves out centred content, so it is for a focus whose children are markers.
+export function roomAroundPanel(neighbours: Neighbours, viewport: Size, panel: Size, settings: GraphSettings): Room {
+  const frame = frameOf(neighbours, viewport, panel, settings, NO_CARD);
+  return roomOf(placeAround(neighbours, frame), frame);
+}
+
 const NO_CARD: Size = { width: 0, height: 0 };
+
+function frameOf(neighbours: Neighbours, viewport: Size, panel: Size, settings: GraphSettings, card: Size): Frame {
+  return { panel, viewport, cards: { ids: new Set(neighbours.cardIds), size: card }, settings, labels: neighbours.labels };
+}
 
 // Cards and a parent on its own go straight to the stack, since only markers go round the panel.
 function placeAround(neighbours: Neighbours, frame: Frame): Placed {
@@ -115,25 +126,33 @@ function stackParent(parentId: string | null, { panel, settings }: Frame): Place
 type Span = { low: number; high: number };
 
 function fitOnScreen(placed: Placed, frame: Frame): FocusLayout {
-  const { viewport, settings } = frame;
-  const across = spanAcross(placed, frame);
-  const down = spanDown(placed, frame);
+  const { viewport, panel } = frame;
+  const room = roomOf(placed, frame);
   const centre = {
-    x: fitAxis(across, viewport.width, settings.margin, settings.margin),
-    y: fitAxis(down, viewport.height, settings.margin, settings.margin + settings.hintRoom),
+    x: fitAxis(viewport.width, panel.width, room.left, room.right),
+    y: fitAxis(viewport.height, panel.height, room.above, room.below),
   };
   const move = <T extends Point>(node: T): T => ({ ...node, x: node.x + centre.x, y: node.y + centre.y });
   return {
     centre,
     neighbours: placed.neighbours.map(move),
     satellites: placed.satellites.map(move),
-    height: pictureHeight(down, viewport, settings),
+    height: Math.max(viewport.height, room.above + panel.height + room.below),
   };
 }
 
-// The screen's height, or the picture's with its margins and the hint room when that is taller.
-function pictureHeight(down: Span, viewport: Size, settings: GraphSettings): number {
-  return Math.max(viewport.height, down.high - down.low + 2 * settings.margin + settings.hintRoom);
+// How far the nodes reach past each edge of the panel, with the margin the picture keeps from the edge of the screen. The
+// room below is larger, to keep the hint clear.
+function roomOf(placed: Placed, frame: Frame): Room {
+  const { panel, settings } = frame;
+  const across = spanAcross(placed, frame);
+  const down = spanDown(placed, frame);
+  return {
+    left: -across.low - panel.width / 2 + settings.margin,
+    right: across.high - panel.width / 2 + settings.margin,
+    above: -down.low - panel.height / 2 + settings.margin,
+    below: down.high - panel.height / 2 + settings.margin + settings.hintRoom,
+  };
 }
 
 // How far the picture reaches across and down from the middle of the panel, counting the panel and how far each
@@ -181,12 +200,11 @@ function evenExtent(across: number, down: number): Extent {
   return { left: across, right: across, up: down, down };
 }
 
-// Where the panel's middle goes on one axis: the middle of the screen, moved just enough to keep the picture inside
-// the margins. The far margin is larger down the screen, to keep the hint clear. A picture larger than the screen
-// starts at the top or left margin.
-function fitAxis(span: Span, size: number, nearMargin: number, farMargin: number): number {
-  const lowest = nearMargin - span.low;
-  const highest = size - farMargin - span.high;
+// Where the panel's middle goes on one axis: the middle of the screen, moved just enough to leave the room the panel
+// needs on either side. A picture larger than the screen starts at the top or left margin.
+function fitAxis(size: number, panel: number, roomBefore: number, roomAfter: number): number {
+  const lowest = roomBefore + panel / 2;
+  const highest = size - roomAfter - panel / 2;
   if (highest < lowest) return lowest;
   return Math.min(highest, Math.max(lowest, size / 2));
 }

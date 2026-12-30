@@ -24,8 +24,6 @@ function snippet(id: string): SnippetView {
     explanation: "It does one thing.",
     path: "src/demo.ts",
     lines: { start: 1, end: 1 },
-    language: "typescript",
     permalink: "https://github.com/owner/demo/blob/0/src/demo.ts#L1-L1",
-    html: "<pre></pre>",
   };
 }

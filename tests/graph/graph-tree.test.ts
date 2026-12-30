@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildGraphTree, neighbourhoodOf, neighboursOf, nodeOf, ROOT_ID } from "../../src/lib/graph/graph-tree";
+import { snippetCodeKey } from "../../src/lib/projects/snippet-code";
+import { buildGraphTree, neighbourhoodOf, neighboursOf, nodeOf, projectIdOf, ROOT_ID } from "../../src/lib/graph/graph-tree";
 import { viewProject } from "./view-project";
 
 describe("buildGraphTree", () => {
@@ -68,5 +69,24 @@ describe("buildGraphTree", () => {
     expect(neighbourhoodOf(tree, "project:a:security").cardIds).toEqual(["project:a:security:a-a", "project:a:security:a-b"]);
     expect(neighbourhoodOf(tree, "project:a").cardIds).toEqual([]);
     expect(neighbourhoodOf(tree, ROOT_ID).cardIds).toEqual([]);
+  });
+});
+
+describe("projectIdOf", () => {
+  const tree = buildGraphTree([viewProject("a"), viewProject("b")], "Ada");
+
+  it("gives the project that a node is in, at any depth", () => {
+    for (const id of ["project:b", "project:b:github", "project:b:security", "project:b:security:b-a"]) expect(projectIdOf(tree, id)).toBe("b");
+  });
+
+  it("gives null for the owner's node", () => {
+    expect(projectIdOf(tree, ROOT_ID)).toBeNull();
+  });
+});
+
+describe("the code of a snippet node", () => {
+  it("is found by its project and by the name it has in the project's code file", () => {
+    const tree = buildGraphTree([viewProject("a")], "Ada");
+    expect(nodeOf(tree, "project:a:security:a-a")).toMatchObject({ code: { projectId: "a", key: snippetCodeKey("security", "a-a") } });
   });
 });

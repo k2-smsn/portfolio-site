@@ -157,13 +157,29 @@ A label goes on the side of its node that points away from the middle, so it nev
 
 ## Motion
 
-- Nodes and lines glide on a spring. Pulses, small dots drawn with SVG animation so they cost no script, run along
-  each line: out from the middle to the children, and in from the parent.
+- Nodes and lines glide on a spring. Pulses, small dots, run along each line: out from the middle to the children, and in
+  from the parent. Each is an element of its own that changes only its place and its opacity (`Pulse.tsx`), so the browser
+  moves it without any script and without drawing the lines again. Dots inside the SVG would have it draw on every frame.
 - With reduced motion, nodes and lines change place at once and only fade, and no pulses run. Windows asks for
   reduced motion whenever "Show animations in Windows" is off.
 
-The graph is drawn once the screen is measured, so it is built in the browser. The page's heading carries the name
-and headline for screen readers from the start.
+The animation library is loaded in its smallest form: the `m` elements of `motion/react-m` with only the `domMin` features,
+which `LazyMotion` in `GraphView.tsx` hands to them. `motion` elements would bring in the whole library, so `strict` makes
+them an error. Gestures and layout animations need more features than `domMin` has.
+
+## Before the graph is drawn
+
+The graph is drawn once the screen is measured, so it is built in the browser. The owner's panel does not wait for that.
+`FirstPanel.tsx` makes it part of the page itself, so it can be read before any script has run, and it stays the owner's
+panel until another node is opened. From then on every panel is a `FocusPanel`.
+
+It has to stand where the layout will put it, or it would jump when the graph appears. The layout keeps the panel in the
+middle unless the nodes around it need more room on one side. A grid follows the same rule by itself: the tracks around
+the panel share the space that is left, and none gets smaller than a least size. `firstPlaceCss` in
+`src/lib/graph/first-place.ts` asks the layout for that room at every window width while the site is built, and writes a
+rule for each size from which it changes. So the rules follow the projects and the settings without any upkeep. They are
+worked out for the smallest and the largest text size, which covers most windows. Where the text is in between, the panel
+can stand up to 20 pixels to the side until the graph is drawn, as on a window of 1280 by 800.
 
 ## Tuning
 
@@ -192,15 +208,15 @@ Node hit areas and labels are in rem, so they do grow with the text. Their sizes
 16 pixel text, and `scaleToText` grows them to the page's text size, which `GraphView.tsx` reads each time the screen
 is measured, so a long label such as a two-line project name stays on the screen at every size.
 
-Panel widths are `PANEL_SIZE` in `FocusPanel.tsx`. The owner's panel holds only the name, headline, a one-line intro
+Panel widths are `PANEL_SIZE` in `panel-look.ts`. The owner's panel holds only the name, headline, a one-line intro
 and the résumé, since the about paragraph, skills and contact details are in the about section. Its text comes from
 `src/lib/site.ts`, and the résumé is `public/resume.pdf`. Node shapes and sizes are `SHAPES` in `NodeMarker.tsx`: a
 project is 48 pixels across, the owner 45, a link 39, a branch 33 and a snippet 30, so every graph node stands out
 from the small points of the background web, of which only the very nearest reach 14 pixels at rest. Satellites are drawn at
 0.62 of that size, and each marker is drawn after its label, so the patch behind the label does not cover it. The
 parent's second ring is `PARENT_RING`, and the click area of a ring node, `HIT_AREA` in `NeighbourNode.tsx`, is wide
-enough to hold it. The glide is the spring in `GraphView.tsx` and `GraphEdges.tsx`, and pulse speed is at the bottom
-of `GraphEdges.tsx`. To change a node colour, change its `--color-node-*` value in `globals.css`.
+enough to hold it. The glide is the spring in `GraphView.tsx` and `GraphEdges.tsx`, and pulse speed is
+in `Pulse.tsx`. To change a node colour, change its `--color-node-*` value in `globals.css`.
 
 ## Tests
 
@@ -210,7 +226,9 @@ of `GraphEdges.tsx`. To change a node colour, change its `--color-node-*` value 
   branch's 2 snippets and their parent, the links' addresses, no parent for the root and no children for a snippet,
   an error naming a missing node, the focus's siblings as the parent's satellites without the focus itself, each
   child's own children as its satellites, the label of every drawn node and of no other, and snippet children, and
-  no other node, named as cards.
+  no other node, named as cards. Also the project that a node at any depth is in, and where a snippet's code is found.
+- `first-place.test.ts`: the owner's panel stands within a pixel of where the layout puts it on 22 windows, from small phones
+  to large desktops, with the real projects, and there is a rule for even the narrowest screen.
 - `layout-focus.test.ts`: a single child below the panel, the parent straight above with children spread round the
   rest, the gap kept from a wide panel, the picture moved down so the parent stays on screen, the ring stretched
   across but not down, the ring kept round when the oval would push satellites off the screen, the picture moved up to

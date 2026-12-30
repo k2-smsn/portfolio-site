@@ -1,13 +1,12 @@
-import type { RootNode } from "@/lib/graph/graph-types";
 import { site } from "@/lib/site";
 
 // The owner's panel: the name and headline, a one-line intro and the résumé. The about paragraph, skills and contact
 // details are in the about section further down the page, which keeps this panel short and leaves the ring below it
 // room.
-export function RootContent({ node }: { node: RootNode }) {
+export function RootContent({ name }: { name: string }) {
   return (
     <div className="flex flex-col items-center gap-4 pt-1">
-      <Heading name={node.label} />
+      <Heading name={name} />
       <Intro />
       <ResumeLinks />
     </div>

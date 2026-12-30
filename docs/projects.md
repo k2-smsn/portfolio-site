@@ -2,7 +2,8 @@
 
 The data behind every project node: its links and the six code snippets that show its security, performance and
 system design work. The data is checked and the code highlighted while the site is built, so the browser gets plain
-HTML and a project with bad data never reaches the live site.
+HTML and a project with bad data never reaches the live site. The code is not in the page. The graph loads it when a
+project is opened.
 
 ## Where the data lives
 
@@ -65,9 +66,22 @@ show up in the editor before the build.
 2. checks that no two projects share an id,
 3. prepares each project with `prepareProject`: the GitHub and live links, then the branches in the order
    Security, Performance, System design (`BRANCHES` in `project-types.ts`),
-4. prepares each snippet with `prepareSnippet`: builds the permalink
-   `https://github.com/<owner>/<repo>/blob/<commit>/<path>#L<start>-L<end>`, removes the shared indent and
-   highlights the code with Shiki.
+4. prepares each snippet with `prepareSnippet`: its texts and the permalink
+   `https://github.com/<owner>/<repo>/blob/<commit>/<path>#L<start>-L<end>`, but not its code.
+
+## The code files
+
+The highlighted code is by far the largest part of a project, and most visitors open only a few snippets. So the page
+leaves it out. The route `src/app/snippets/[file]/route.ts` makes one file for each project while the site is built, such
+as `/snippets/org-events.json`. It holds the code of all the project's snippets as HTML, by branch and snippet id, such as
+`security:signed-qr-tickets`. `loadSnippetCode` in `src/lib/projects/load-snippet-code.ts` removes the indent that the
+lines of an excerpt share and highlights the code with Shiki. The address and the names are in
+`src/lib/projects/snippet-code.ts`, which the build and the browser share.
+
+The graph fetches a project's file as soon as the project is opened, so the code is usually there before a snippet is
+chosen. When it is not, blank lines keep its place in the panel, so the panel does not change its size when the code
+comes in. When the file cannot be loaded the panel says so, and its link still opens the code on GitHub. Opening a
+snippet again tries once more.
 
 Shiki uses its JavaScript regular expression engine, so no WebAssembly file is needed at build time, and one
 highlighter is shared by every snippet.
@@ -146,8 +160,8 @@ See [project-graph.md](project-graph.md).
   live site, a non-GitHub repository, a short commit, a branch with 1 or 3 snippets, a missing branch, a repeated
   snippet id, code that does not fit its lines, an end line before the start, an excerpt over 32 lines, an explanation
   of 3 sentences, a path with `..` and an unknown language all fail.
-- `tests/projects/load-projects.test.ts`: every real project loads with its three branches of 2 snippets; the code
-  comes out as Shiki HTML in the site's colours, Terraform included; bad data names the project and the field; two projects with one id
+- `tests/projects/load-projects.test.ts`: every real project loads with its three branches of 2 snippets; the
+  code is left out; bad data names the project and the field; two projects with one id
   fail.
 - `tests/projects/more-project-schema.test.ts`: a project with both links or either one passes; no link at all, a
   non-https live site, a non-GitHub repository, a missing picture, one outside `/projects/` or without its `alt`, an
@@ -155,5 +169,7 @@ See [project-graph.md](project-graph.md).
 - `tests/projects/load-catalogue.test.ts`: the projects of the graph come last; an entry has only the links its
   project has; a project of the graph shows its screenshot; a picture that is not in `public/`
   fails; bad data names the entry and the field; an id already used in the graph fails.
-- `tests/projects/prepare-snippet.test.ts`: the permalink has the exact GitHub form, and the shared indent is removed
-  without touching the code's own indentation.
+- `tests/projects/prepare-snippet.test.ts`: the permalink has the exact GitHub form.
+- `tests/projects/load-snippet-code.test.ts`: a project's file has the code of every snippet; the code comes out as Shiki
+  HTML in the site's colours, Terraform included; the shared indent is removed without touching the code's own
+  indentation; an unknown project fails.

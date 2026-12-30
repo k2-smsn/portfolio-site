@@ -1,4 +1,5 @@
 import type { BranchView, ProjectView } from "@/lib/projects/project-types";
+import { snippetCodeKey } from "@/lib/projects/snippet-code";
 import type { GraphTree, Neighbours, TreeNode } from "./graph-types";
 
 export const ROOT_ID = "root";
@@ -12,7 +13,7 @@ export function buildGraphTree(projects: ProjectView[], ownerName: string): Grap
     kind: "root",
     label: ownerName,
     parentId: null,
-    childIds: projects.map((project) => projectId(project)),
+    childIds: projects.map((project) => projectNodeId(project.id)),
   };
   return { rootId: ROOT_ID, nodes: indexById([root, ...projectNodes]) };
 }
@@ -48,8 +49,11 @@ export function nodeOf(tree: GraphTree, id: string): TreeNode {
   return node;
 }
 
-function projectId(project: ProjectView): string {
-  return projectNodeId(project.id);
+// The project a node belongs to, which is null for the owner's node.
+export function projectIdOf(tree: GraphTree, id: string): string | null {
+  const node = nodeOf(tree, id);
+  if (node.kind === "project") return node.projectId;
+  return node.parentId ? projectIdOf(tree, node.parentId) : null;
 }
 
 // The id of a project's node in the graph, from the project's own id.
@@ -59,14 +63,15 @@ export function projectNodeId(projectSlug: string): string {
 
 // A project's children go round it in this order: GitHub, the three branches, then the live site.
 function projectSubtree(project: ProjectView): TreeNode[] {
-  const id = projectId(project);
+  const id = projectNodeId(project.id);
   const github = linkNode(`${id}:github`, "GitHub", project.links.github, id);
   const live = linkNode(`${id}:live`, "Live site", project.links.live, id);
-  const branches = project.branches.map((branch) => branchSubtree(branch, id, project.title));
+  const branches = project.branches.map((branch) => branchSubtree(branch, id, project));
   const node: TreeNode = {
     id,
     kind: "project",
     label: project.title,
+    projectId: project.id,
     summary: project.summary,
     parentId: ROOT_ID,
     childIds: [github.id, ...branches.map(([branchNode]) => branchNode!.id), live.id],
@@ -78,7 +83,7 @@ function linkNode(id: string, label: string, href: string, parentId: string): Tr
   return { id, kind: "link", label, href, parentId, childIds: [] };
 }
 
-function branchSubtree(branch: BranchView, parentId: string, projectTitle: string): TreeNode[] {
+function branchSubtree(branch: BranchView, parentId: string, project: ProjectView): TreeNode[] {
   const id = `${parentId}:${branch.key}`;
   const snippets: TreeNode[] = branch.snippets.map((snippet) => ({
     id: `${id}:${snippet.id}`,
@@ -86,6 +91,7 @@ function branchSubtree(branch: BranchView, parentId: string, projectTitle: strin
     label: snippet.title,
     branchLabel: branch.label,
     snippet,
+    code: { projectId: project.id, key: snippetCodeKey(branch.key, snippet.id) },
     parentId: id,
     childIds: [],
   }));
@@ -94,7 +100,7 @@ function branchSubtree(branch: BranchView, parentId: string, projectTitle: strin
     kind: "branch",
     branchKey: branch.key,
     label: branch.label,
-    projectTitle,
+    projectTitle: project.title,
     parentId,
     childIds: snippets.map((snippet) => snippet.id),
   };

@@ -1,20 +1,21 @@
-import { motion } from "motion/react";
+import * as m from "motion/react-m";
 import { useCallback, useEffect, useRef } from "react";
 import type { BranchNode, ProjectNode, SnippetNode, TreeNode } from "@/lib/graph/graph-types";
+import { panelLook } from "./panel-look";
 import { RootContent } from "./RootContent";
 import { SnippetBody } from "./SnippetBody";
 
 type FocusPanelProps = {
   node: TreeNode;
   measure: (element: HTMLDivElement | null) => void;
-  takeFocus: boolean;
 };
 
-// The node in focus, opened up to show its content in a panel centred on the node's point. When the focus moves to
-// it from another node, the page goes back to the top, where the graph and a picture taller than the screen start,
-// and the panel takes keyboard focus, so a keyboard reader carries on inside it. The jump back is instant, even where
-// the page scrolls smoothly to a section, so the new panel is in place at once.
-export function FocusPanel({ node, measure, takeFocus }: FocusPanelProps) {
+// The node in focus, opened up to show its content in a panel centred on the node's point. It is drawn once the focus has
+// moved, since the first panel is part of the page, see `FirstPanel.tsx`. Then the page goes back to the top, where the
+// graph and a picture taller than the screen start, and the panel takes keyboard focus, so a keyboard reader carries on
+// inside it. The jump back is instant, even where the page scrolls smoothly to a section, so the new panel is in place at
+// once.
+export function FocusPanel({ node, measure }: FocusPanelProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const ref = useCallback(
     (element: HTMLDivElement | null) => {
@@ -23,10 +24,10 @@ export function FocusPanel({ node, measure, takeFocus }: FocusPanelProps) {
     },
     [measure],
   );
-  useFocusOnArrival(panelRef, takeFocus);
+  useFocusOnArrival(panelRef);
 
   return (
-    <motion.div
+    <m.div
       ref={ref}
       role="region"
       aria-label={node.label}
@@ -34,28 +35,17 @@ export function FocusPanel({ node, measure, takeFocus }: FocusPanelProps) {
       initial={{ opacity: 0, scale: 0.85 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.3, ease: "easeOut" }}
-      className={`absolute top-0 left-0 flex -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-xl border border-smoke/25 bg-ink-raised p-6 shadow-2xl shadow-black/25 outline-none ${PANEL_SIZE[node.kind]}`}
+      className={`absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2 outline-none ${panelLook(node.kind)}`}
     >
       <PanelContent node={node} />
-    </motion.div>
+    </m.div>
   );
 }
-
-// A snippet's panel is wide and nearly as tall as the screen, so its code has room. The code scrolls inside it. On a
-// short screen, such as a phone held sideways, the panel keeps at least 26rem, so the code still shows, and the
-// page scrolls instead.
-const PANEL_SIZE: Record<TreeNode["kind"], string> = {
-  root: "w-[min(30rem,calc(100vw-2rem))] items-center text-center",
-  project: "w-[min(26rem,calc(100vw-2rem))]",
-  branch: "w-[min(24rem,calc(100vw-2rem))] items-center text-center",
-  link: "w-[min(24rem,calc(100vw-2rem))]",
-  snippet: "w-[min(56rem,calc(100vw-2rem))] max-h-[max(calc(100dvh_-_var(--nav-height)_-_12rem),26rem)]",
-};
 
 function PanelContent({ node }: { node: TreeNode }) {
   switch (node.kind) {
     case "root":
-      return <RootContent node={node} />;
+      return <RootContent name={node.label} />;
     case "project":
       return <ProjectContent node={node} />;
     case "branch":
@@ -90,13 +80,12 @@ function BranchContent({ node }: { node: BranchNode }) {
 }
 
 function SnippetContent({ node }: { node: SnippetNode }) {
-  return <SnippetBody snippet={node.snippet} branchLabel={node.branchLabel} />;
+  return <SnippetBody node={node} />;
 }
 
-function useFocusOnArrival(ref: React.RefObject<HTMLDivElement | null>, takeFocus: boolean): void {
+function useFocusOnArrival(ref: React.RefObject<HTMLDivElement | null>): void {
   useEffect(() => {
-    if (!takeFocus) return;
     window.scrollTo({ top: 0, behavior: "instant" });
     ref.current?.focus({ preventScroll: true });
-  }, [ref, takeFocus]);
+  }, [ref]);
 }

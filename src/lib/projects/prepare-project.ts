@@ -3,8 +3,7 @@ import { BRANCHES, type BranchView, type ProjectView } from "./project-types";
 import { prepareSnippet } from "./prepare-snippet";
 
 // Turns one checked project into what the page draws: its links and its branches in drawing order.
-export async function prepareProject(project: Project): Promise<ProjectView> {
-  const branches = await Promise.all(BRANCHES.map((branch) => prepareBranch(project, branch)));
+export function prepareProject(project: Project): ProjectView {
   return {
     id: project.id,
     title: project.title,
@@ -12,12 +11,12 @@ export async function prepareProject(project: Project): Promise<ProjectView> {
     screenshot: project.screenshot,
     stack: project.stack,
     links: projectLinks(project),
-    branches,
+    branches: BRANCHES.map((branch) => prepareBranch(project, branch)),
   };
 }
 
-async function prepareBranch(project: Project, branch: (typeof BRANCHES)[number]): Promise<BranchView> {
-  const snippets = await Promise.all(project.branches[branch.key].map((snippet) => prepareSnippet(project.repo, snippet)));
+function prepareBranch(project: Project, branch: (typeof BRANCHES)[number]): BranchView {
+  const snippets = project.branches[branch.key].map((snippet) => prepareSnippet(project.repo, snippet));
   return { key: branch.key, label: branch.label, snippets };
 }
 

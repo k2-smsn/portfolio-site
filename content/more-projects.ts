@@ -6,6 +6,19 @@ import type { MoreProjectInput } from "@/lib/projects/project-schema";
 // least one link.
 export const moreProjects = [
   {
+    id: "tourism-ims",
+    title: "Tourism IMS",
+    summary:
+      "A travel agency's trips from booking to return: customers book and pay, staff prepare each departure, and a readiness ring shows what is still missing.",
+    picture: {
+      src: "/projects/tourism-ims.webp",
+      alt: "Screenshot of Tourism IMS: a ring with 4 of 6 parts closed beside the list of checks before a trip",
+    },
+    stack: ["Next.js", "React", "TypeScript", "PostgreSQL", "Drizzle", "AWS Lambda", "Aurora Serverless", "S3", "CloudFront", "SES", "Terraform", "Playwright"],
+    githubUrl: "https://github.com/k2-smsn/tourism-ims",
+    liveUrl: "https://d1orl2j20mpqls.cloudfront.net",
+  },
+  {
     id: "goater",
     title: "Goater",
     summary:

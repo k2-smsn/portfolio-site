@@ -32,7 +32,7 @@ function framesOf(start: Point[], at: Point | null, seconds: number, frameRate =
 }
 
 describe("pullMesh", () => {
-  it("draws the branch to the cursor, the tip the furthest, and drags the centre line along a little", () => {
+  it("draws the branch to the cursor, the tip the furthest, and the centre line less far", () => {
     const frames = framesOf([], cursor, 10);
     const end = frames.at(-1)!;
     expect(end[TIP]!.x).toBeGreaterThan(0);
@@ -45,11 +45,13 @@ describe("pullMesh", () => {
     }
   });
 
-  it("has no pull on the centre line itself, only through the branches", () => {
+  it("draws the centre line itself as well, even where it has no branch, and never past its own limit", () => {
     const bare = { ...net, links: net.links.slice(0, 2) };
-    const end = Array.from({ length: 600 }).reduce<Point[]>((offsets) => pullMesh(offsets, bare, cursor, 100, 1 / 60, testSettings), []);
-    expect(end.slice(0, 3).map(sizeOf)).toEqual([0, 0, 0]);
-    expect(sizeOf(end[INNER]!)).toBeGreaterThan(0);
+    const pulledBy = (linePull: number) =>
+      Array.from({ length: 600 }).reduce<Point[]>((offsets) => pullMesh(offsets, bare, { x: 40, y: 50 }, 100, 1 / 60, { ...testSettings, linePull }), []);
+    expect(pulledBy(0.2)[LINE]!.x).toBeGreaterThan(2);
+    expect(sizeOf(pulledBy(0.2)[LINE]!)).toBeLessThan(20);
+    expect(sizeOf(pulledBy(0)[LINE]!)).toBe(0);
   });
 
   it("moves the centre line less the stronger it holds on", () => {
@@ -132,11 +134,21 @@ describe.each(screens)("a pulled mesh on a screen of $width by $height", (area) 
   const mesh: Mesh = { nodes: turnMesh(grown, grown.branches.map(() => turnedTo(0)), eyeOn(area, networkSettings), reach), links: grown.links };
   const pulled = tugs.map((tug) => pulledAt(mesh, tug, reach));
 
-  it("moves the centre line only a little", () => {
+  it("moves the centre line far enough to be seen, but not as far as the tips", () => {
     const line = networkSettings.centreLine.length;
-    const moves = pulled.map(({ nodes }) => Math.max(...nodes.slice(0, line).map((node, index) => distanceBetween(node, mesh.nodes[index]!))));
-    expect(Math.max(...moves)).toBeGreaterThan(0.02 * reach);
-    expect(Math.max(...moves)).toBeLessThan(0.12 * reach);
+    const furthest = (from: number, to?: number) =>
+      Math.max(...pulled.flatMap(({ nodes }) => nodes.slice(from, to).map((node, index) => distanceBetween(node, mesh.nodes[from + index]!))));
+    expect(furthest(0, line)).toBeGreaterThan(0.12 * reach);
+    expect(furthest(0, line)).toBeLessThan(0.7 * furthest(line));
+  });
+
+  it("keeps both ends of the centre line off the screen", () => {
+    const line = networkSettings.centreLine.length;
+    const swings = networkSettings.lineSway * reach;
+    for (const { nodes } of pulled) {
+      expect(nodes[0]!.x + swings).toBeLessThan(0);
+      expect(nodes[line - 1]!.y - swings).toBeGreaterThan(area.height);
+    }
   });
 
   it("bends branches without pulling them out of shape", () => {

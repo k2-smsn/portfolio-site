@@ -86,6 +86,7 @@ export interface NetworkSettings {
   pullGrip: number;
   pullHold: number;
   lineHold: number;
+  linePull: number;
   pullTime: number;
   leanTime: number;
 }

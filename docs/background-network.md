@@ -33,9 +33,9 @@ The code calls all the nodes and lines together the mesh.
 - **Facing the cursor.** Branches in a wide area around the cursor turn around the line until they face it, and stay
   there while it does. Half a turn takes about five seconds, and the tips trail in after one or two more. They stop
   without a bounce. When the cursor moves on they go back to turning as before, from where they are.
-- **Leaning to the cursor.** The same branches also lean towards the cursor a little, like soft rubber. The centre line
-  holds them back, so the tips move the most: usually up to about 50 pixels on a desktop. The line itself is dragged
-  along by about 10. The lean builds up softly and settles as softly, in a little over two seconds.
+- **Leaning to the cursor.** The same branches also lean towards the cursor a little, like soft rubber, and the centre
+  line leans with them. The tips move the most, usually up to about 60 pixels on a desktop, and the line about 35. The
+  lean builds up softly and settles as softly, in a little over two seconds.
 
 ## Staying in the background
 
@@ -134,10 +134,10 @@ Each frame moves the mesh in six steps.
 6. **Pull.** `pullMesh` leans the branches towards the cursor. Three things pull on every node: the cursor, the nodes
    that its branch joins it to, and its own place. The hold of the cursor is strongest on the nodes next to it and fades
    out towards `pullDistance`, so nothing leaps at a cursor that comes near. How far a node can go grows with how far
-   out it is, so short branches are not torn out of shape. Threads do not pull, because they come and go. The cursor
-   does not pull the centre line itself. Its branches drag it along, and it holds on to its place by `lineHold`, so it
-   follows only a little. `easePulls` then lets the nodes follow the pull a little later. The pull alone would start at
-   its full speed whenever the cursor moves.
+   out it is, so short branches are not torn out of shape. The nodes of the centre line can all go as far, `linePull`
+   reaches at most, and hold on to their place more strongly, by `lineHold`. So the line follows less far than the tips.
+   Threads do not pull, because they come and go. `easePulls` then lets the nodes follow the pull a little later. The
+   pull alone would start at its full speed whenever the cursor moves.
 
 The sway follows from the time alone. Three things are remembered from frame to frame: how each branch and its tip have
 turned, how far the cursor has pulled each node and how far the node has followed, and how brightly the cursor lights it.
@@ -210,7 +210,8 @@ Every number that changes the feel is in `src/lib/network/network-settings.ts`.
 | `pullLength` | How far a node can lean, as a share of how far out it is. It gets to less than half of this, because the rest of its branch holds it back. |
 | `pullGrip` | How strongly the cursor holds the nodes, against a strength of 1 for the lines of a branch. More brings them closer, but bends the branches more. At 0 nothing leans. |
 | `pullHold` | How strongly nodes hold on to their own place. Less makes the lean larger and the way home slower. |
-| `lineHold` | The same for the centre line. Less lets the branches drag it further along, and a very high number keeps it in its place. |
+| `lineHold` | The same for the centre line. Less makes it follow further and come home slower. |
+| `linePull` | How far the cursor can draw the centre line, in reaches. It gets to about a quarter of this. At 0 only its branches drag it along, which can hardly be seen next to the sway. |
 | `pullTime` | How slowly the pull builds up and fades. Twice as much takes twice as long. |
 | `leanTime` | How much later the nodes follow the pull, in seconds. More makes the lean start and stop more softly. |
 
@@ -236,6 +237,6 @@ wherever it is near, for never turning past it and back, for keeping to their to
 when it is gone, for tips that follow later and never the wrong way, and for being about as fast at every frame rate.
 The sway is checked for running down the line, for moving the line less than the branches and never apart from them, for
 staying in its bounds and never jumping. The room that nodes make is checked for leaving the line and far nodes alone
-and for never jumping while one node passes another. The pull is checked for moving tips the most and the line only a
-little, for never bouncing or going past its limit, for coming home, and for bending branches without pulling them out
-of shape. The lights of the cursor are checked for being as slow at every frame rate. Run them with `npm test`.
+and for never jumping while one node passes another. The pull is checked for moving tips the most and the line far
+enough to be seen, for keeping the ends of the line off the screen, for never bouncing or going past its limit, for
+coming home, and for bending branches without pulling them out of shape. The lights of the cursor are checked for being as slow at every frame rate. Run them with `npm test`.

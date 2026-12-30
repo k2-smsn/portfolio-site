@@ -1,12 +1,11 @@
 import { bell, distanceBetween, easedShare, pointBetween } from "./network-math";
 import type { Mesh, MeshNode, NetworkSettings, Point } from "./network-types";
 
-// How far the cursor has drawn each node from its place a moment after it was as in `offsets`. The branches behave like soft
+// How far the cursor has drawn each node from its place a moment after it was as in `offsets`. The mesh behaves like soft
 // rubber. The cursor pulls the nodes around it, every node pulls the ones it is joined to, and all of them hold on to their
-// own place. The cursor has no pull on the centre line itself. Its branches drag it along, but it holds on more strongly, so
-// it follows only a little. A node goes a share of the way to where these pulls
-// balance and never past it, so nothing bounces. The share follows the time that has passed, so the branches are about as
-// slow on every screen. `reach` is the length that the pull distance is a share of.
+// own place. The centre line holds on more strongly than the branches, so it follows less far than their tips. A node goes a
+// share of the way to where these pulls balance and never past it, so nothing bounces. The share follows the time that has
+// passed, so the mesh is about as slow on every screen. `reach` is the length that the pull distances are a share of.
 export function pullMesh(offsets: Point[], { nodes, links }: Mesh, cursor: Point | null, reach: number, seconds: number, settings: NetworkSettings): Point[] {
   const drags = averageOfJoined(nodes.map((_, index) => offsets[index] ?? IN_PLACE), links);
   const share = easedShare(seconds, settings.pullTime);
@@ -28,18 +27,23 @@ interface Grip {
 const NO_GRIP: Grip = { pull: IN_PLACE, strength: 0 };
 
 // The grip is strongest on the nodes next to the cursor and fades out towards the pull distance, so nodes lean out
-// gently to a cursor that comes near and never leap at it. The further out on its branch a node is, the further it can go,
-// so tips move the most and short branches are not torn out of shape.
-function gripOn(node: MeshNode, cursor: Point | null, reach: number, { pullDistance, pullLength, pullGrip }: NetworkSettings): Grip {
-  if (!cursor || node.level === 0) return NO_GRIP;
+// gently to a cursor that comes near and never leap at it.
+function gripOn(node: MeshNode, cursor: Point | null, reach: number, settings: NetworkSettings): Grip {
+  if (!cursor) return NO_GRIP;
   const distance = distanceBetween(node, cursor);
-  const strength = pullGrip * bell(distance, pullDistance * reach);
-  return strength === 0 ? NO_GRIP : { pull: stretchTo(cursor, node, distance, pullLength * node.out), strength };
+  const strength = settings.pullGrip * bell(distance, settings.pullDistance * reach);
+  return strength === 0 ? NO_GRIP : { pull: stretchTo(cursor, node, distance, limitOf(node, reach, settings)), strength };
+}
+
+// How far the cursor can take a node at most. The further out on its branch a node is, the further it can go, so tips move
+// the most and short branches are not torn out of shape. The nodes of the centre line can all go as far as each other.
+function limitOf(node: MeshNode, reach: number, { pullLength, linePull }: NetworkSettings): number {
+  return node.level === 0 ? linePull * reach : pullLength * node.out;
 }
 
 // Rubber follows closely at first and resists more the further it is stretched, up to the limit.
 function stretchTo(cursor: Point, node: Point, distance: number, limit: number): Point {
-  const share = distance === 0 ? 0 : (limit * Math.tanh(distance / limit)) / distance;
+  const share = distance === 0 || limit === 0 ? 0 : (limit * Math.tanh(distance / limit)) / distance;
   return { x: (cursor.x - node.x) * share, y: (cursor.y - node.y) * share };
 }
 

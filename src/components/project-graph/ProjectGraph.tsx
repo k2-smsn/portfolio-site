@@ -12,7 +12,7 @@ import { fetchSnippetCode } from "./snippet-code-files";
 // The projects as one graph to explore, one node at a time. The owner's node is in focus first. Choosing a node
 // moves the focus to it, and Escape moves it back to the parent while the graph is on screen. Other parts of the page
 // can ask for a node to be opened, such as a project in the projects section. `firstPanel` is the owner's panel as part of
-// the page, which shows until the graph is drawn.
+// the page, which stays until another node is opened.
 export function ProjectGraph({ projects, firstPanel }: { projects: ProjectView[]; firstPanel: React.ReactNode }) {
   const tree = useMemo(() => buildGraphTree(projects, site.name), [projects]);
   const [focus, setFocus] = useState({ id: tree.rootId, moved: false });

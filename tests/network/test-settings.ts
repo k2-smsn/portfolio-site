@@ -43,6 +43,7 @@ export const testSettings: NetworkSettings = {
   pullGrip: 1,
   pullHold: 0.1,
   lineHold: 1,
+  linePull: 0.2,
   pullTime: 0.2,
   leanTime: 0.2,
 };

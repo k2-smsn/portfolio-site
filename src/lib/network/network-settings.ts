@@ -39,8 +39,8 @@ const depth: DepthRange = { far: { size: 0.62, light: 0.7 }, near: { size: 2.1, 
 // The cursor also draws the nodes within `pullDistance` a little towards it, by less than `pullLength` times how far out on
 // its branch a node is. How strong each pull is counts against the pull of the joined nodes, which is 1: `pullGrip` is the
 // cursor's hold on a node next to it, and `pullHold` is how strongly each node holds on to its own place. The nodes of the
-// centre line hold on by `lineHold` as well, so the branches drag them along only a little. `pullTime` is how slowly the
-// pull builds up, and the nodes follow it about `leanTime` seconds later, which makes them start softly.
+// centre line hold on by `lineHold` instead, and the cursor draws them by less than `linePull` reaches. `pullTime` is how
+// slowly the pull builds up, and the nodes follow it about `leanTime` seconds later, which makes them start softly.
 // Branches follow the cursor as fast for a visitor who asks for reduced motion, because that is slow and only follows their
 // own movement.
 export const networkSettings: NetworkSettings = {
@@ -84,6 +84,7 @@ export const networkSettings: NetworkSettings = {
   pullGrip: 0.3,
   pullHold: 0.12,
   lineHold: 0.55,
+  linePull: 0.6,
   pullTime: 0.25,
   leanTime: 0.45,
 };

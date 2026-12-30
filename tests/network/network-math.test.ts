@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { around, closeness, directionTo, distanceBetween, distanceToLine, doCross, placeBeside, pointBetween, pointFrom } from "../../src/lib/network/network-math";
+import { around, bell, closeness, easedShare, directionTo, distanceBetween, placeBeside, pointBetween, pointFrom } from "../../src/lib/network/network-math";
 
 describe("distanceBetween", () => {
   it("measures the straight line between two points", () => {
@@ -24,25 +24,9 @@ describe("placeBeside", () => {
   });
 });
 
-describe("distanceToLine", () => {
-  it("measures to the nearest part of the line, which may be one of its ends", () => {
-    expect(distanceToLine({ x: 5, y: 3 }, { x: 0, y: 0 }, { x: 10, y: 0 })).toBe(3);
-    expect(distanceToLine({ x: 13, y: 4 }, { x: 0, y: 0 }, { x: 10, y: 0 })).toBe(5);
-  });
-});
-
 describe("pointBetween", () => {
   it("finds the point a share of the way along", () => {
     expect(pointBetween({ x: 0, y: 0 }, { x: 100, y: 200 }, 0.25)).toEqual({ x: 25, y: 50 });
-  });
-});
-
-describe("doCross", () => {
-  it("tells crossing lines from those that miss or only share an end", () => {
-    const [a, b, c, d] = [{ x: 0, y: 0 }, { x: 10, y: 10 }, { x: 0, y: 10 }, { x: 10, y: 0 }];
-    expect(doCross(a, b, c, d)).toBe(true);
-    expect(doCross(a, c, b, d)).toBe(false);
-    expect(doCross(a, b, a, c)).toBe(false);
   });
 });
 
@@ -51,6 +35,22 @@ describe("closeness", () => {
     expect(closeness(0, 100)).toBe(1);
     expect(closeness(25, 100)).toBe(0.75);
     expect(closeness(150, 100)).toBe(0);
+  });
+});
+
+describe("bell", () => {
+  it("falls from 1 to 0 at the reach, softly at both ends", () => {
+    expect([0, 100, 150].map((distance) => bell(distance, 100))).toEqual([1, 0, 0]);
+    expect(bell(5, 100)).toBeGreaterThan(0.99);
+    expect(bell(95, 100)).toBeLessThan(0.01);
+  });
+});
+
+describe("easedShare", () => {
+  it("gets about two thirds of the way in its time, and as far in one long step as in two short ones", () => {
+    expect(easedShare(0, 2)).toBe(0);
+    expect(easedShare(2, 2)).toBeCloseTo(0.63);
+    expect(1 - (1 - easedShare(0.5, 2)) ** 2).toBeCloseTo(easedShare(1, 2));
   });
 });
 

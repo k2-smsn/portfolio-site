@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { fitMesh } from "../../src/lib/network/fit-mesh";
 import { seededRandom } from "../../src/lib/network/seeded-random";
 import { stretchMesh } from "../../src/lib/network/stretch-mesh";
-import { testSettings } from "./test-settings";
+import { nodeAt, testSettings } from "./test-settings";
 
 const area = { width: 200, height: 1000 };
 const built = fitMesh(null, area, testSettings, seededRandom(1));
@@ -21,14 +21,16 @@ describe("fitMesh", () => {
 
 describe("stretchMesh", () => {
   it("moves every node in proportion to the resized screen", () => {
-    stretchMesh(built, { width: 180, height: 1100 }).forEach((node, index) => {
-      expect(node.x).toBeCloseTo(built.mesh.nodes[index]!.x * 0.9);
-      expect(node.y).toBeCloseTo(built.mesh.nodes[index]!.y * 1.1);
+    const nodes = [nodeAt(100, 500), nodeAt(-20, 1000)];
+    const resized = stretchMesh(nodes, area, { width: 180, height: 1100 });
+    resized.forEach((node, index) => {
+      expect(node.x).toBeCloseTo(nodes[index]!.x * 0.9);
+      expect(node.y).toBeCloseTo(nodes[index]!.y * 1.1);
     });
   });
 
   it("does not stretch a mesh built for a canvas with no size", () => {
-    const empty = fitMesh(null, { width: 0, height: 0 }, testSettings, seededRandom(1));
-    expect(stretchMesh(empty, area).every(({ x, y }) => Number.isFinite(x) && Number.isFinite(y))).toBe(true);
+    const nodes = [nodeAt(5, 7)];
+    expect(stretchMesh(nodes, { width: 0, height: 0 }, area)).toEqual(nodes);
   });
 });

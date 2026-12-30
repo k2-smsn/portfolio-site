@@ -1,18 +1,19 @@
-import { distanceBetween } from "./network-math";
+import { bell, distanceBetween, easedShare, pointBetween } from "./network-math";
 import type { Mesh, MeshNode, NetworkSettings, Point } from "./network-types";
 
-// How far each node is from its place a moment after it was as in `offsets`. The mesh behaves like a net of rubber. The
-// cursor pulls the nodes around it, every node pulls the ones it is joined to, and all of them hold on to their own
-// place. The cursor has a weaker hold on the centre line, so the nodes go first and drag the line along behind them.
-// A node goes a share of the way to where these pulls balance and never past it, so nothing bounces. The share follows
-// the time that has passed, so the mesh is about as slow on every screen. `reach` is the length that the settings are
-// shares of.
+// How far the cursor has drawn each node from its place a moment after it was as in `offsets`. The branches behave like soft
+// rubber. The cursor pulls the nodes around it, every node pulls the ones it is joined to, and all of them hold on to their
+// own place. The cursor has no pull on the centre line itself. Its branches drag it along, but it holds on more strongly, so
+// it follows only a little. A node goes a share of the way to where these pulls
+// balance and never past it, so nothing bounces. The share follows the time that has passed, so the branches are about as
+// slow on every screen. `reach` is the length that the pull distance is a share of.
 export function pullMesh(offsets: Point[], { nodes, links }: Mesh, cursor: Point | null, reach: number, seconds: number, settings: NetworkSettings): Point[] {
   const drags = averageOfJoined(nodes.map((_, index) => offsets[index] ?? IN_PLACE), links);
-  const share = 1 - Math.exp(-seconds / settings.pullTime);
+  const share = easedShare(seconds, settings.pullTime);
   return nodes.map((node, index) => {
-    const goal = balance(gripOn(node, cursor, reach, settings), drags[index]!, settings.pullHold);
-    return pointTowards(offsets[index] ?? IN_PLACE, goal, share);
+    const hold = node.level === 0 ? settings.lineHold : settings.pullHold;
+    const goal = balance(gripOn(node, cursor, reach, settings), drags[index]!, hold);
+    return pointBetween(offsets[index] ?? IN_PLACE, goal, share);
   });
 }
 
@@ -27,23 +28,19 @@ interface Grip {
 const NO_GRIP: Grip = { pull: IN_PLACE, strength: 0 };
 
 // The grip is strongest on the nodes next to the cursor and fades out towards the pull distance, so nodes lean out
-// gently to a cursor that comes near and never leap at it.
-function gripOn(node: MeshNode, cursor: Point | null, reach: number, { pullDistance, pullLength, pullGrip, lineGrip }: NetworkSettings): Grip {
-  if (!cursor) return NO_GRIP;
+// gently to a cursor that comes near and never leap at it. The further out on its branch a node is, the further it can go,
+// so tips move the most and short branches are not torn out of shape.
+function gripOn(node: MeshNode, cursor: Point | null, reach: number, { pullDistance, pullLength, pullGrip }: NetworkSettings): Grip {
+  if (!cursor || node.level === 0) return NO_GRIP;
   const distance = distanceBetween(node, cursor);
-  const strength = (node.level === 0 ? lineGrip : pullGrip) * bell(distance, pullDistance * reach);
-  return strength === 0 ? NO_GRIP : { pull: stretchTo(cursor, node, distance, pullLength * reach), strength };
+  const strength = pullGrip * bell(distance, pullDistance * reach);
+  return strength === 0 ? NO_GRIP : { pull: stretchTo(cursor, node, distance, pullLength * node.out), strength };
 }
 
 // Rubber follows closely at first and resists more the further it is stretched, up to the limit.
 function stretchTo(cursor: Point, node: Point, distance: number, limit: number): Point {
   const share = distance === 0 ? 0 : (limit * Math.tanh(distance / limit)) / distance;
   return { x: (cursor.x - node.x) * share, y: (cursor.y - node.y) * share };
-}
-
-// Falls from 1 at no distance to 0 at the reach and beyond, without a corner at either end.
-function bell(distance: number, reach: number): number {
-  return (1 - Math.min(1, distance / reach) ** 2) ** 2;
 }
 
 // For each node, how far the nodes it is joined to are from their places on average.
@@ -64,8 +61,4 @@ function averageOfJoined(offsets: Point[], links: Mesh["links"]): Point[] {
 function balance({ pull, strength }: Grip, drag: Point, hold: number): Point {
   const total = strength + 1 + hold;
   return { x: (strength * pull.x + drag.x) / total, y: (strength * pull.y + drag.y) / total };
-}
-
-function pointTowards(from: Point, to: Point, share: number): Point {
-  return { x: from.x + (to.x - from.x) * share, y: from.y + (to.y - from.y) * share };
 }

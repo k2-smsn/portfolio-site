@@ -1,22 +1,28 @@
 import { describe, expect, it } from "vitest";
 import { buildMesh } from "../../src/lib/network/build-mesh";
-import { distanceBetween, distanceToLine, doCross, pointFrom } from "../../src/lib/network/network-math";
+import { lookAtDepth } from "../../src/lib/network/look-at-depth";
+import { distanceBetween, pointFrom } from "../../src/lib/network/network-math";
 import { networkSettings } from "../../src/lib/network/network-settings";
-import type { Area, Mesh, NetworkSettings, Point } from "../../src/lib/network/network-types";
+import type { Area, Mesh, MeshNode, Point } from "../../src/lib/network/network-types";
 import { reachOn } from "../../src/lib/network/on-screen";
+import { eyeOn } from "../../src/lib/network/perspective";
 import { pullMesh } from "../../src/lib/network/pull-mesh";
 import { seededRandom } from "../../src/lib/network/seeded-random";
-import { nodeAt, testSettings } from "./test-settings";
+import { turnMesh } from "../../src/lib/network/turn-mesh";
+import { lineNodeAt, nodeAt, testSettings, turnedTo } from "./test-settings";
 
-// A centre line straight down, with a node joined to it on the right, and one far away that is joined to nothing.
+// A centre line straight down, a branch of two nodes that leaves it to the right, and a node far away that is joined to
+// nothing.
 const LINE = 1;
-const NODE = 3;
+const INNER = 3;
+const TIP = 4;
 const net: Mesh = {
-  nodes: [nodeAt(0, 0), nodeAt(0, 50), nodeAt(0, 100), { ...nodeAt(30, 50), level: 1 }, { ...nodeAt(300, 50), level: 2 }],
-  links: [[0, 1], [1, 2], [0, 3], [1, 3], [2, 3]].map(([from, to]) => ({ from: from!, to: to!, level: 0 })),
+  nodes: [lineNodeAt(0, 0), lineNodeAt(0, 50), lineNodeAt(0, 100), { ...nodeAt(30, 50), out: 30 }, { ...nodeAt(60, 50), out: 60 }, nodeAt(400, 50)],
+  links: [[0, 1], [1, 2], [1, 3], [3, 4]].map(([from, to]) => ({ from: from!, to: to!, level: 0, strength: 1 })),
 };
-const cursor = { x: 70, y: 50 };
-const limit = testSettings.pullLength * 100;
+const cursor = { x: 80, y: 90 };
+const limitOf = (node: number) => testSettings.pullLength * net.nodes[node]!.out;
+const sizeOf = ({ x, y }: Point) => Math.hypot(x, y);
 
 // The offsets after each frame, starting from the ones given.
 function framesOf(start: Point[], at: Point | null, seconds: number, frameRate = 60): Point[][] {
@@ -26,50 +32,56 @@ function framesOf(start: Point[], at: Point | null, seconds: number, frameRate =
 }
 
 describe("pullMesh", () => {
-  it("draws the nodes to the cursor, and they drag the centre line along", () => {
-    const end = framesOf([], cursor, 10).at(-1)!;
-    expect(end[NODE]!.x).toBeGreaterThan(5);
-    expect(end[LINE]!.x).toBeGreaterThan(2);
-    expect(end[LINE]!.x).toBeLessThan(end[NODE]!.x);
-    expect(end[LINE]!.y).toBeCloseTo(0);
-  });
-
-  it("leaves the line where it is when no node is joined to it", () => {
-    const loose = pullMesh([], { ...net, links: [] }, cursor, 100, 1, testSettings);
-    expect(loose[NODE]!.x).toBeGreaterThan(5);
-    expect(loose[LINE]!.x).toBe(0);
-  });
-
-  it("moves the nodes first and the line after them", () => {
+  it("draws the branch to the cursor, the tip the furthest, and drags the centre line along a little", () => {
     const frames = framesOf([], cursor, 10);
-    const shareAt = (frame: number, node: number) => frames[frame]![node]!.x / frames.at(-1)![node]!.x;
-    for (const frame of [2, 6, 12, 30]) expect(shareAt(frame, LINE)).toBeLessThan(0.9 * shareAt(frame, NODE));
+    const end = frames.at(-1)!;
+    expect(end[TIP]!.x).toBeGreaterThan(0);
+    expect(end[TIP]!.y).toBeGreaterThan(5);
+    expect(sizeOf(end[INNER]!)).toBeGreaterThan(2);
+    expect(sizeOf(end[INNER]!)).toBeLessThan(sizeOf(end[TIP]!));
+    for (const node of [LINE - 1, LINE, LINE + 1]) {
+      expect(end[node]!.x).toBeGreaterThan(0);
+      expect(sizeOf(end[node]!)).toBeLessThan(0.4 * sizeOf(end[TIP]!));
+    }
+  });
+
+  it("has no pull on the centre line itself, only through the branches", () => {
+    const bare = { ...net, links: net.links.slice(0, 2) };
+    const end = Array.from({ length: 600 }).reduce<Point[]>((offsets) => pullMesh(offsets, bare, cursor, 100, 1 / 60, testSettings), []);
+    expect(end.slice(0, 3).map(sizeOf)).toEqual([0, 0, 0]);
+    expect(sizeOf(end[INNER]!)).toBeGreaterThan(0);
+  });
+
+  it("moves the centre line less the stronger it holds on", () => {
+    const [loose, firm] = [0.5, 5].map((lineHold) =>
+      Array.from({ length: 600 }).reduce<Point[]>((offsets) => pullMesh(offsets, net, cursor, 100, 1 / 60, { ...testSettings, lineHold }), []),
+    );
+    expect(sizeOf(firm![LINE]!)).toBeLessThan(0.5 * sizeOf(loose![LINE]!));
   });
 
   it("never bounces: it goes out without turning back, stays within the pull length, and comes home the same way", () => {
     const out = framesOf([], cursor, 5);
     const home = framesOf(out.at(-1)!, null, 20);
-    for (const node of [LINE, NODE]) {
-      out.slice(1).forEach((offsets, index) => expect(offsets[node]!.x).toBeGreaterThanOrEqual(out[index]![node]!.x - 1e-9));
-      home.slice(1).forEach((offsets, index) => expect(offsets[node]!.x).toBeLessThanOrEqual(home[index]![node]!.x + 1e-9));
-      expect(out.at(-1)![node]!.x).toBeLessThan(limit);
-      expect(Math.min(...home.map((offsets) => offsets[node]!.x))).toBeGreaterThanOrEqual(0);
-      expect(home.at(-1)![node]!.x).toBeCloseTo(0, 1);
+    for (const node of [INNER, TIP]) {
+      out.slice(1).forEach((offsets, index) => expect(sizeOf(offsets[node]!)).toBeGreaterThanOrEqual(sizeOf(out[index]![node]!) - 1e-9));
+      home.slice(1).forEach((offsets, index) => expect(sizeOf(offsets[node]!)).toBeLessThanOrEqual(sizeOf(home[index]![node]!) + 1e-9));
+      expect(sizeOf(out.at(-1)![node]!)).toBeLessThan(limitOf(TIP));
+      expect(sizeOf(home.at(-1)![node]!)).toBeCloseTo(0, 1);
     }
   });
 
   it("is about as slow at every frame rate", () => {
     const [slow, fast] = [30, 120].map((frameRate) => framesOf([], cursor, 0.5, frameRate).at(-1)!);
-    for (const node of [LINE, NODE]) expect(Math.abs(slow![node]!.x - fast![node]!.x)).toBeLessThan(0.1 * fast![node]!.x);
+    for (const node of [INNER, TIP]) expect(distanceBetween(slow![node]!, fast![node]!)).toBeLessThan(0.1 * sizeOf(fast![node]!));
   });
 
   it("stays within its bounds after a long pause, such as a hidden tab", () => {
-    for (const { x, y } of pullMesh([], net, cursor, 100, 3600, testSettings)) expect(distanceBetween({ x: 0, y: 0 }, { x, y })).toBeLessThan(limit);
+    for (const offset of pullMesh([], net, cursor, 100, 3600, testSettings)) expect(sizeOf(offset)).toBeLessThan(limitOf(TIP));
   });
 
   it("starts gently at the pull distance and leaves everything in place beyond it or without a cursor", () => {
-    expect(framesOf([], { x: 125, y: 50 }, 5).at(-1)![NODE]!.x).toBeLessThan(1);
-    for (const at of [null, { x: 160, y: 50 }]) {
+    expect(sizeOf(framesOf([], { x: 150, y: 50 }, 5).at(-1)![TIP]!)).toBeLessThan(2);
+    for (const at of [null, { x: 200, y: 50 }]) {
       for (const { x, y } of framesOf([], at, 1).at(-1)!) expect([x, y].map(Math.abs)).toEqual([0, 0]);
     }
   });
@@ -95,41 +107,40 @@ const tugsAt = (turn: number): Tug[] => [0, 1, 2, 3].flatMap((side) => [0.5, 1.2
 const tugs = networkSettings.centreLine.flatMap((_, turn) => (turn % 3 === 1 ? tugsAt(turn) : []));
 
 // The mesh once it has come to rest. Long steps get there soonest.
-function pulledAt(mesh: Mesh, { turn, side, away }: Tug, reach: number, settings: NetworkSettings): Mesh {
+function pulledAt(mesh: Mesh, { turn, side, away }: Tug, reach: number): Mesh {
   const at = pointFrom(mesh.nodes[turn]!, (side * Math.PI) / 2, away * reach);
-  const pulls = Array.from({ length: 80 }).reduce<Point[]>((offsets) => pullMesh(offsets, mesh, at, reach, 1, settings), []);
+  const pulls = Array.from({ length: 80 }).reduce<Point[]>((offsets) => pullMesh(offsets, mesh, at, reach, 1, networkSettings), []);
   return { ...mesh, nodes: mesh.nodes.map((node, index) => ({ ...node, x: node.x + pulls[index]!.x, y: node.y + pulls[index]!.y })) };
 }
 
-// How far two lines reach past each other where they cross, in pixels.
-function overlapOf(a: Point, b: Point, c: Point, d: Point): number {
-  if (!doCross(a, b, c, d)) return 0;
-  return Math.min(distanceToLine(a, c, d), distanceToLine(b, c, d), distanceToLine(c, a, b), distanceToLine(d, a, b));
+// How many times its real length a piece is pulled to at most. A piece that points at the viewer looks shorter than it is,
+// so what counts is how much further out it ends than it starts.
+function mostStretch({ nodes, links }: Mesh): number {
+  const branches = links.filter(({ level }) => level > 0);
+  return Math.max(...branches.map(({ from, to }) => distanceBetween(nodes[from]!, nodes[to]!) / realLength(nodes[from]!, nodes[to]!)));
 }
 
-function deepestOverlap({ nodes: ends, links }: Mesh): number {
-  const overlaps = links.flatMap((one, index) =>
-    links.slice(index + 1).map((other) => overlapOf(ends[one.from]!, ends[one.to]!, ends[other.from]!, ends[other.to]!)),
-  );
-  return overlaps.reduce((deepest, overlap) => Math.max(deepest, overlap), 0);
+function realLength(from: MeshNode, to: MeshNode): number {
+  return to.out - from.out * (sizeAt(to) / sizeAt(from));
 }
+
+const sizeAt = ({ depth }: MeshNode) => lookAtDepth(depth, networkSettings).size;
 
 describe.each(screens)("a pulled mesh on a screen of $width by $height", (area) => {
   const reach = reachOn(area, networkSettings);
-  const mesh = buildMesh(area, networkSettings, seededRandom(3));
+  const grown = buildMesh(area, networkSettings, seededRandom(3));
+  const mesh: Mesh = { nodes: turnMesh(grown, grown.branches.map(() => turnedTo(0)), eyeOn(area, networkSettings), reach), links: grown.links };
+  const pulled = tugs.map((tug) => pulledAt(mesh, tug, reach));
 
-  it("hardly folds over itself", () => {
-    // A node beside the line that is joined to few others can slip across it at the furthest stretch. That looks like
-    // one line passing in front of another, so it only has to be rare and small.
-    const overlaps = tugs.map((tug) => deepestOverlap(pulledAt(mesh, tug, reach, networkSettings)) / reach);
-    expect(overlaps.filter((overlap) => overlap > 0.03).length).toBeLessThan(0.15 * overlaps.length);
-    expect(Math.max(...overlaps)).toBeLessThan(0.12);
+  it("moves the centre line only a little", () => {
+    const line = networkSettings.centreLine.length;
+    const moves = pulled.map(({ nodes }) => Math.max(...nodes.slice(0, line).map((node, index) => distanceBetween(node, mesh.nodes[index]!))));
+    expect(Math.max(...moves)).toBeGreaterThan(0.02 * reach);
+    expect(Math.max(...moves)).toBeLessThan(0.12 * reach);
   });
 
-  it("keeps the ends of the centre line outside the screen, with room for the sway", () => {
-    const [first, last] = [0, networkSettings.centreLine.length - 1];
-    const sway = 1.1 * networkSettings.sway * reach;
-    for (const tug of tugsAt(first)) expect(pulledAt(mesh, tug, reach, networkSettings).nodes[first]!.x + sway).toBeLessThan(0);
-    for (const tug of tugsAt(last)) expect(pulledAt(mesh, tug, reach, networkSettings).nodes[last]!.y - sway).toBeGreaterThan(area.height);
+  it("bends branches without pulling them out of shape", () => {
+    // Perspective alone draws some pieces near the edge of the screen at twice their real length.
+    expect(Math.max(...pulled.map(mostStretch))).toBeLessThan(1.5 * mostStretch(mesh));
   });
 });

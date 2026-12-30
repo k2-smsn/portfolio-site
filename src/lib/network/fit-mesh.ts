@@ -1,9 +1,9 @@
-import { buildMesh } from "./build-mesh";
-import type { Area, NetworkSettings, Random, Mesh } from "./network-types";
+import { buildMesh, type GrownMesh } from "./build-mesh";
+import type { Area, NetworkSettings, Random } from "./network-types";
 
 // A mesh and the screen it was built for.
 export interface BuiltMesh {
-  mesh: Mesh;
+  mesh: GrownMesh;
   area: Area;
 }
 

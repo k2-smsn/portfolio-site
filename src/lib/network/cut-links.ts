@@ -21,8 +21,8 @@ export interface Shade {
 // middle depth. Every piece takes time to draw, so a line is only cut where it changes to another shade.
 export function cutLinks(nodes: MeshNode[], links: MeshLink[], looks: LineStyle[], style: NetworkStyle): Shade[] {
   const shades = Array.from({ length: SHADES + 1 }, (_, shade): Shade => ({ opacity: (shade / SHADES) ** 2, tapers: [] }));
-  for (const { from, to, level } of links) {
-    const [start, end] = [nodes[from]!, nodes[to]!].map((node) => endAt(node, looks[level]!, style)) as [End, End];
+  for (const { from, to, level, strength } of links) {
+    const [start, end] = [nodes[from]!, nodes[to]!].map((node) => endAt(node, looks[level]!, strength, style)) as [End, End];
     cut(start, end).forEach((taper, index) => shades[start.shade + index * Math.sign(end.shade - start.shade)]!.tapers.push(taper));
   }
   return shades.filter(({ tapers }) => tapers.length > 0);
@@ -37,9 +37,9 @@ interface End {
   shade: number;
 }
 
-function endAt(node: MeshNode, look: LineStyle, style: NetworkStyle): End {
+function endAt(node: MeshNode, look: LineStyle, strength: number, style: NetworkStyle): End {
   const { size, light } = lookAtDepth(node.depth, style);
-  return { at: node, width: look.width * size, shade: shadeOf(Math.min(1, look.opacity * light)) };
+  return { at: node, width: look.width * size * node.thickness, shade: shadeOf(Math.min(1, look.opacity * light) * strength) };
 }
 
 // The shades lie closer together the fainter they are, because the eye sees small steps better there.

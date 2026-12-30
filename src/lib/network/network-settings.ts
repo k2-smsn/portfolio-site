@@ -1,77 +1,106 @@
 import { centreLine } from "./centre-line";
-import type { NetworkSettings, NetworkStyle } from "./network-types";
+import type { DepthRange, NetworkSettings, NetworkStyle } from "./network-types";
+
+// WHAT DISTANCE DOES
+// How much larger and brighter than usual the farthest and the nearest things are drawn. The mesh is built with the same
+// numbers, so the branches are seen from the same place as the nodes and lines on them.
+const depth: DepthRange = { far: { size: 0.5, light: 0.55 }, near: { size: 3, light: 1.4 } };
 
 // HOW THE MESH IS BUILT AND HOW IT MOVES
 // Everything is built around the `centreLine`, which is always the same.
 // The reach is `reachShare` of the shorter side of the screen and at least `leastReach` pixels. All other lengths are
 // shares of the reach, and nodes and lines are drawn smaller when it is below `fullReach` pixels, so the mesh keeps its
 // look on every screen.
-// The other nodes stand at least `lineRoom` from the line and go as far as the `spread`, give or take a share of
-// `spreadEdge`. They keep `nearRoom` between them beside the line and `farRoom` at the spread, so the triangles get
-// larger on the way out. That way is split into `levels`.
-// A line is left out with a chance of `dropChance`.
-// Bends of up to about `sway` run down the line at `swaySpeed` bends a second, or at `calmShare` of that for a visitor
-// who asks for reduced motion. Each is about `bendLength` long. The farthest nodes move only `farSway` of what the
-// nearest ones do.
-// Nodes within `cursorDistance` of the cursor light up. They do so slowly and fade as slowly: `lightTime` is the seconds for about two thirds of the way.
-// The mesh is like a net of rubber. The cursor pulls the nodes within `pullDistance` towards it, by less than
-// `pullLength`, and they drag the centre line and the rest of the mesh along. How strong each pull is counts against the
-// pull of the joined nodes, which is 1: `pullGrip` is the cursor's hold on a node next to it, `lineGrip` its weaker
-// hold on the centre line, which keeps nodes from sliding over the line, and `pullHold` is how strongly each node holds on
-// to its own place. `pullTime` is how slowly all of it moves. A visitor who asks for reduced motion gets the same pull,
-// because it is small and only follows their own movement.
+// The mesh is seen from `eyeDistance` away. A shorter distance makes near branches larger against far ones.
+// The centre line gets thinner from the start to the end of its `lineTaper`, and every branch thins down to a share of
+// `branchTaper` at its tip.
+// Branches on the centre line are about `branchLength` long where the line has its usual thickness, and a fork is
+// `forkLength` of what is left of its branch, each give or take a share of `lengthEdge`. `branchJoints` is how many
+// joints a branch on the line has, and then a fork of it. At each joint but the last a fork leaves with a chance of
+// `forkChance`. Branches lean `lean` radians off the one they grow from, give or take `leanEdge`, and bend by `crook`
+// at every joint.
+// Threads join nodes of different branches while they are less than `threadLength` apart in space. A node has
+// `threadsPerNode` of them at most.
+// The branches turn around the centre line at `turnSpeed` turns a second, each the other way than the one before it. A node
+// one reach out on a branch follows about `tipTime` seconds later than the start of the branch, so branches bend as they
+// turn.
+// Bends run down along the line at `swaySpeed` bends a second. Each is about `bendLength` long. They sway the line by
+// up to `lineSway`, and a node one reach out on a branch by up to `sway` more. The farthest nodes sway only `farSway`
+// of what the nearest ones do. For a visitor who asks for reduced motion the branches turn and sway at `calmShare` of
+// these speeds.
+// Nodes within `cursorDistance` of the cursor light up. They do so slowly and fade as slowly: `lightTime` is the
+// seconds for about two thirds of the way. Branches that leave the line within `faceDistance` of the cursor turn around
+// the line until they face it, at `faceSpeed` turns a second at most. `faceTime` is how gently they start and stop, in
+// seconds.
+// The cursor also draws the nodes within `pullDistance` a little towards it, by less than `pullLength` times how far out on
+// its branch a node is. How strong each pull is counts against the pull of the joined nodes, which is 1: `pullGrip` is the
+// cursor's hold on a node next to it, and `pullHold` is how strongly each node holds on to its own place. The nodes of the
+// centre line hold on by `lineHold` as well, so the branches drag them along only a little. `pullTime` is how slowly the
+// pull builds up, and the nodes follow it about `leanTime` seconds later, which makes them start softly.
+// Branches follow the cursor as fast for a visitor who asks for reduced motion, because that is slow and only follows their
+// own movement.
 export const networkSettings: NetworkSettings = {
   centreLine,
   reachShare: 0.25,
   leastReach: 85,
   fullReach: 200,
-  lineRoom: 0.12,
-  nearRoom: 0.17,
-  farRoom: 0.62,
-  spread: 1,
-  spreadEdge: 0.15,
-  levels: 4,
-  dropChance: 0.14,
+  depth,
+  eyeDistance: 2.7,
+  lineTaper: { start: 1.25, end: 0.75 },
+  branchTaper: 0.65,
+  branchLength: 0.86,
+  forkLength: 1.25,
+  lengthEdge: 0.25,
+  branchJoints: [3, 1],
+  forkChance: 0.75,
+  lean: 1.05,
+  leanEdge: 0.2,
+  crook: 0.2,
+  threadLength: 1,
+  threadsPerNode: 3,
   rebuildShare: 0.2,
-  sway: 0.08,
+  turnSpeed: 0.03,
+  tipTime: 1.2,
+  sway: 0.32,
+  lineSway: 0.22,
   farSway: 0.3,
   bendLength: 0.9,
   swaySpeed: 0.2,
   calmShare: 0.45,
   cursorDistance: 0.95,
   lightTime: 0.5,
-  pullDistance: 4,
-  pullLength: 2,
-  pullGrip: 0.15,
-  lineGrip: 0.1,
-  pullHold: 0.1,
-  pullTime: 0.13,
+  faceDistance: 3,
+  faceSpeed: 0.15,
+  faceTime: 1.5,
+  pullDistance: 3.5,
+  pullLength: 0.36,
+  pullGrip: 0.3,
+  pullHold: 0.12,
+  lineHold: 0.55,
+  pullTime: 0.25,
+  leanTime: 0.45,
 };
 
 // HOW THE MESH LOOKS
-// The mesh looks like a wireframe hologram in space: thin smoke white lines on black and small round points. It is a
-// background, so it is dim enough for everything on the page to stand out from it. The centre line is the brightest,
-// and each level out from it is fainter. `lit` is how much a node next to the cursor brightens and grows.
-// All opacities are low, so that even the nearest lines and nodes stay well below full white and the white looks flat
-// and muted. Only a node next to the cursor comes close to it.
-// `depth` is what distance does: how much larger and brighter than usual the farthest and the nearest things are drawn.
+// The mesh looks like the wireframe of a tree branch in space: thin smoke white lines on black and small round points.
+// It is a background, so it is dim enough for everything on the page to stand out from it. The centre line is the
+// thickest and brightest, and each level of branches is thinner and fainter. `lit` is how much a node next to the
+// cursor brightens, and by what share of its size it grows. All opacities are low, so that even the nearest lines and
+// nodes stay well below full white and the white looks flat and muted. Only a node next to the cursor comes close to
+// it.
 export const networkStyle: NetworkStyle = {
   line: "242, 242, 239",
   point: "242, 242, 239",
-  depth: { far: { size: 0.5, light: 0.55 }, near: { size: 3, light: 1.4 } },
+  depth,
   links: [
     { opacity: 0.26, width: 2 },
-    { opacity: 0.17, width: 1.35 },
+    { opacity: 0.17, width: 1.5 },
     { opacity: 0.15, width: 1.3 },
-    { opacity: 0.13, width: 1.15 },
-    { opacity: 0.11, width: 1.1 },
   ],
   nodes: [
-    { opacity: 0.42, radius: 2.8 },
-    { opacity: 0.34, radius: 2.25 },
-    { opacity: 0.3, radius: 2 },
-    { opacity: 0.27, radius: 1.7 },
-    { opacity: 0.25, radius: 1.7 },
+    { opacity: 0.42, radius: 3.5 },
+    { opacity: 0.34, radius: 2.6 },
+    { opacity: 0.3, radius: 2.1 },
   ],
-  lit: { opacity: 1, growth: 3.5 },
+  lit: { opacity: 1, growth: 0.8 },
 };

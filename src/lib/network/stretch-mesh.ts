@@ -1,11 +1,13 @@
-import type { BuiltMesh } from "./fit-mesh";
-import type { Area, MeshNode } from "./network-types";
+import type { Area, MeshNode, Point } from "./network-types";
 
 // The nodes of a mesh moved from the screen it was built for to the one it is shown on.
-export function stretchMesh({ mesh, area: from }: BuiltMesh, to: Area): MeshNode[] {
-  const across = shareOf(to.width, from.width);
-  const down = shareOf(to.height, from.height);
-  return mesh.nodes.map((node) => ({ ...node, x: node.x * across, y: node.y * down }));
+export function stretchMesh(nodes: MeshNode[], from: Area, to: Area): MeshNode[] {
+  return nodes.map((node) => ({ ...node, ...stretchPoint(node, from, to) }));
+}
+
+// A point on one screen moved to the same share of the width and the height of another.
+export function stretchPoint({ x, y }: Point, from: Area, to: Area): Point {
+  return { x: x * shareOf(to.width, from.width), y: y * shareOf(to.height, from.height) };
 }
 
 // A canvas that had no size has nothing to stretch.

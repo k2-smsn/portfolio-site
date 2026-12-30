@@ -34,10 +34,10 @@ function drawNodes(context: CanvasRenderingContext2D, { mesh, scale }: Scene, st
   }
 }
 
-// A node grows and brightens with its light.
+// A node grows and brightens with its light. It grows by a share of its size, so far nodes stay small beside near ones.
 function drawLitNodes(context: CanvasRenderingContext2D, { lit, scale }: Scene, style: NetworkStyle): void {
   for (const { node, light } of lit) {
     const radius = style.nodes[node.level]!.radius * lookAtDepth(node.depth, style).size;
-    fillDot(context, node, (radius + style.lit.growth * light) * scale, paint(style.point, style.lit.opacity * light));
+    fillDot(context, node, radius * (1 + style.lit.growth * light) * scale, paint(style.point, style.lit.opacity * light));
   }
 }

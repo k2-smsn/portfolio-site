@@ -1,4 +1,4 @@
-import { closeness, distanceBetween } from "./network-math";
+import { closeness, distanceBetween, easedShare } from "./network-math";
 import type { Point } from "./network-types";
 
 // How brightly the cursor lights each node, from 0 to 1, a moment after it was as in `lights`. A light does not jump
@@ -6,7 +6,7 @@ import type { Point } from "./network-types";
 // of the way. The step follows the time that has passed, so lights are as slow on every screen. All go out when there
 // is no cursor.
 export function easeLights(lights: number[], nodes: Point[], cursor: Point | null, reach: number, seconds: number, lightTime: number): number[] {
-  const share = 1 - Math.exp(-seconds / lightTime);
+  const share = easedShare(seconds, lightTime);
   return nodes.map((node, index) => approach(lights[index] ?? 0, goalOf(node, cursor, reach), share));
 }
 

@@ -10,7 +10,7 @@ const nodes = [nodeAt(0, 0, 0), nodeAt(80, 60, 1), nodeAt(0, 60, 1)];
 
 describe("cutLinks", () => {
   it("cuts a line into pieces that join up and widen from far to near", () => {
-    const tapers = cutLinks(nodes, [{ from: 0, to: 1, level: 0 }], looks, style).flatMap((shade) => shade.tapers);
+    const tapers = cutLinks(nodes, [{ from: 0, to: 1, level: 0, strength: 1 }], looks, style).flatMap((shade) => shade.tapers);
     expect(tapers[0]).toMatchObject({ from: { x: 0, y: 0 }, fromWidth: 1 });
     expect(tapers.at(-1)).toMatchObject({ to: { x: 80, y: 60 }, toWidth: 4 });
     tapers.slice(1).forEach(({ from, fromWidth }, index) => {
@@ -21,7 +21,7 @@ describe("cutLinks", () => {
   });
 
   it("gives each piece its shade, from faint at the far end to bright at the near one, whichever way the line runs", () => {
-    for (const link of [{ from: 0, to: 1, level: 0 }, { from: 1, to: 0, level: 0 }]) {
+    for (const link of [{ from: 0, to: 1, level: 0, strength: 1 }, { from: 1, to: 0, level: 0, strength: 1 }]) {
       const shades = cutLinks(nodes, [link], looks, style);
       const fromFar = shades.map(({ tapers }) => Math.min(...tapers.map(({ from, to }) => Math.min(from.x, to.x))));
       expect(shades.length).toBeGreaterThan(4);
@@ -31,8 +31,20 @@ describe("cutLinks", () => {
     }
   });
 
+  it("draws a weak line fainter, but as wide", () => {
+    const [full, half] = [1, 0.5].map((strength) => cutLinks(nodes, [{ from: 1, to: 2, level: 0, strength }], looks, style)[0]!);
+    expect(half!.opacity).toBeCloseTo(full!.opacity / 2, 1);
+    expect(half!.tapers).toEqual(full!.tapers);
+  });
+
+  it("draws a line as thick as the branch is at each end", () => {
+    const [thick, thin] = [{ ...nodes[1]!, thickness: 1.5 }, { ...nodes[2]!, thickness: 0.5 }];
+    const [taper] = cutLinks([thick, thin], [{ from: 0, to: 1, level: 1, strength: 1 }], looks, style)[0]!.tapers;
+    expect(taper).toMatchObject({ fromWidth: 3, toWidth: 1 });
+  });
+
   it("leaves a line in one piece when both ends are as far away", () => {
-    const shades = cutLinks(nodes, [{ from: 1, to: 2, level: 1 }], looks, style);
+    const shades = cutLinks(nodes, [{ from: 1, to: 2, level: 1, strength: 1 }], looks, style);
     expect(shades).toHaveLength(1);
     expect(shades[0]!.tapers).toHaveLength(1);
     expect(shades[0]!.opacity).toBeCloseTo(0.2, 1);

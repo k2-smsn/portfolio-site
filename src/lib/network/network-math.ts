@@ -1,7 +1,7 @@
 import type { Point } from "./network-types";
 
 export function distanceBetween(a: Point, b: Point): number {
-  // This runs hundreds of thousands of times for one mesh, and `Math.hypot` is slower.
+  // This runs for every node on every frame, and `Math.hypot` is slower.
   return Math.sqrt((b.x - a.x) ** 2 + (b.y - a.y) ** 2);
 }
 
@@ -27,26 +27,20 @@ export function closeness(distance: number, reach: number): number {
   return Math.max(0, 1 - distance / reach);
 }
 
-// The shortest distance from a point to any part of the line between two others.
-export function distanceToLine(point: Point, a: Point, b: Point): number {
-  const [across, down] = [b.x - a.x, b.y - a.y];
-  const share = ((point.x - a.x) * across + (point.y - a.y) * down) / (across ** 2 + down ** 2 || 1);
-  return distanceBetween(point, pointBetween(a, b, Math.min(Math.max(share, 0), 1)));
+// The same without a corner at either end, so that what follows a moving cursor starts and stops softly.
+export function bell(distance: number, reach: number): number {
+  return (1 - Math.min(1, distance / reach) ** 2) ** 2;
+}
+
+// The share of the way that something goes in this many seconds when it slows down towards its goal. `time` is the seconds
+// for about two thirds of the way. It gets as far in one long step as in many short ones.
+export function easedShare(seconds: number, time: number): number {
+  return 1 - Math.exp(-seconds / time);
 }
 
 // The point a share of the way from one point to another.
 export function pointBetween(a: Point, b: Point, share: number): Point {
   return { x: a.x + (b.x - a.x) * share, y: a.y + (b.y - a.y) * share };
-}
-
-// Whether the line from a to b crosses the one from c to d. Lines that only share an end do not cross.
-export function doCross(a: Point, b: Point, c: Point, d: Point): boolean {
-  return sideOf(a, b, c) * sideOf(a, b, d) < 0 && sideOf(c, d, a) * sideOf(c, d, b) < 0;
-}
-
-// Above 0 when a point lies on one side of the line through a and b, and below 0 on the other side.
-function sideOf(a: Point, b: Point, point: Point): number {
-  return (b.x - a.x) * (point.y - a.y) - (b.y - a.y) * (point.x - a.x);
 }
 
 // A number around 0 that is at most this far from it.

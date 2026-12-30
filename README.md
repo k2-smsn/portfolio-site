@@ -1,8 +1,8 @@
 # Portfolio site
 
 Developer portfolio: one scrolling page under a fixed navigation bar. Behind the whole page lies
-a wireframe mesh like a hologram, put together at random for every visit. It winds slowly like a snake, and near the cursor
-it lights up and stretches towards it like rubber.
+a tree branch in wireframe that reaches into the depth of the screen, grown at random for every visit. Its branches turn slowly
+around a line that sways a little, and near the cursor they light up, turn to face it and lean towards it a little.
 The top section is a graph: the centre node introduces the owner, and
 each project is a node that opens into branches for its code, its live site, and the security, performance and
 system design work inside it, with the real code shown on each branch. Below it, the about section has a paragraph about the owner,
@@ -83,20 +83,25 @@ src/
     brand-mark.ts               reads the tab icon for the home screen icon and the link preview picture
     sections.ts                 the page's sections in order, and which one is being read
     network/                    the mesh's maths, free of browser code so it can be unit tested
-      network-types.ts          shared types: points, nodes, links, triangles, settings
+      network-types.ts          shared types: points on the screen and in space, nodes, links, settings
       network-settings.ts       every number that changes how the mesh is built, moves and looks
       network-math.ts           distances and directions, shared by the files below
-      build-mesh.ts             builds a mesh: the centre line, the nodes around it, and the triangles between them
+      build-mesh.ts             builds a mesh in space: the centre line, the branches that grow from it and their threads
       on-screen.ts              places and lengths that follow the size of the screen
       centre-line.ts            the turns of the centre line, which is the same on every visit and screen
-      scatter-nodes.ts          nodes at random places around the line, crowded beside it and wider apart further out
-      triangulate.ts            triangles between the nodes that never cross
-      join-triangles.ts         the lines of the mesh: the centre line and the edges of the triangles
+      grow-branches.ts          branches that grow from the line in space, with their forks
+      perspective.ts            where something in space is seen on the screen, and the other way round
+      space-math.ts             directions and points in space
       fit-mesh.ts               keeps the mesh on a small resize and builds a new one on a large one
       stretch-mesh.ts           moves a kept mesh onto the resized screen
-      sway-mesh.ts              random bends running through the mesh
+      turn-branches.ts          how far each branch has turned: roaming round the line, or facing the cursor near it
+      turn-mesh.ts              the branches turned around the line, as seen on the screen
+      pick-threads.ts           which nodes of different branches a thread may join, a few for each node
+      show-threads.ts           the threads that show at a moment, between nodes that are near each other
+      sway-mesh.ts              random bends running through the line and the branches
+      pull-mesh.ts              the pull of the cursor: soft rubber, held back by the centre line
+      ease-pulls.ts             the lean that follows the pull a little later, so it starts softly
       smooth-noise.ts           the random curve the mesh sways along
-      pull-mesh.ts              a net of rubber: nodes follow the cursor and drag the centre line along
       seeded-random.ts          random numbers that are the same every time for the same seed
       cut-links.ts              the lines cut into pieces that fade into the distance
       look-at-depth.ts          how large and bright something is drawn at a distance
@@ -154,7 +159,7 @@ docs/                           how each part works in more detail
 
 Each operation is its own small function. A composing function at the top of each file only calls those parts
 in order, so it reads like a table of contents. For example, `buildMesh` in `src/lib/network/build-mesh.ts`
-reads as: place the centre line, scatter nodes around it, join them into triangles. A function gets its own file when it has
+reads as: place the centre line, grow branches from it, join them with lines. A function gets its own file when it has
 parts of its own that its caller does not use.
 
 Code that needs the browser, such as the canvas and pointer events, is kept apart from the maths, so the maths
